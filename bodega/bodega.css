@@ -237,3 +237,22 @@ th{color:var(--yellow)}
 .footer-brand{display:flex;justify-content:center;align-items:center;gap:10px;font-weight:900;letter-spacing:.12em}
 .footer-griffin{width:36px;height:36px;object-fit:contain}
 .footer-final{color:var(--yellow);font-weight:900;letter-spacing:.06em}
+
+/* ---- Try it on ---- */
+.tryon-open{margin-top:.7rem}
+.tryon-panel{margin-top:.7rem;padding:.9rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+.tryon-consent{font-size:.78rem;color:var(--muted);margin:0 0 .7rem}
+.tryon-row{margin-bottom:.7rem}
+.tryon-pick{display:inline-block;cursor:pointer}
+.tryon-stage{min-height:120px;margin-bottom:.7rem;text-align:center}
+.tryon-img{max-width:100%;max-height:520px;border-radius:10px}
+.tryon-msg{color:var(--muted);font-size:.9rem;padding:2rem 0;margin:0}
+.tryon-stage.is-working .tryon-msg{animation:tryonPulse 1s infinite}
+@keyframes tryonPulse{50%{opacity:.4}}
+.tryon-glitch{animation:tryonGlitch .55s steps(2,end)}
+@keyframes tryonGlitch{
+  0%{transform:translateX(-6px);filter:hue-rotate(90deg) contrast(1.6);clip-path:inset(10% 0 55% 0)}
+  30%{transform:translateX(6px);filter:contrast(1.4);clip-path:inset(50% 0 10% 0)}
+  60%{transform:translateX(-3px);filter:hue-rotate(-60deg);clip-path:inset(0)}
+  100%{transform:none;filter:none;clip-path:inset(0)}}
+@media (prefers-reduced-motion:reduce){.tryon-glitch,.tryon-stage.is-working .tryon-msg{animation:none}}

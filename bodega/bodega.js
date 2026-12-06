@@ -451,8 +451,12 @@
             '<button type="button" id="qtyPlus" aria-label="Increase quantity">+</button></div>' +
           '<button type="button" id="addToBagBtn" class="btn btn-primary btn-block"' + (sold ? " disabled" : "") + ">" + (sold ? "SOLD OUT" : "Add to Bag") + "</button>" +
           '<p class="tiny muted" style="margin-top:.7rem">ALL SALES FINAL — no refunds.</p>' +
+          (BOX_INFO[handle] || !hasImages ? "" : '<div id="tryonMount"></div>') +
         "</div>" +
       "</div>";
+
+    // try-on layer (optional; separate file)
+    if (window.BodegaTryOn && $("#tryonMount")) window.BodegaTryOn.mount(p, $("#tryonMount"), function () { return state.viewer ? state.viewer.index : 0; });
 
     // qty controls
     var qtyInput = $("#qtyInput");
