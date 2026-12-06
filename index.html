@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex,nofollow" />
+<meta name="theme-color" content="#000000" />
+<title>·</title>
+<link rel="icon" href="/world/assets/eye-logo-gold.png" />
+<script>if(location.search)location.replace("/os.html"+location.search+location.hash);</script>
+<link rel="stylesheet" href="/world/world.css" />
+</head>
+<body>
+
+<!-- THE DOOR — gold eye by itself, INVITE ONLY is the only word. Key into the slot, then the code. -->
+<main id="door" aria-label="Entrance">
+  <img id="eye" src="/world/assets/eye-logo-gold.png" alt="" draggable="false" />
+  <div id="slot" aria-hidden="true"><i></i></div>
+  <div id="keyWrap">
+    <div id="key" role="button" tabindex="0" aria-label="Aegis Key: push into the slot"></div>
+  </div>
+  <form id="codeForm" autocomplete="off" hidden>
+    <p id="invite">INVITE ONLY</p>
+    <label id="reticle" for="codeIn">
+      <b class="c tl"></b><b class="c tr"></b><b class="c bl"></b><b class="c br"></b>
+      <span id="glyphs"></span><span id="caret"></span>
+    </label>
+    <input id="codeIn" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="64" aria-label="Access code" />
+  </form>
+  <noscript><img src="/world/assets/eye-logo-gold.png" alt="" style="display:block;margin:20vh auto;width:200px" /></noscript>
+</main>
+
+<!-- THE ROOM — a curved wrap-around screen. Elevate at the center, Griffin below her, the Keepers along the lower curve, eight doors on the wall. -->
+<section id="room" hidden aria-label="The Room">
+  <div id="scene"><div id="ring"></div></div>
+  <div id="wall" hidden aria-live="polite"><div id="wallNum" class="empty">$ —</div><canvas id="wallBars" width="360" height="46"></canvas></div>
+  <div id="keyCard" aria-live="polite"></div>
+  <button id="turnL" class="turn" aria-label="Turn left">‹</button>
+  <button id="turnR" class="turn" aria-label="Turn right">›</button>
+</section>
+
+<!-- A ROOM INSIDE THE WORLD — every door opens here, never out to another site. -->
+<section id="inside" hidden>
+  <button id="leave" aria-label="Back to the Room">✕</button>
+  <iframe id="insideFrame" title="Room" allow="camera; microphone; geolocation; payment; fullscreen; clipboard-write"></iframe>
+</section>
+
+<script src="/world/world.js"></script>
+</body>
+</html>

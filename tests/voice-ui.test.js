@@ -15,7 +15,7 @@ const SW = fs.readFileSync(__dirname + "/../sw.js", "utf8");
 ok(!/!confirm\(/.test(SRC) && !/[^.]\bconfirm\("/.test(SRC), "no native confirm() gate remains anywhere in the Control Center script");
 ok((SRC.match(/armTap\(/g) || []).length >= 4, "armTap helper defined and used at the destructive actions (cancel, authorize, suppress-remove)");
 ok(SRC.includes('action:"booking_cancel"'), "cancel still posts the booking_cancel action");
-ok(SW.includes('potent-os-v9'), "service worker cache bumped to v9 (old caches purge on activate)");
+ok(/potent-os-v(9|[1-9]\d)/.test(SW), "service worker cache bumped to v9 or later (old caches purge on activate)");
 ok(SW.includes('indexOf("/voice/")') && SW.includes('indexOf("/.netlify/functions/")'), "service worker never intercepts/caches the Control Center or function responses");
 
 const BK_ID = "11111111-2222-4333-8444-555555555555";

@@ -1,8 +1,8 @@
 {
   "name": "POTENT OS",
   "short_name": "POTENT OS",
-  "description": "POTENT Logistics Dispatch & Operations Platform",
-  "start_url": "/",
+  "description": "The operating system for service businesses",
+  "start_url": "/os.html",
   "display": "standalone",
   "background_color": "#080808",
   "theme_color": "#F0E000",

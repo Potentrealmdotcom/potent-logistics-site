@@ -1,0 +1,25 @@
+const crypto = require("crypto");
+const sha = function (s) { return crypto.createHash("sha256").update(s).digest("hex"); };
+process.env.WORLD_CODE_HASHES = "owner:" + sha("OWNER-TEST-1") + ", preview:" + sha("PREVIEW-TEST-1") + ",bad:zz";
+process.env.WORLD_SESSION_SECRET = "s3cret-test";
+const W = require("../netlify/functions/world-enter");
+let pass = 0, fail = 0; const ok = function (c, m) { if (c) pass++; else { fail++; console.log("FAIL:", m); } };
+const ev = function (code, ip, m) { return { httpMethod: m || "POST", headers: { "x-nf-client-connection-ip": ip || "1.1.1.1" }, body: JSON.stringify({ code: code }) }; };
+(async function () {
+  let r = await W.handler(ev("owner-test-1", "2.2.2.2")); let j = JSON.parse(r.body);
+  ok(r.statusCode === 200 && j.ok && j.tier === "owner" && j.key === null, "owner code (case-insensitive, trimmed) opens, platinum unnumbered");
+  ok(W.verifyPass(j.pass).t === "owner", "pass verifies");
+  ok(W.verifyPass(j.pass + "x") === null && W.verifyPass("a.b") === null, "tampered pass refused");
+  r = await W.handler(ev("PREVIEW-TEST-1", "3.3.3.3")); j = JSON.parse(r.body);
+  ok(j.tier === "preview" && j.key === "000/333", "preview code shows 000/333");
+  r = await W.handler(ev("WRONG-CODE", "4.4.4.4"));
+  ok(r.statusCode === 401 && r.body === '{"ok":false}', "wrong code = bare silent 401, no hint");
+  ok((await W.handler(ev("x", "5.5.5.5"))).statusCode === 401, "too short refused");
+  ok((await W.handler(ev("owner-test-1", "5.5.5.5", "GET"))).statusCode === 401, "GET refused");
+  for (let i = 0; i < 8; i++) await W.handler(ev("NOPE-NOPE", "6.6.6.6"));
+  ok((await W.handler(ev("OWNER-TEST-1", "6.6.6.6"))).statusCode === 401, "locked out after 8 tries (even correct code)");
+  ok(!/OWNER-TEST|PREVIEW-TEST/.test(require("fs").readFileSync(__dirname + "/../netlify/functions/world-enter.js", "utf8")), "no code values in the function source");
+  delete process.env.WORLD_SESSION_SECRET;
+  ok((await W.handler(ev("OWNER-TEST-1", "7.7.7.7"))).statusCode === 401, "door stays shut with no secret configured");
+  console.log(fail ? "FAILED " + fail : "world-enter: all " + pass + " passed"); process.exit(fail ? 1 : 0);
+})();
