@@ -30,4 +30,5 @@ export default async () => {
   const r = await fetch(base + "/.netlify/functions/translate-packs-background", { method: "POST", headers: { "x-pack-key": C.packKey() } });
   return new Response("started " + r.status);
 };
-export const config = { schedule: "*/15 * * * *" };
+// DISABLED (Dec 7 2026, Tony): the OS app is switched off, so this 15-minute UI-translation check (a steady stream of Supabase reads) is paused.
+// To switch it back on, restore:  export const config = { schedule: "*/15 * * * *" };

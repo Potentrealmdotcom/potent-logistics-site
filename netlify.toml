@@ -1,3 +1,10 @@
 [build]
   functions = "netlify/functions"
   publish = "."
+
+# POTENT OS (logistics app) is switched OFF (Dec 7 2026, Tony). The untouched app lives in os-app.html; keep it from loading in public.
+[[redirects]]
+  from = "/os-app.html"
+  to = "/os.html"
+  status = 200
+  force = true
