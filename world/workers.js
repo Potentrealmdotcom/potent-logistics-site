@@ -30,6 +30,7 @@
     "255,226,122"   // BASTIDOR  POTENT yellow
   ];
   function iris(t) { var h = (t * 40) % 360, f = function (n) { var k = (n + h / 60) % 6; return Math.round(255 * (1 - Math.max(0, Math.min(k, 4 - k, 1))) * .75 + 64); }; return f(5) + "," + f(3) + "," + f(1); }
+  var load = {};             // name -> open items on Tony's list this Keeper owns (real, from the list)
   var mouths = {};           // name -> Tony's mouth art (face layer), drawn on the being
   var forms = {};            // name -> HTMLImageElement (Tony's characters, when they land)
   var beings = [];
@@ -120,7 +121,8 @@
     for (var k = 0; k < 4; k++) { var p = ph(t, 3.6 + k * .5, k * .27 + i * .13), x = 56 + Math.sin(p * 6 + k + i) * 8, y = 36 - p * 34; g.fillStyle = rgba(c, (1 - p) * .8); g.fillRect(x, y, 1.6, 1.6); }
   }
   function being(g, t, c, i, name) {
-    var y = 30 + Math.sin(t * 1.5 + i * .9) * 3, f = forms[name];
+    var y = 30 + Math.sin(t * 1.5 + i * .9) * 3, f = forms[name], n = load[name] || 0;
+    for (var d = 0; d < Math.min(n, 5); d++) { g.fillStyle = rgba(c, .95); g.beginPath(); g.arc(56 - (Math.min(n, 5) - 1) * 4 + d * 8, 8, 1.8, 0, TAU); g.fill(); }   // one pip per item they own
     glow(g, 56, y, 26, c, .35);
     if (f && f.complete && f.naturalWidth) { var h = 44, w = h * f.naturalWidth / f.naturalHeight; g.drawImage(f, 56 - w / 2, y - h / 2, w, h); return; }
     var q = g.createRadialGradient(56 - 3, y - 3, 0, 56, y, 12); q.addColorStop(0, "#fff8d0"); q.addColorStop(.35, rgba(c, 1)); q.addColorStop(1, rgba(c, 0)); g.fillStyle = q; g.beginPath(); g.arc(56, y, 12, 0, TAU); g.fill();
@@ -152,6 +154,8 @@
     },
     // Tony's characters: WorldWorkers.setForm("CIFRA", "/world/assets/beings/cifra.png") when his locked art arrives
     // Tony's mouths (face layer for the whole team): WorldWorkers.setMouth("CIFRA", url)
+    // the owner's list: how many open items each Keeper owns (real numbers from the list; the motion itself is staged)
+    setLoad: function (m) { load = m || {}; },
     setMouth: function (name, url) { var im = new Image(); im.src = url; mouths[name] = im; },
     setForm: function (name, url) { var im = new Image(); im.src = url; forms[name] = im; },
     jobCount: JOBS.length

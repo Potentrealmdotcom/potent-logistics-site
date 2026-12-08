@@ -1,0 +1,25 @@
+const crypto = require("crypto");
+process.env.WORLD_CODE_HASHES = "owner:" + crypto.createHash("sha256").update("OWNER-TEST-1").digest("hex") + ",preview:" + crypto.createHash("sha256").update("PREVIEW-TEST-1").digest("hex");
+process.env.WORLD_SESSION_SECRET = "s3cret-test";
+const E = require("../netlify/functions/world-enter"), WL = require("../netlify/functions/world-list"), L = require("../netlify/functions/lib/owner-list"), EL = require("../netlify/functions/lib/elevate");
+let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log("FAIL:", m); } };
+const ev = (tok, m) => ({ httpMethod: m || "GET", headers: { authorization: "Bearer " + tok } });
+(async () => {
+  const tokOf = async (code, ip) => JSON.parse((await E.handler({ httpMethod: "POST", headers: { "x-nf-client-connection-ip": ip }, body: JSON.stringify({ code }) })).body).pass;
+  const owner = await tokOf("OWNER-TEST-1", "2.2.2.1"), prev = await tokOf("PREVIEW-TEST-1", "2.2.2.2");
+  ok(L.validate(L.DATA.items).length === 0, "shipped list is valid: " + JSON.stringify(L.validate(L.DATA.items)));
+  ok(L.KEEPERS.length === 18, "18 keepers");
+  const v = L.view(); ok(v.next && v.working.length > 0 && v.waiting.length > 0, "three buckets present");
+  ok(v.working.every(x => L.KEEPERS.indexOf(x.keeper) >= 0), "every worker item has a Keeper owner");
+  ok(v.waiting.every(x => x.ask), "every waiting item is a true decision with an ask");
+  ok(Object.keys(v.keeper_load).length === 18 && v.keeper_load.MOLDE >= 1, "keeper load counts");
+  const bad = L.validate([{ id: "a", bucket: "next", plain: "x" }, { id: "b", bucket: "next", plain: "y" }, { id: "c", bucket: "working", plain: "z", keeper: "NOPE" }, { id: "d", bucket: "waiting", plain: "q" }]);
+  ok(bad.length >= 3, "validator catches two NEXT, bad keeper, waiting without ask");
+  const r = await WL.handler(ev(owner)); const j = JSON.parse(r.body);
+  ok(r.statusCode === 200 && j.ok && j.next && j.working.length && j.waiting.length, "owner pass gets the list");
+  ok((await WL.handler(ev(prev))).statusCode === 401, "preview pass refused");
+  ok((await WL.handler(ev("bad"))).statusCode === 401, "no pass refused");
+  ok((await WL.handler(ev(owner, "POST"))).statusCode === 405, "GET only");
+  ok(/TONY'S LIST/.test(EL.systemPrompt({ owner: true })) && !/TONY'S LIST/.test(EL.systemPrompt({ owner: false })), "owner prompt has the one next thing; others do not");
+  console.log(pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);
+})();

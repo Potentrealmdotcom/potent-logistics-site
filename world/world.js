@@ -147,9 +147,25 @@
     }
     requestAnimationFrame(wallFrame);
   }
+  /* ---- Tony's list (owner only): three plain buckets, NEXT always on screen ---- */
+  function listLoad(tok) {
+    fetch("/.netlify/functions/world-list", { headers: { Authorization: "Bearer " + tok } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.ok) return;
+        $("#tlistNext").textContent = j.next ? j.next.plain : "Nothing needs you right now.";
+        var b = $("#tlistBody"), h = "<h4>NEXT (ONE THING)</h4><p>" + esc(j.next ? j.next.plain : "-") + "</p><h4>WORKERS ON IT</h4>";
+        j.working.forEach(function (x) { h += "<p><b>" + esc(x.keeper) + "</b> " + esc(x.plain) + "</p>"; });
+        h += "<h4>WAITING ON TONY</h4>";
+        j.waiting.forEach(function (x) { h += "<p>" + esc(x.plain) + "<i>" + esc(x.ask || "") + "</i></p>"; });
+        b.innerHTML = h; $("#tlist").hidden = false;
+        if (window.WorldWorkers) window.WorldWorkers.setLoad(j.keeper_load);
+      }).catch(function () { });
+  }
+  $("#tlistHead").addEventListener("click", function () { var b = $("#tlistBody"); b.hidden = !b.hidden; });
   function startWall(s) {
     if (s.tier !== "owner" || !s.pass) return;
-    wall.tok = s.pass; $("#wall").hidden = false; wallPoll(); wall.timer = setInterval(wallPoll, 60000); requestAnimationFrame(wallFrame);
+    wall.tok = s.pass; listLoad(s.pass); $("#wall").hidden = false; wallPoll(); wall.timer = setInterval(wallPoll, 60000); requestAnimationFrame(wallFrame);
   }
 
   function openRoom(s) {
