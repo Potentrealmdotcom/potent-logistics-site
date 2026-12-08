@@ -91,7 +91,9 @@
     var k = 0, ang = [];
     for (var i = 8; i >= 0; i--) ang.push(-(11 + i * 6.5)); for (var j = 0; j < 9; j++) ang.push(11 + j * 6.5);
     ang.forEach(function (a2, idx) {
-      var K = KEEPERS[idx]; var el = item(a2, 236, '<div class="orb" style="animation-delay:' + (-(idx * 0.37)).toFixed(2) + 's"></div><div class="kname">' + esc(K[0]) + '</div><div class="kjob">' + esc(K[1]) + '</div>', "keeper");
+      var K = KEEPERS[idx], W = window.WorldWorkers;
+      var el = item(a2, 236, (W ? '' : '<div class="orb" style="animation-delay:' + (-(idx * 0.37)).toFixed(2) + 's"></div>') + '<div class="kname">' + esc(K[0]) + '</div><div class="kjob">' + esc(K[1]) + '</div>', "keeper");
+      if (W) W.mount(idx, K[0], el.firstChild);   // the Workers View: this being at its own job, non-stop
     });
     // the 8 doors
     var da = [-61, -48, -35, -22, 22, 35, 48, 61];

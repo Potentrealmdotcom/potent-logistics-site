@@ -84,6 +84,7 @@ html,body{height:100%;background:var(--bg);color:var(--gold);overflow:hidden;ove
 
 /* Keepers */
 .keeper{width:112px;text-align:center}
+.keeper .wk{display:block;margin:-30px auto 4px;pointer-events:none}
 .orb{width:34px;height:34px;margin:0 auto 8px;border-radius:50%;
   background:radial-gradient(circle at 36% 32%,#fff6c8 0,var(--gold-hot) 22%,var(--gold) 55%,rgba(217,177,59,0) 72%);
   box-shadow:0 0 22px rgba(255,226,122,.75),0 0 60px rgba(217,177,59,.35);animation:float 4.2s ease-in-out infinite}
