@@ -40,7 +40,8 @@ async function run(E, k, name, args) {
       E.sb("elevate_items?owner_key=eq." + E.q(k) + "&kind=eq.task&done=eq.false&due_at=lte." + encodeURIComponent(new Date(Date.now() + 86400000).toISOString()) + "&order=due_at.asc&limit=8")
     ]);
     const done = rows(jw).filter(function (j) { return /^(paid|completed)$/i.test(j.status || ""); });
-    return { ok: true, as_of: new Date().toISOString(),
+    const Profile = require("./owner-profile");
+    return { ok: true, as_of: new Date().toISOString(), owner_week: Profile.snapshot(),
       jobs_last_7_days: rows(jw).length, completed_or_paid_last_7_days: done.length, revenue_last_7_days: money(done.reduce(function (s, j) { return s + (Number(j.final_price) || 0); }, 0)),
       upcoming_jobs: rows(up), open_callbacks: rows(cb), new_leads_last_7_days: rows(ld).length, leads_due_for_follow_up: rows(due),
       phone_calls_last_7_days: rows(sess).length, os_licenses: rows(lic).length, your_tasks_due: rows(tk).map(function (t) { return { title: t.title, due_at: t.due_at }; }),

@@ -1,0 +1,22 @@
+const P = require("../netlify/functions/lib/owner-profile");
+let f = 0; const ok = (c, m) => { if (!c) { f++; console.log("FAIL", m); } else console.log("ok  ", m); };
+const eq = (a, b, m) => ok(a === b, m + " (" + a + " vs " + b + ")");
+eq(P.drivingHours(1), 6.5, "Mon 6.5"); eq(P.drivingHours(3), 6.5, "Wed 6.5");
+[2, 4, 5].forEach(d => eq(P.drivingHours(d), 7.5, P.DAYS[d] + " 7.5"));
+[0, 6].forEach(d => eq(P.drivingHours(d), 12.25, P.DAYS[d] + " 12.25"));
+const t = P.weeklyTotals(); eq(t.hours, 60, "60 hrs"); eq(t.pay, 2400, "$2,400");
+// 2026-12-08 is a Tuesday. 17:00Z = 12:00 ET
+let s = P.status(new Date("2026-12-08T17:00:00Z")); eq(s.state, "driving", "Tue noon driving");
+s = P.status(new Date("2026-12-08T18:45:00Z")); eq(s.state, "free", "Tue 1:45 PM free");
+s = P.status(new Date("2026-12-08T19:15:00Z")); eq(s.state, "manny", "Tue 2:15 PM pickup");
+s = P.status(new Date("2026-12-08T20:30:00Z")); eq(s.state, "driving", "Tue 3:30 PM evening run");
+s = P.status(new Date("2026-12-07T22:00:00Z")); eq(s.state, "manny", "Mon 5 PM Krav Maga");
+s = P.status(new Date("2026-12-07T21:00:00Z")); ok(s.state === "manny" && s.estimate, "Mon 4 PM flagged estimate");
+s = P.status(new Date("2026-12-13T20:00:00Z")); eq(s.state, "driving", "Sun 3 PM driving");
+eq(P.minutesUntilNotDriving(new Date("2026-12-08T17:00:00Z")), 90, "90 min until he stops");
+eq(P.minutesUntilNotDriving(new Date("2026-12-08T18:45:00Z")), 0, "free now = 0");
+const E = require("../netlify/functions/lib/elevate");
+const own = E.systemPrompt({ owner: true }), other = E.systemPrompt({ owner: false });
+ok(/OWNER'S WEEK/.test(own), "owner prompt has week"); ok(!/OWNER'S WEEK|Manny|Krav/.test(other), "non-owner prompt has none");
+ok(/Snellville/.test(P.promptBlock()) === false, "prompt block stays terse (no addresses)");
+process.exit(f ? 1 : 0);
