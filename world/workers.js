@@ -157,5 +157,9 @@
     jobCount: JOBS.length
   };
   window.WorldWorkers = WorldWorkers;
+  // Tony's locked art arrives as /world/assets/beings/manifest.json: {"CIFRA":{"form":"cifra.png","mouth":"cifra-mouth.png"}, ...}. Absent until then.
+  fetch("/world/assets/beings/manifest.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
+    if (!m) return; Object.keys(m).forEach(function (n) { var e = m[n] || {}; if (e.form) WorldWorkers.setForm(n, "/world/assets/beings/" + e.form); if (e.mouth) WorldWorkers.setMouth(n, "/world/assets/beings/" + e.mouth); });
+  }).catch(function () { });
   requestAnimationFrame(loop);
 })();
