@@ -8,8 +8,29 @@
   var W = 112, H = 104, DPR = Math.min(2, window.devicePixelRatio || 1);
   var reduce = matchMedia("(prefers-reduced-motion: reduce)");
   var TAU = Math.PI * 2;
-  // house palette: gold first, with the cyan / violet / pink light of the reference
-  var HUES = ["255,226,122", "120,235,255", "196,150,255", "255,150,210", "255,255,255", "140,255,190"];
+  // Tony's colourways (locked Dec 7): each Keeper's glow, mouth and job loop wear their own colour. null = iridescent (cycles).
+  var HUES = [
+    "170,225,255",  // SUSSURRO  ice blue
+    "255,40,200",   // CIFRA     magenta / digital neon
+    "170,100,255",  // VÉU       violet
+    "235,30,60",    // GUARDA    crimson
+    "180,190,205",  // SOMBRA    obsidian / shadow-lit silver
+    "30,200,190",   // ESCUTA    teal
+    "0,229,255",    // ELO       electric cyan
+    "40,210,120",   // FUNDO     emerald
+    "255,150,30",   // TEMPLO    solar orange
+    "229,228,226",  // SELO      platinum
+    "205,125,20",   // PORÃO     dark amber
+    "250,245,235",  // MEMÓRIA   pearl white
+    "105,45,255",   // CRIPTA    ultraviolet
+    "235,215,185",  // COFRE     champagne silver
+    null,           // MOLDE     multicolour iridescence
+    "255,130,170",  // CONFIDENTE rose pink
+    "185,60,255",   // INÉDITA   electric purple
+    "255,226,122"   // BASTIDOR  POTENT yellow
+  ];
+  function iris(t) { var h = (t * 40) % 360, f = function (n) { var k = (n + h / 60) % 6; return Math.round(255 * (1 - Math.max(0, Math.min(k, 4 - k, 1))) * .75 + 64); }; return f(5) + "," + f(3) + "," + f(1); }
+  var mouths = {};           // name -> Tony's mouth art (face layer), drawn on the being
   var forms = {};            // name -> HTMLImageElement (Tony's characters, when they land)
   var beings = [];
 
@@ -103,13 +124,15 @@
     glow(g, 56, y, 26, c, .35);
     if (f && f.complete && f.naturalWidth) { var h = 44, w = h * f.naturalWidth / f.naturalHeight; g.drawImage(f, 56 - w / 2, y - h / 2, w, h); return; }
     var q = g.createRadialGradient(56 - 3, y - 3, 0, 56, y, 12); q.addColorStop(0, "#fff8d0"); q.addColorStop(.35, rgba(c, 1)); q.addColorStop(1, rgba(c, 0)); g.fillStyle = q; g.beginPath(); g.arc(56, y, 12, 0, TAU); g.fill();
+    var m = mouths[name]; if (m && m.complete && m.naturalWidth) { var mw = 22, mh = mw * m.naturalHeight / m.naturalWidth; g.drawImage(m, 56 - mw / 2, y - mh / 2 + 1, mw, mh); }   // the face layer, Tony's art
   }
 
   function frame(b, t) {
     var g = b.g; g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
     ribbon(g, b.i, t);
-    g.save(); g.lineWidth = 1; JOBS[b.i](g, t + b.i * 1.7, b.c, b, b.i); g.restore();
-    motes(g, t, b.c, b.i); being(g, t, b.c, b.i, b.name);
+    var c = b.c || iris(t);
+    g.save(); g.lineWidth = 1; JOBS[b.i](g, t + b.i * 1.7, c, b, b.i); g.restore();
+    motes(g, t, c, b.i); being(g, t, c, b.i, b.name);
   }
   var last = 0;
   function loop(ms) {
@@ -125,9 +148,11 @@
     mount: function (idx, name, host) {
       var cv = document.createElement("canvas"); cv.className = "wk"; cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + "px"; cv.style.height = H + "px";
       cv.setAttribute("aria-hidden", "true"); host.insertBefore(cv, host.firstChild);
-      beings.push({ i: idx, name: name, c: HUES[idx % HUES.length], g: cv.getContext("2d") });
+      beings.push({ i: idx, name: name, c: HUES[idx % HUES.length], g: cv.getContext("2d") });   // c === null: iridescent
     },
     // Tony's characters: WorldWorkers.setForm("CIFRA", "/world/assets/beings/cifra.png") when his locked art arrives
+    // Tony's mouths (face layer for the whole team): WorldWorkers.setMouth("CIFRA", url)
+    setMouth: function (name, url) { var im = new Image(); im.src = url; mouths[name] = im; },
     setForm: function (name, url) { var im = new Image(); im.src = url; forms[name] = im; },
     jobCount: JOBS.length
   };
