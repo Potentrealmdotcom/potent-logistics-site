@@ -31,6 +31,7 @@
   ];
   function iris(t) { var h = (t * 40) % 360, f = function (n) { var k = (n + h / 60) % 6; return Math.round(255 * (1 - Math.max(0, Math.min(k, 4 - k, 1))) * .75 + 64); }; return f(5) + "," + f(3) + "," + f(1); }
   var load = {};             // name -> open items on Tony's list this Keeper owns (real, from the list)
+  var fulls = {};            // name -> full-body hologram art (INÉDITA and BASTIDOR only)
   var mouths = {};           // name -> Tony's mouth art (face layer), drawn on the being
   var forms = {};            // name -> HTMLImageElement (Tony's characters, when they land)
   var beings = [];
@@ -158,12 +159,15 @@
     setLoad: function (m) { load = m || {}; },
     setMouth: function (name, url) { var im = new Image(); im.src = url; mouths[name] = im; },
     setForm: function (name, url) { var im = new Image(); im.src = url; forms[name] = im; },
+    // FULL-BODY hologram art (projector display). Only INÉDITA and BASTIDOR have it; every other Keeper is upper body only. Stored for the hologram view; the card itself keeps using the upper-body form.
+    setFull: function (name, url) { var im = new Image(); im.src = url; fulls[name] = im; },
+    hasFull: function (name) { return !!fulls[name]; },
     jobCount: JOBS.length
   };
   window.WorldWorkers = WorldWorkers;
-  // Tony's locked art arrives as /world/assets/beings/manifest.json: {"CIFRA":{"form":"cifra.png","mouth":"cifra-mouth.png"}, ...}. Absent until then.
+  // Tony's locked art arrives as /world/assets/beings/manifest.json: {"CIFRA":{"form":"cifra.png","mouth":"cifra-mouth.png"}, "INÉDITA":{"form":"…","mouth":"…","full":"…"}, ...}. "form" = upper body (the talking version); "full" = full body (the hologram version), INÉDITA and BASTIDOR only. Absent until then.
   fetch("/world/assets/beings/manifest.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
-    if (!m) return; Object.keys(m).forEach(function (n) { var e = m[n] || {}; if (e.form) WorldWorkers.setForm(n, "/world/assets/beings/" + e.form); if (e.mouth) WorldWorkers.setMouth(n, "/world/assets/beings/" + e.mouth); });
+    if (!m) return; Object.keys(m).forEach(function (n) { var e = m[n] || {}; if (e.form) WorldWorkers.setForm(n, "/world/assets/beings/" + e.form); if (e.mouth) WorldWorkers.setMouth(n, "/world/assets/beings/" + e.mouth); if (e.full) WorldWorkers.setFull(n, "/world/assets/beings/" + e.full); });
   }).catch(function () { });
   requestAnimationFrame(loop);
 })();
