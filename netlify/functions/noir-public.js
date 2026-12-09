@@ -9,7 +9,7 @@ const B = require("./lib/bodega");
 const N = require("./lib/noir");
 const hits = {};
 function limited(ip) { const k = ip + ":" + Math.floor(Date.now() / 600000); hits[k] = (hits[k] || 0) + 1; return hits[k] > 20; }
-const pub = (v) => ({ id: v.id, name: v.name, year: v.year || null, klass: v.klass, status: v.status, comingSoon: v.status !== "active", blurb: v.blurb || "" });
+const pub = (v) => ({ id: v.id, name: v.name, year: v.year || null, color: v.color || null, klass: v.klass, status: v.status, comingSoon: v.status !== "active", blurb: v.blurb || "" });
 
 async function loadFleet(sb) {
   try { const r = await sb("noir_vehicles?select=*&order=sort.asc"); if (r.ok && Array.isArray(r.data) && r.data.length) return { fleet: r.data, live: true }; } catch (e) { }

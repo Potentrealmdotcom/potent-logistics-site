@@ -93,7 +93,7 @@
     if (!j || !j.ok) return; cfg.limits = j.limits || cfg.limits; cfg.bookingsOpen = j.bookingsOpen;
     if (j.brand) { $("#brandName").textContent = j.brand.name; $("#brandCredit").textContent = j.brand.credit; }
     $("#fleetList").innerHTML = j.fleet.map(function (v) {
-      return '<div class="car"><h3>' + esc(v.name) + (v.year ? " · " + v.year : "") + "</h3><p>" + esc(v.blurb) + '</p><span class="badge' + (v.comingSoon ? " soon" : "") + '">' + (v.comingSoon ? "Coming soon" : (v.klass === "luxury" ? "Luxury" : "Standard")) + "</span></div>";
+      return '<div class="car"><h3>' + esc(v.name) + (v.year ? " · " + v.year : "") + (v.color ? " · " + esc(v.color) : "") + "</h3><p>" + esc(v.blurb) + '</p><span class="badge' + (v.comingSoon ? " soon" : "") + '">' + (v.comingSoon ? "Coming soon" : (v.klass === "luxury" ? "Luxury" : "Standard")) + "</span></div>";
     }).join("");
     var soon = j.fleet.filter(function (v) { return v.comingSoon; })[0]; if (soon) { $("#fleetInterest").hidden = false; $("#iGo").dataset.v = soon.id; }
   }).catch(function () { });

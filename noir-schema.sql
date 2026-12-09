@@ -7,7 +7,7 @@
 --   noir_open_decisions  Tony's open decisions, shown to him in the admin, blank until he answers
 -- All five are locked to the server (row security on, no public policy): the site reads and writes them only through its own functions.
 create table if not exists noir_vehicles (
-  id text primary key, name text not null, make text, model text, trim text, year int,
+  id text primary key, name text not null, make text, model text, trim text, year int, color text,
   klass text not null check (klass in ('standard','luxury')),
   status text not null default 'coming_soon' check (status in ('active','coming_soon','retired')),
   gates jsonb not null default '{"purchased":false,"insured":false,"verified":false,"approved":false}'::jsonb,
@@ -39,9 +39,9 @@ create table if not exists noir_open_decisions (
 );
 alter table noir_vehicles enable row level security; alter table noir_interest enable row level security;
 alter table noir_routes enable row level security; alter table noir_bookings enable row level security; alter table noir_open_decisions enable row level security;
-insert into noir_vehicles (id,name,make,model,trim,year,klass,status,gates,blurb,sort) values
- ('envista-2024','Buick Envista','Buick','Envista',null,2024,'standard','active','{"purchased":true,"insured":false,"verified":false,"approved":false}','The standard car. Clean, quiet, on time.',1),
- ('stelvio-quadrifoglio','Alfa Romeo Stelvio Quadrifoglio','Alfa Romeo','Stelvio','Quadrifoglio',null,'luxury','coming_soon','{"purchased":false,"insured":false,"verified":false,"approved":false}','The luxury line. Coming soon: join the list to hear first.',2)
+insert into noir_vehicles (id,name,make,model,trim,year,color,klass,status,gates,blurb,sort) values
+ ('envista-2024','Buick Envista','Buick','Envista',null,2024,'Black','standard','active','{"purchased":true,"insured":false,"verified":false,"approved":false}','The standard car. Clean, quiet, on time.',1),
+ ('stelvio-quadrifoglio','Alfa Romeo Stelvio Quadrifoglio','Alfa Romeo','Stelvio','Quadrifoglio',null,null,'luxury','coming_soon','{"purchased":false,"insured":false,"verified":false,"approved":false}','The luxury line. Coming soon: join the list to hear first.',2)
 on conflict (id) do nothing;
 insert into noir_open_decisions (key,label) values
  ('service_area','Launch city and service area'),('pricing','Pricing by class, and the platform cut / driver split'),

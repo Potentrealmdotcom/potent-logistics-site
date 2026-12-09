@@ -5,7 +5,7 @@ const NOW = "2026-12-09T17:00:00Z", fleet = () => JSON.parse(JSON.stringify(N.FL
 ok(N.BRAND.name === "NOIR" && N.BRAND.credit === "by ['PRÄDƏKT]®" && N.MARK.includes("Ə") && !/potent/i.test(JSON.stringify(N.BRAND)), "brand lockup: NOIR + by ['PRÄDƏKT]®, schwa kept, no Potent");
 // fleet
 const f = fleet(), env = f.find(v => v.id === "envista-2024"), stel = f.find(v => v.id === "stelvio-quadrifoglio");
-ok(env.name === "Buick Envista" && env.year === 2024 && env.klass === "standard" && env.status === "active", "Buick Envista 2024 is the standard working car");
+ok(env.name === "Buick Envista" && env.year === 2024 && env.color === "Black" && env.klass === "standard" && env.status === "active", "Buick Envista 2024 is the standard working car");
 ok(stel.name === "Alfa Romeo Stelvio Quadrifoglio" && stel.klass === "luxury" && stel.status === "coming_soon", "Stelvio Quadrifoglio is the luxury line, COMING SOON");
 ok(N.dispatchable(env) === false && N.missingGates(env).join() === "insured,verified,approved", "Envista is on the roster but NOT dispatchable until insurance, verification and approval pass");
 env.gates = { purchased: true, insured: true, verified: true, approved: true }; ok(N.dispatchable(env) === true, "all four gates passed -> dispatchable");

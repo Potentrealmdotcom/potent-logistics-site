@@ -12,9 +12,9 @@ const BRAND = { name: "NOIR", credit: "by " + MARK };
 // ---- fleet seed (Tony, Dec 9): the Buick Envista is the working standard car; the Stelvio Quadrifoglio is the luxury line, COMING SOON ----
 const GATES = ["purchased", "insured", "verified", "approved"];
 const FLEET_SEED = [
-  { id: "envista-2024", name: "Buick Envista", make: "Buick", model: "Envista", trim: null, year: 2024, klass: "standard", status: "active", gates: { purchased: true, insured: false, verified: false, approved: false }, sort: 1,
+  { id: "envista-2024", name: "Buick Envista", make: "Buick", model: "Envista", trim: null, year: 2024, color: "Black", klass: "standard", status: "active", gates: { purchased: true, insured: false, verified: false, approved: false }, sort: 1,
     blurb: "The standard car. Clean, quiet, on time." },
-  { id: "stelvio-quadrifoglio", name: "Alfa Romeo Stelvio Quadrifoglio", make: "Alfa Romeo", model: "Stelvio", trim: "Quadrifoglio", year: null, klass: "luxury", status: "coming_soon", gates: { purchased: false, insured: false, verified: false, approved: false }, sort: 2,
+  { id: "stelvio-quadrifoglio", name: "Alfa Romeo Stelvio Quadrifoglio", make: "Alfa Romeo", model: "Stelvio", trim: "Quadrifoglio", year: null, color: null, klass: "luxury", status: "coming_soon", gates: { purchased: false, insured: false, verified: false, approved: false }, sort: 2,
     blurb: "The luxury line. Coming soon: join the list to hear first." }
 ];
 // Tony's open decisions. Stubs only: never filled in by Claude.
