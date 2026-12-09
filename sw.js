@@ -1,7 +1,7 @@
 // POTENT OS Service Worker — v9: never cache the Voice Control Center or function responses
 // (a stale cached /voice/ shell once masked a shipped fix); push tap navigates to the page.
-var CACHE = "potent-os-v11";
-var ASSETS = ["/manifest.json"]; // POTENT OS app is switched off: old cached os.html/app.js are purged on activate
+var CACHE = "potent-os-v12";
+var ASSETS = ["/os.html", "/app.js", "/manifest.json"];
 
 self.addEventListener("install", function(e){
 self.skipWaiting();

@@ -27,7 +27,7 @@ ok((bubble.split("GRIFFIN_FACE").length - 1) >= 3, "chat bubble shows the face (
 
 // ── 3) Offline: the face rides inside app.js, which the service worker precaches; the WebLLM loader has its watchdog ──
 const sw = fs.readFileSync(path.join(repoRoot, "sw.js"), "utf8");
-ok(sw.indexOf('"/app.js"') > -1 || sw.indexOf('app is switched off') > -1, "service worker precaches app.js — the embedded face renders offline with it (or the OS app is deliberately switched off: Dec 7 2026)");
+ok(sw.indexOf('"/app.js"') > -1, "service worker precaches app.js — the embedded face renders offline with it");
 const loader = extract("loadWebLlmEngine");
 ok(loader.indexOf("LLM_LOAD_TIMEOUT") > -1 && loader.indexOf("armWatchdog") > -1, "WebLLM loader has the anti-hang watchdog");
 ok(loader.indexOf("_webLlmEnginePromise = null") > -1, "a failed model load does not poison retries");

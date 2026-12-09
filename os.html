@@ -1,24 +1,79 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="robots" content="noindex,nofollow" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+
 <title>POTENT OS</title>
+<meta name="description" content="POTENT OS — the operating system for service businesses." />
+
+<meta property="og:title" content="POTENT OS" />
+<meta property="og:description" content="The operating system for service businesses." />
+<meta property="og:type" content="website" />
+
 <style>
-  html,body{height:100%;margin:0;background:#000;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-  main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px}
-  h1{font-size:22px;letter-spacing:.18em;margin:0;font-weight:700}
-  p{margin:0;font-size:14px;opacity:.65}
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans','Segoe UI',sans-serif; background:#080808; color:#fff; }
+  #root { min-height:100vh; }
+  #error-box { display:none; padding:20px; background:#1a0000; color:#ff6b6b; font-family:monospace; font-size:13px; white-space:pre-wrap; word-break:break-word; line-height:1.6; }
 </style>
+
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin="anonymous"></script>
+
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin="anonymous"></script>
+
+<script src="https://js.stripe.com/v3/"></script>
+
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/potent-griffin-icon.png">
+<link rel="apple-touch-icon" href="/potent-griffin-icon.png">
+
+<!--
+  REAL LOCALBUSINESS SCHEMA — invisible code that tells Google exactly
+  what kind of business this is. Confirmed real 2026 ranking factor.
+
+  IMPORTANT: every field below must match your actual live Google
+  Business Profile exactly — same name, same address, same phone.
+-->
+
+
+
+<!--
+  REAL FAQ SCHEMA — this is what actually gets you more visible real
+  estate directly in Google's search results (expandable Q&A shown
+  right under your listing). Confirmed real 2026 ranking/visibility
+  factor, separate from the LocalBusiness schema above.
+-->
+
+
+
 </head>
 <body>
-<!-- POTENT OS (logistics app) is switched OFF on Tony's order (Dec 7 2026). Nothing here loads the app, so nothing talks to Supabase.
-     The full app is kept untouched in os-app.html (blocked from the public by netlify.toml) and all data is untouched.
-     To switch it back on: git mv os-app.html os.html (and remove the os-app redirect in netlify.toml). -->
-<main>
-  <h1>POTENT OS</h1>
-  <p>Temporarily offline.</p>
-</main>
+<div id="error-box"></div>
+<div id="root">Loading...</div>
+
+<!-- Real, visible fallback content for Google to read — schema alone
+     isn't enough, the real content has to back it up. -->
+
+<noscript><h1>POTENT OS</h1></noscript>
+
+<script>
+window.onerror = function(msg, src, line, col, err) {
+  if(line === 0) return true;
+  var box = document.getElementById("error-box");
+  box.style.display = "block";
+  box.innerHTML = "<h2 style='margin-bottom:10px;'>⚠ Page Error</h2>" +
+                   "<div>" + String(msg).replace(/</g,"&lt;") + "</div>" +
+                   "<div style='color:#888;font-size:11px;margin-top:6px;'>" + String(src||"").replace(/</g,"&lt;") + " (line " + line + ", col " + col + ")</div>" +
+                   "<p style='margin-top:16px;color:#aaa;'>Screenshot this and send it over.</p>";
+  document.getElementById("root").style.display = "none";
+};
+</script>
+
+<script src="./google-signin.js"></script>
+<script src="./app.js"></script>
+
 </body>
 </html>
