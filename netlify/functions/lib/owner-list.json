@@ -1,27 +1,133 @@
 {
   "note": "Tony's ADHD list. Three buckets only. Seeded Dec 8 from the open work Claude knows about; the full Master List (234) and Elevate Checklist (134) get imported when Quill sends the current export. Plain words first, code after.",
-  "updated": "2026-12-08",
+  "updated": "2026-12-09",
   "items": [
-    { "id": "next-1", "bucket": "next", "plain": "Close every open Supabase tab (especially Logs or Reports) on every browser and your phone, then tell Quill.", "why": "That is the most likely thing scanning the logs and running up the overage.", "keeper": "GUARDA", "ref": "Log Queries overage" },
-
-    { "id": "w-1", "bucket": "working", "plain": "Make the 16 Keeper portraits (prompts are ready; art comes from your ChatGPT work).", "keeper": "MOLDE", "ref": "Workers View" },
-    { "id": "w-2", "bucket": "working", "plain": "Find what is scanning the Supabase logs; hunt cleared our own code, support ticket drafted.", "keeper": "CRIPTA", "ref": "Log Queries overage" },
-    { "id": "w-3", "bucket": "working", "plain": "Keep the Room and door healthy after each deploy.", "keeper": "BASTIDOR", "ref": "Deploys" },
-    { "id": "w-4", "bucket": "working", "plain": "Hold the Georgia gold map and research as the seed for the scanning tech.", "keeper": "VÉU", "ref": "Gold + charity vision" },
-    { "id": "w-5", "bucket": "working", "plain": "Keep the GODMODE money wall reading today's Stripe total.", "keeper": "COFRE", "ref": "Money wall" },
-    { "id": "w-6", "bucket": "working", "plain": "Tony's weekly schedule lives in Elevate so she knows when you are driving.", "keeper": "MEMÓRIA", "ref": "Owner profile" },
-    { "id": "w-7", "bucket": "working", "plain": "Plan the Master World (Voice, Mind, Ghost); building waits for your answers.", "keeper": "SOMBRA", "ref": "Master World" },
-    { "id": "w-8", "bucket": "working", "plain": "After the 3 test calls: clean the old physical-service wording out of the voice files and four pages.", "keeper": "CIFRA", "ref": "Business-model cleanup" },
-    { "id": "w-9", "bucket": "working", "plain": "Bodega step 3: size reader plus the model-pick pictures (held for your OK).", "keeper": "ELO", "ref": "Bodega" },
-    { "id": "w-10", "bucket": "working", "plain": "Build the RIDE text list under your owner profile (needs your number first).", "keeper": "CONFIDENTE", "ref": "NOIR launch list" },
-
-    { "id": "t-1", "bucket": "waiting", "plain": "Say \"apply it\" so the owner-profile tables (your list and RIDE texts) go into Supabase.", "ask": "Yes or no", "ref": "Owner profile" },
-    { "id": "t-2", "bucket": "waiting", "plain": "Which number should the RIDE texts go to? (Needs a new Twilio number, which costs money.)", "ask": "A number, or OK to buy one", "ref": "NOIR launch list" },
-    { "id": "t-3", "bucket": "waiting", "plain": "Answer the three door-security questions (per-person accounts, policy engine, and what lockdown may do).", "ask": "3 answers", "ref": "Trinity Defense" },
-    { "id": "t-4", "bucket": "waiting", "plain": "Master World: what is the vouch, which brains to pay for, the monthly spend ceiling, and send the AEGIS PDF.", "ask": "4 answers", "ref": "Master World" },
-    { "id": "t-5", "bucket": "waiting", "plain": "Dim or hide the POTENT OS and WALLET doors while the OS sleeps?", "ask": "Dim or hide", "ref": "Room doors" },
-    { "id": "t-6", "bucket": "waiting", "plain": "Krav Maga times on Mon and Wed, the pickup length, and weekend breaks for your schedule.", "ask": "A few times", "ref": "Owner profile" },
-    { "id": "t-7", "bucket": "waiting", "plain": "Read your Lyft driver agreement before passengers go on the RIDE list; and say how people agreed to texts.", "ask": "Yes it is fine, or no", "ref": "NOIR launch list" },
-    { "id": "t-8", "bucket": "waiting", "plain": "Casino Game 2 (THE ALCHEMIST), and the Room verdict.", "ask": "Good or not good", "ref": "Casino / Room" }
+    {
+      "id": "next-1",
+      "bucket": "next",
+      "plain": "Pick the number the RIDE texts go to: a new Twilio number (costs money), or tell me a free one you already have.",
+      "why": "The RIDE list tables are live; this is the only thing stopping the text signup.",
+      "keeper": "CONFIDENTE",
+      "ref": "NOIR launch list"
+    },
+    {
+      "id": "w-1",
+      "bucket": "working",
+      "plain": "Make the 16 Keeper portraits (prompts are ready; art comes from your ChatGPT work).",
+      "keeper": "MOLDE",
+      "ref": "Workers View"
+    },
+    {
+      "id": "w-2",
+      "bucket": "working",
+      "plain": "Supabase overage: cause found (dashboard sessions), watch off, replacement traffic check built.",
+      "keeper": "CRIPTA",
+      "ref": "Log Queries overage"
+    },
+    {
+      "id": "w-3",
+      "bucket": "working",
+      "plain": "Keep the Room and door healthy after each deploy.",
+      "keeper": "BASTIDOR",
+      "ref": "Deploys"
+    },
+    {
+      "id": "w-4",
+      "bucket": "working",
+      "plain": "Hold the Georgia gold map and research as the seed for the scanning tech.",
+      "keeper": "VÉU",
+      "ref": "Gold + charity vision"
+    },
+    {
+      "id": "w-5",
+      "bucket": "working",
+      "plain": "Keep the GODMODE money wall reading today's Stripe total.",
+      "keeper": "COFRE",
+      "ref": "Money wall"
+    },
+    {
+      "id": "w-6",
+      "bucket": "working",
+      "plain": "Tony's weekly schedule and list live in his owner profile so Elevate knows his week.",
+      "keeper": "MEMÓRIA",
+      "ref": "Owner profile"
+    },
+    {
+      "id": "w-7",
+      "bucket": "working",
+      "plain": "Plan the Master World (Voice, Mind, Ghost); building waits for your answers.",
+      "keeper": "SOMBRA",
+      "ref": "Master World"
+    },
+    {
+      "id": "w-8",
+      "bucket": "working",
+      "plain": "After the 3 test calls: clean the old physical-service wording out of the voice files and four pages.",
+      "keeper": "CIFRA",
+      "ref": "Business-model cleanup"
+    },
+    {
+      "id": "w-9",
+      "bucket": "working",
+      "plain": "Bodega step 3: size reader plus the model-pick pictures (held for your OK).",
+      "keeper": "ELO",
+      "ref": "Bodega"
+    },
+    {
+      "id": "w-10",
+      "bucket": "working",
+      "plain": "Build the RIDE text list under your owner profile (needs your number first).",
+      "keeper": "CONFIDENTE",
+      "ref": "NOIR launch list"
+    },
+    {
+      "id": "t-3",
+      "bucket": "waiting",
+      "plain": "Answer the three door-security questions (per-person accounts, policy engine, and what lockdown may do).",
+      "ask": "3 answers",
+      "ref": "Trinity Defense"
+    },
+    {
+      "id": "t-4",
+      "bucket": "waiting",
+      "plain": "Master World: what is the vouch, which brains to pay for, the monthly spend ceiling, and send the AEGIS PDF.",
+      "ask": "4 answers",
+      "ref": "Master World"
+    },
+    {
+      "id": "t-5",
+      "bucket": "waiting",
+      "plain": "Dim or hide the POTENT OS and WALLET doors while the OS sleeps?",
+      "ask": "Dim or hide",
+      "ref": "Room doors"
+    },
+    {
+      "id": "t-6",
+      "bucket": "waiting",
+      "plain": "Krav Maga times on Mon and Wed, the pickup length, and weekend breaks for your schedule.",
+      "ask": "A few times",
+      "ref": "Owner profile"
+    },
+    {
+      "id": "t-7",
+      "bucket": "waiting",
+      "plain": "Read your Lyft driver agreement before passengers go on the RIDE list; and say how people agreed to texts.",
+      "ask": "Yes it is fine, or no",
+      "ref": "NOIR launch list"
+    },
+    {
+      "id": "t-8",
+      "bucket": "waiting",
+      "plain": "Casino Game 2 (THE ALCHEMIST), and the Room verdict.",
+      "ask": "Good or not good",
+      "ref": "Casino / Room"
+    },
+    {
+      "id": "t-9",
+      "bucket": "waiting",
+      "plain": "Ask Supabase to forgive the 554 GB log-query overage, or leave it? (Nothing climbs now.)",
+      "ask": "Yes or no",
+      "ref": "Supabase overage"
+    }
   ]
 }

@@ -1,11 +1,11 @@
 const crypto = require("crypto");
 process.env.WORLD_CODE_HASHES = "owner:" + crypto.createHash("sha256").update("OWNER-TEST-1").digest("hex") + ",preview:" + crypto.createHash("sha256").update("PREVIEW-TEST-1").digest("hex");
 process.env.WORLD_SESSION_SECRET = "s3cret-test";
-const E = require("../netlify/functions/world-enter"), WL = require("../netlify/functions/world-list"), L = require("../netlify/functions/lib/owner-list"), EL = require("../netlify/functions/lib/elevate");
+const E0 = require("../netlify/functions/world-enter"), WL = require("../netlify/functions/world-list"), L = require("../netlify/functions/lib/owner-list"), EL = require("../netlify/functions/lib/elevate");
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log("FAIL:", m); } };
 const ev = (tok, m) => ({ httpMethod: m || "GET", headers: { authorization: "Bearer " + tok } });
 (async () => {
-  const tokOf = async (code, ip) => JSON.parse((await E.handler({ httpMethod: "POST", headers: { "x-nf-client-connection-ip": ip }, body: JSON.stringify({ code }) })).body).pass;
+  const tokOf = async (code, ip) => JSON.parse((await E0.handler({ httpMethod: "POST", headers: { "x-nf-client-connection-ip": ip }, body: JSON.stringify({ code }) })).body).pass;
   const owner = await tokOf("OWNER-TEST-1", "2.2.2.1"), prev = await tokOf("PREVIEW-TEST-1", "2.2.2.2");
   ok(L.validate(L.DATA.items).length === 0, "shipped list is valid: " + JSON.stringify(L.validate(L.DATA.items)));
   ok(L.KEEPERS.length === 18, "18 keepers");
@@ -15,11 +15,32 @@ const ev = (tok, m) => ({ httpMethod: m || "GET", headers: { authorization: "Bea
   ok(Object.keys(v.keeper_load).length === 18 && v.keeper_load.MOLDE >= 1, "keeper load counts");
   const bad = L.validate([{ id: "a", bucket: "next", plain: "x" }, { id: "b", bucket: "next", plain: "y" }, { id: "c", bucket: "working", plain: "z", keeper: "NOPE" }, { id: "d", bucket: "waiting", plain: "q" }]);
   ok(bad.length >= 3, "validator catches two NEXT, bad keeper, waiting without ask");
-  const r = await WL.handler(ev(owner)); const j = JSON.parse(r.body);
+  const mem = JSON.parse(JSON.stringify(L.DATA.items)).map((x, i) => Object.assign({ owner_key: "owner", sort: i }, x));
+  const fake = async (path, o) => { o = o || {}; const m = o.method || "GET"; const id = (/[?&]id=eq\.([^&]+)/.exec(path) || [])[1]; const it = id ? mem.find(x => x.id === decodeURIComponent(id)) : null;
+    if (m === "GET") return { ok: true, data: mem.slice() }; if (m === "POST") { mem.push(Object.assign({ owner_key: "owner" }, o.body)); return { ok: true, data: [o.body] }; }
+    if (m === "PATCH") { if (!it) return { ok: true, data: [] }; Object.assign(it, o.body); return { ok: true, data: [it] }; } if (m === "DELETE") { const i = mem.indexOf(it); if (i >= 0) mem.splice(i, 1); return { ok: true, data: [] }; } return { ok: false }; };
+  const r = await WL.handler(ev(owner), {}, { sb: fake }); const j = JSON.parse(r.body);
   ok(r.statusCode === 200 && j.ok && j.next && j.working.length && j.waiting.length, "owner pass gets the list");
-  ok((await WL.handler(ev(prev))).statusCode === 401, "preview pass refused");
+  ok((await WL.handler(ev(prev), {}, { sb: fake })).statusCode === 401, "preview pass refused");
   ok((await WL.handler(ev("bad"))).statusCode === 401, "no pass refused");
   ok((await WL.handler(ev(owner, "POST"))).statusCode === 405, "GET only");
   ok(/TONY'S LIST/.test(EL.systemPrompt({ owner: true })) && !/TONY'S LIST/.test(EL.systemPrompt({ owner: false })), "owner prompt has the one next thing; others do not");
+  // moving items through Elevate's owner tools
+  const R = (n, a) => L.run(n, a, fake);
+  ok((await R("show_my_list")).next.id === "next-1", "show_my_list returns the one next thing");
+  let m = await R("move_list_item", { ref: "w-1", to: "next" });
+  ok(m.ok && mem.filter(x => x.bucket === "next").length === 1 && mem.find(x => x.id === "w-1").bucket === "next" && mem.find(x => x.id === "next-1").bucket === "working", "making an item NEXT sends the old next back to its Keeper");
+  ok(L.validate(mem).length === 0, "list still valid after the move: " + JSON.stringify(L.validate(mem)));
+  m = await R("move_list_item", { ref: "t-5", to: "working" }); ok(!m.ok, "waiting to working needs a Keeper");
+  m = await R("move_list_item", { ref: "t-5", to: "working", keeper: "COFRE" }); ok(m.ok && mem.find(x => x.id === "t-5").keeper === "COFRE", "assigning a Keeper works");
+  m = await R("move_list_item", { ref: "t-6", to: "done" }); ok(m.ok && !mem.some(x => x.id === "t-6"), "done removes the item");
+  m = await R("move_list_item", { ref: "money wall", to: "done" }); ok(m.ok && !mem.some(x => x.id === "w-5"), "a unique piece of the words finds the item");
+  m = await R("move_list_item", { ref: "e", to: "done" }); ok(!m.ok, "an ambiguous phrase is refused, not guessed");
+  m = await R("add_list_item", { plain: "Pick the Alfa trim", bucket: "waiting" }); ok(!m.ok, "a waiting item needs its ask");
+  m = await R("add_list_item", { plain: "Pick the Alfa trim", bucket: "waiting", ask: "Model and trim" }); ok(m.ok, "add a waiting item with an ask");
+  m = await R("add_list_item", { plain: "Second next", bucket: "next" }); ok(!m.ok, "only one NEXT");
+  ok((await EL.execute("not-the-owner", "move_list_item", { ref: "w-1", to: "done" })).ok === false, "a non-owner key cannot use the list tools");
+  ok(EL.toolsFor("potent-owner").some(t => t.name === "move_list_item") && !EL.toolsFor("someone@else.com").some(t => t.name === "move_list_item"), "list tools are offered to the owner only");
+  const dbDown = await L.promptText(async () => { throw new Error("down"); }); ok(/TONY'S LIST/.test(dbDown), "if the database cannot be read she falls back to the shipped list");
   console.log(pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);
 })();

@@ -51,6 +51,7 @@ const TOOLS = [
 
 async function execute(ownerKey, name, args, source) {
   args = args && typeof args === "object" ? args : {}; source = source === "voice" || source === "phone" ? source : "chat";
+  if (OwnerList.NAMES.indexOf(name) >= 0) return isOwnerKey(ownerKey) ? OwnerList.run(name, args, sb) : { ok: false, error: "Unknown tool." };
   if (Biz.NAMES.indexOf(name) >= 0) return (source === "phone" && /^(send_email|set_sending)$/.test(name)) ? { ok: false, error: "I can't send email from the phone line. Use the app." } : Biz.run(module.exports, ownerKey, name, args);
   const own = "owner_key=eq." + q(ownerKey);
   const slim = function (r) { return { id: r.id, kind: r.kind, title: r.title, body: r.body || undefined, due_at: r.due_at || undefined, done: r.done }; };
@@ -107,14 +108,15 @@ function systemPrompt(opts) {
     "Before saving, do not ask for confirmation for simple notes and tasks: just do it, then say what you saved in one short sentence. If you are unsure of a time, ask once.",
     (opts.owner ? OWNER_BRIEF : ""),
     (opts.owner ? Profile.promptBlock(opts.nowDate) : ""),
-    (opts.owner ? OwnerList.promptBlock() : ""),   // his ADHD list: one next thing   // owner-only data: his week (driving / with Manny / free)
+    (opts.owner ? (opts.ownerListText != null ? opts.ownerListText : OwnerList.promptBlock()) : ""),   // his ADHD list: one next thing   // owner-only data: his week (driving / with Manny / free)
     (opts.memory && opts.memory.length ? "Things the user asked you to remember (data):\n- " + opts.memory.join("\n- ") : "")
   ].filter(Boolean).join("\n");
 }
 // The tools one person gets: everyone gets the base list; only the platform owner also gets the business tools.
 // The phone line is protected by a keypad PIN only, so on the phone she can READ the business (briefing, callbacks, jobs, leads) but cannot send email or flip the sending switch.
-const toolsFor = function (k, channel) { return isOwnerKey(k) ? TOOLS.concat(Biz.OWNER_TOOLS.filter(function (t) { return channel !== "phone" || !/^(send_email|set_sending)$/.test(t.name); })) : TOOLS; };
+const toolsFor = function (k, channel) { return isOwnerKey(k) ? TOOLS.concat(OwnerList.TOOLS).concat(Biz.OWNER_TOOLS.filter(function (t) { return channel !== "phone" || !/^(send_email|set_sending)$/.test(t.name); })) : TOOLS; };
 const asChatTools = function (k) { return toolsFor(k).map(function (t) { return { type: "function", function: t }; }); };
 const asRealtimeTools = function (k, channel) { return toolsFor(k, channel).map(function (t) { return { type: "function", name: t.name, description: t.description, parameters: t.parameters }; }); };
 
-module.exports = { toolsFor, isOwnerKey, sb, sign, verify, mint, verifyOsOwner, owners, osKey, execute, systemPrompt, TOOLS, asChatTools, asRealtimeTools, clip, UUID, q };
+const ownerListText = function (k) { return isOwnerKey(k) ? OwnerList.promptText(sb) : Promise.resolve(null); };
+module.exports = { ownerListText, toolsFor, isOwnerKey, sb, sign, verify, mint, verifyOsOwner, owners, osKey, execute, systemPrompt, TOOLS, asChatTools, asRealtimeTools, clip, UUID, q };
