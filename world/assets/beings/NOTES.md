@@ -8,3 +8,8 @@
   - Every other Keeper is an upper-body portrait only.
 - Manifest shape (`manifest.json` in this folder, absent until the art arrives):
   `{"CIFRA":{"form":"cifra.png","mouth":"cifra-mouth.png"}, "INÉDITA":{"form":"…","mouth":"…","full":"…"}, "BASTIDOR":{"form":"…","mouth":"…","full":"…"}}`
+
+## Update, Dec 9 (later): BASTIDOR is the ADMIN Keeper; the pair format covers the whole set
+- **BASTIDOR = ADMIN.** Backstage / admin is his function, last position on the curve, POTENT yellow (255,226,122). Already slotted in the Room (job loop: a checklist ticks itself off) and on Tony's list (owner key BASTIDOR). His art file arrives with the set; nothing visible waits on it.
+- **Pair format is now the whole set, not just two Keepers.** Each Keeper is a pair: the talking version and the full-body + hologram version. Tony's own versions are the MASTERS (BASTIDOR: his own pair image, held by Quill as bastidor-tony-fullbody-hologram.png; SUSSURRO sent the same way). Quill's generations are SPARES, used only where Tony's own is missing.
+- This replaces the earlier note that only INÉDITA and BASTIDOR had both versions.
