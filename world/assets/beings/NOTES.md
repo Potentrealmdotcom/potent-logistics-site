@@ -17,3 +17,7 @@
 ## Update, Dec 9 (later): SUSSURRO is the DAILY INTEL Keeper
 - **SUSSURRO = DAILY INTEL.** First position on the curve, ice blue (170,225,255). Already slotted in the Room (job loop: headlines scroll past a card, a ping lands now and then) and on Tony's list (owner key SUSSURRO). The intel seat, as BASTIDOR holds the admin seat at the other end.
 - **Locked portrait:** Tony's own pair art (full-body + hologram), held by Quill as sussurro-tony-pair.png, handed over with the set. Tony's own is the master; Quill's generations are spares. Nothing visible waits on the file.
+
+## Update, Dec 9 (later): HOLOGRAM MODE RULE and the saved mouths (Tony)
+- **Hologram mode rule:** a Keeper's hologram (full-body) version is seen ONLY when the viewer is in hologram mode, the projector view. Every regular screen and demo shows the physical / upper-body version. Built into the Room: hologram mode is OFF by default and turns on only with `?view=hologram` or `#hologram` on the page, or `WorldWorkers.setHologram(true)`. Checked in a real browser: normal view never draws the full-body art; hologram mode draws it instead of the upper body.
+- **The mouths are SAVED.** Tony's created mouths (26 files: 25 images + the Keepers PDF) are in Quill's hands, zipped. Tony's ruling: those mouths are the look every Keeper's mouth must match; he made one to match each of them. Quill's portrait redo is matching mouths against them. The files reach the build with the portrait set. Not a question for Tony any more.

@@ -31,6 +31,7 @@
   ];
   function iris(t) { var h = (t * 40) % 360, f = function (n) { var k = (n + h / 60) % 6; return Math.round(255 * (1 - Math.max(0, Math.min(k, 4 - k, 1))) * .75 + 64); }; return f(5) + "," + f(3) + "," + f(1); }
   var load = {};             // name -> open items on Tony's list this Keeper owns (real, from the list)
+  var holo = false;          // hologram mode (the projector view). Off everywhere by default; on only with ?view=hologram or #hologram, or WorldWorkers.setHologram(true)
   var fulls = {};            // name -> the pair's second image: full-body + hologram art (Tony's own versions are the masters; Quill's generations are spares)
   var mouths = {};           // name -> Tony's mouth art (face layer), drawn on the being
   var forms = {};            // name -> HTMLImageElement (Tony's characters, when they land)
@@ -122,10 +123,12 @@
     for (var k = 0; k < 4; k++) { var p = ph(t, 3.6 + k * .5, k * .27 + i * .13), x = 56 + Math.sin(p * 6 + k + i) * 8, y = 36 - p * 34; g.fillStyle = rgba(c, (1 - p) * .8); g.fillRect(x, y, 1.6, 1.6); }
   }
   function being(g, t, c, i, name) {
-    var y = 30 + Math.sin(t * 1.5 + i * .9) * 3, f = forms[name], n = load[name] || 0;
+    // HOLOGRAM MODE RULE (Tony, Dec 9): the hologram (full-body) version shows ONLY in hologram mode, the projector view. Every regular screen and demo shows the physical / upper-body version.
+    var fu = fulls[name], showFull = holo && fu && fu.complete && fu.naturalWidth;
+    var y = 30 + Math.sin(t * 1.5 + i * .9) * 3, f = showFull ? fu : forms[name], n = load[name] || 0;
     for (var d = 0; d < Math.min(n, 5); d++) { g.fillStyle = rgba(c, .95); g.beginPath(); g.arc(56 - (Math.min(n, 5) - 1) * 4 + d * 8, 8, 1.8, 0, TAU); g.fill(); }   // one pip per item they own
     glow(g, 56, y, 26, c, .35);
-    if (f && f.complete && f.naturalWidth) { var h = 44, w = h * f.naturalWidth / f.naturalHeight; g.drawImage(f, 56 - w / 2, y - h / 2, w, h); return; }
+    if (f && f.complete && f.naturalWidth) { var h = showFull ? 84 : 44, y = showFull ? 52 + Math.sin(t * 1.5 + i * .9) * 2 : y, w = h * f.naturalWidth / f.naturalHeight; g.drawImage(f, 56 - w / 2, y - h / 2, w, h); return; }
     var q = g.createRadialGradient(56 - 3, y - 3, 0, 56, y, 12); q.addColorStop(0, "#fff8d0"); q.addColorStop(.35, rgba(c, 1)); q.addColorStop(1, rgba(c, 0)); g.fillStyle = q; g.beginPath(); g.arc(56, y, 12, 0, TAU); g.fill();
     var m = mouths[name]; if (m && m.complete && m.naturalWidth) { var mw = 22, mh = mw * m.naturalHeight / m.naturalWidth; g.drawImage(m, 56 - mw / 2, y - mh / 2 + 1, mw, mh); }   // the face layer, Tony's art
   }
@@ -162,9 +165,12 @@
     // The pair format (Dec 9): each Keeper's art is a PAIR, the talking form plus the full-body hologram. Stored for the hologram view; the card itself keeps using the talking form.
     setFull: function (name, url) { var im = new Image(); im.src = url; fulls[name] = im; },
     hasFull: function (name) { return !!fulls[name]; },
+    setHologram: function (on) { holo = !!on; },
+    isHologram: function () { return holo; },
     jobCount: JOBS.length
   };
   window.WorldWorkers = WorldWorkers;
+  try { holo = /(^|[?&#])(view=hologram|hologram)(&|$)/.test(location.search + location.hash); } catch (e) { }
   // Tony's locked art arrives as /world/assets/beings/manifest.json: {"CIFRA":{"form":"cifra.png","mouth":"cifra-mouth.png"}, "INÉDITA":{"form":"…","mouth":"…","full":"…"}, ...}. "form" = the talking version; "full" = the full-body hologram version of the pair. Absent until then.
   fetch("/world/assets/beings/manifest.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
     if (!m) return; Object.keys(m).forEach(function (n) { var e = m[n] || {}; if (e.form) WorldWorkers.setForm(n, "/world/assets/beings/" + e.form); if (e.mouth) WorldWorkers.setMouth(n, "/world/assets/beings/" + e.mouth); if (e.full) WorldWorkers.setFull(n, "/world/assets/beings/" + e.full); });
