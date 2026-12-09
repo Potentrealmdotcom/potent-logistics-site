@@ -31,6 +31,7 @@
   ];
   function iris(t) { var h = (t * 40) % 360, f = function (n) { var k = (n + h / 60) % 6; return Math.round(255 * (1 - Math.max(0, Math.min(k, 4 - k, 1))) * .75 + 64); }; return f(5) + "," + f(3) + "," + f(1); }
   var load = {};             // name -> open items on Tony's list this Keeper owns (real, from the list)
+  var minis = {};            // name -> the WORKING layer: mini animated Sims-style version doing the job (not built yet; art comes after the portraits)
   var holo = false;          // hologram mode (the projector view). Off everywhere by default; on only with ?view=hologram or #hologram, or WorldWorkers.setHologram(true)
   var fulls = {};            // name -> the pair's second image: full-body + hologram art (Tony's own versions are the masters; Quill's generations are spares)
   var mouths = {};           // name -> Tony's mouth art (face layer), drawn on the being
@@ -165,6 +166,9 @@
     // The pair format (Dec 9): each Keeper's art is a PAIR, the talking form plus the full-body hologram. Stored for the hologram view; the card itself keeps using the talking form.
     setFull: function (name, url) { var im = new Image(); im.src = url; fulls[name] = im; },
     hasFull: function (name) { return !!fulls[name]; },
+    // the three layers: PORTRAIT (form / full) first, MOUTH as the talking layer, MINI as the working layer you watch in the Room. Minis are stored here when their art exists; the Room does not draw them yet.
+    setMini: function (name, url) { var im = new Image(); im.src = url; minis[name] = im; },
+    hasMini: function (name) { return !!minis[name]; },
     setHologram: function (on) { holo = !!on; },
     isHologram: function () { return holo; },
     jobCount: JOBS.length
@@ -173,7 +177,7 @@
   try { holo = /(^|[?&#])(view=hologram|hologram)(&|$)/.test(location.search + location.hash); } catch (e) { }
   // Tony's locked art arrives as /world/assets/beings/manifest.json: {"CIFRA":{"form":"cifra.png","mouth":"cifra-mouth.png"}, "INÉDITA":{"form":"…","mouth":"…","full":"…"}, ...}. "form" = the talking version; "full" = the full-body hologram version of the pair. Absent until then.
   fetch("/world/assets/beings/manifest.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
-    if (!m) return; Object.keys(m).forEach(function (n) { var e = m[n] || {}; if (e.form) WorldWorkers.setForm(n, "/world/assets/beings/" + e.form); if (e.mouth) WorldWorkers.setMouth(n, "/world/assets/beings/" + e.mouth); if (e.full) WorldWorkers.setFull(n, "/world/assets/beings/" + e.full); });
+    if (!m) return; Object.keys(m).forEach(function (n) { var e = m[n] || {}; if (e.form) WorldWorkers.setForm(n, "/world/assets/beings/" + e.form); if (e.mouth) WorldWorkers.setMouth(n, "/world/assets/beings/" + e.mouth); if (e.full) WorldWorkers.setFull(n, "/world/assets/beings/" + e.full); if (e.mini) WorldWorkers.setMini(n, "/world/assets/beings/" + e.mini); });
   }).catch(function () { });
   requestAnimationFrame(loop);
 })();

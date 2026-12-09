@@ -21,3 +21,9 @@
 ## Update, Dec 9 (later): HOLOGRAM MODE RULE and the saved mouths (Tony)
 - **Hologram mode rule:** a Keeper's hologram (full-body) version is seen ONLY when the viewer is in hologram mode, the projector view. Every regular screen and demo shows the physical / upper-body version. Built into the Room: hologram mode is OFF by default and turns on only with `?view=hologram` or `#hologram` on the page, or `WorldWorkers.setHologram(true)`. Checked in a real browser: normal view never draws the full-body art; hologram mode draws it instead of the upper body.
 - **The mouths are SAVED.** Tony's created mouths (26 files: 25 images + the Keepers PDF) are in Quill's hands, zipped. Tony's ruling: those mouths are the look every Keeper's mouth must match; he made one to match each of them. Quill's portrait redo is matching mouths against them. The files reach the build with the portrait set. Not a question for Tony any more.
+
+## Update, Dec 9 (later): the Keeper asset stack, three layers (Tony)
+1. **PORTRAITS** first: the pair (talking form + full-body hologram). Manifest keys `form`, `full`.
+2. **MOUTHS** = the TALKING layer ("the mouth is the main talkers"). Tony's created mouths. Manifest key `mouth`.
+3. **MINIS** = the WORKING layer, still to be created after the portraits: little animated, Sims-style versions of each Keeper that you watch WORKING in the Room together. This is the Workers View direction: NOT the pair art moving, but mini Sims-style versions of each Keeper doing their own job. Manifest key `mini`.
+Order of work: portraits, then mouths as the talk layer, then minis as the working layer. Until minis exist the Room keeps its abstract job loops (headlines for SUSSURRO, candlesticks for FUNDO, the ticking checklist for BASTIDOR, and so on). The loader already accepts `mini`; the Room does not draw minis yet.
