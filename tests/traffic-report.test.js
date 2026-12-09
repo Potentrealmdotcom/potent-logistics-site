@@ -1,0 +1,26 @@
+const crypto = require("crypto");
+process.env.WORLD_CODE_HASHES = "owner:" + crypto.createHash("sha256").update("OWNER-TEST-1").digest("hex") + ",preview:" + crypto.createHash("sha256").update("PREVIEW-TEST-1").digest("hex");
+process.env.WORLD_SESSION_SECRET = "s3cret-test"; process.env.SUPABASE_SERVICE_ROLE_KEY = "svc"; process.env.TRAFFIC_REPORT_KEY = "report-key-1";
+const E = require("../netlify/functions/world-enter"), T = require("../netlify/functions/traffic-report");
+let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log("FAIL:", m); } };
+(async () => {
+  const tokOf = async (code, ip) => JSON.parse((await E.handler({ httpMethod: "POST", headers: { "x-nf-client-connection-ip": ip }, body: JSON.stringify({ code }) })).body).pass;
+  const owner = await tokOf("OWNER-TEST-1", "3.3.3.1"), prev = await tokOf("PREVIEW-TEST-1", "3.3.3.2");
+  const urls = []; const fetchImpl = async (u, o) => { urls.push({ u, o }); return { ok: true, headers: { get: () => "*/" + (urls.length * 7) } }; };
+  const now = new Date("2026-12-09T17:00:00Z");
+  const r = await T.handler({ httpMethod: "GET", headers: { authorization: "Bearer " + owner } }, {}, { fetchImpl, now }); const j = JSON.parse(r.body);
+  ok(r.statusCode === 200 && j.ok && j.tables.length === 6, "owner pass gets 6 table counts");
+  ok(urls.length === 12, "two count-only requests per table (24h + 60min), 12 total");
+  ok(urls.every(x => /limit=0/.test(x.u) && x.o.headers.Prefer === "count=exact" && /\/rest\/v1\//.test(x.u)), "count-only, REST only");
+  ok(!urls.some(x => /analytics|logs|management|api\.supabase\.com/i.test(x.u)), "never touches Supabase logs or the management API");
+  ok(urls.some(x => x.u.includes(encodeURIComponent("2026-12-08T17:00:00.000Z"))) && urls.some(x => x.u.includes(encodeURIComponent("2026-12-09T16:00:00.000Z"))), "windows are 24h and 60min back from now");
+  ok(j.tables.every(t => typeof t.last_24h === "number" && typeof t.last_60min === "number"), "numbers parsed from content-range");
+  const rk = await T.handler({ httpMethod: "GET", headers: { "x-report-key": "report-key-1" } }, {}, { fetchImpl, now }); ok(rk.statusCode === 200, "daily-job key works");
+  ok((await T.handler({ httpMethod: "GET", headers: { "x-report-key": "wrong" } }, {}, { fetchImpl, now })).statusCode === 401, "wrong key refused");
+  ok((await T.handler({ httpMethod: "GET", headers: { authorization: "Bearer " + prev } }, {}, { fetchImpl, now })).statusCode === 401, "preview pass refused");
+  ok((await T.handler({ httpMethod: "GET", headers: {} }, {}, { fetchImpl, now })).statusCode === 401, "no credentials refused");
+  ok((await T.handler({ httpMethod: "POST", headers: { authorization: "Bearer " + owner } }, {}, { fetchImpl, now })).statusCode === 405, "GET only");
+  const bad = await T.handler({ httpMethod: "GET", headers: { authorization: "Bearer " + owner } }, {}, { now, fetchImpl: async () => ({ ok: false, headers: { get: () => null } }) });
+  ok(JSON.parse(bad.body).tables.every(t => t.last_24h === null), "a failed count shows null, not a made-up number");
+  console.log(pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);
+})();
