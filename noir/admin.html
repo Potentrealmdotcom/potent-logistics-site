@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>NOIR Admin</title><meta name="robots" content="noindex" /><link rel="stylesheet" href="noir.css" />
+<style>
+.k{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--gold-faint);flex-wrap:wrap}
+.k b{color:var(--gold-hot)}.gate{padding:8px 10px;border:1px solid var(--gold-dim);background:transparent;color:var(--gold);font:inherit;font-size:11px;cursor:pointer;border-radius:3px;letter-spacing:.12em}
+.gate[aria-pressed=true]{background:var(--gold-hot);color:#000;font-weight:800}
+.bk{padding:10px 0;border-bottom:1px dashed var(--gold-faint);font-size:12px}.bk .s{letter-spacing:.2em;font-size:10px;color:var(--gold-hot)}
+.mini{padding:6px 10px;font-size:11px;border:1px solid var(--gold-dim);background:transparent;color:var(--gold-hot);font:inherit;cursor:pointer;border-radius:3px;margin-left:6px}
+.dec input{margin-top:6px}.panel{margin-bottom:22px}
+</style>
+</head>
+<body><div class="wrap">
+<header class="lock"><div class="name" style="font-size:clamp(34px,11vw,56px)" id="bn">NOIR</div><div class="credit" id="bc"></div><p class="tag">Owner control room</p></header>
+<div id="gate" class="panel" hidden><h2>Owner only</h2><p class="sub">Enter through the door with your owner code, then come back to this page.</p></div>
+<div id="app" hidden>
+  <div id="warn" class="msg bad" hidden>The NOIR tables are not applied yet. You are seeing the built-in roster. Nothing below can save until the schema is applied.</div>
+  <section class="panel"><h2>Fleet and release gates</h2><p class="sub">A car is dispatchable only when it is ACTIVE and all four gates are on. A coming-soon car is never dispatchable.</p><div id="fleet"></div></section>
+  <section class="panel"><h2>Bookings</h2><div id="bookings"></div></section>
+  <section class="panel"><h2>Standing routes</h2><div id="routes"></div></section>
+  <section class="panel"><h2>Interest</h2><div id="interest"></div></section>
+  <section class="panel dec"><h2>Your open decisions</h2><p class="sub">Only you fill these in. Nothing is assumed.</p><div id="decisions"></div></section>
+  <div id="amsg"></div>
+</div></div>
+<script>
+(function(){
+  var API="/.netlify/functions/noir-admin",$=function(s){return document.querySelector(s)};
+  function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  var tok=""; try{tok=sessionStorage.getItem("pw_pass")||""}catch(e){}
+  function call(m,b){return fetch(API,{method:m,headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:b?JSON.stringify(b):undefined}).then(function(r){return r.json().then(function(j){j._s=r.status;return j}).catch(function(){return{ok:false,_s:r.status}})})}
+  var fmt=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+  function flash(t,bad){$("#amsg").innerHTML='<div class="msg '+(bad?"bad":"good")+'">'+esc(t)+"</div>"}
+  function load(){call("GET").then(function(d){
+    if(!d.ok){$("#gate").hidden=false;return}
+    $("#app").hidden=false;$("#bn").textContent=d.brand.name;$("#bc").textContent=d.brand.credit;$("#warn").hidden=!!d.schemaApplied;
+    $("#fleet").innerHTML=d.fleet.map(function(v){return '<div class="k"><div><b>'+esc(v.name)+'</b> · '+esc(v.klass)+' · '+esc(v.status.replace("_"," "))+(v.dispatchable?' · <span style="color:var(--ok)">DISPATCHABLE</span>':' · not dispatchable')+'</div><div>'+
+      ["purchased","insured","verified","approved"].map(function(g){return '<button class="gate" data-v="'+esc(v.id)+'" data-g="'+g+'" aria-pressed="'+(v.gates&&v.gates[g]===true)+'">'+g.toUpperCase()+'</button> '}).join("")+
+      '<select class="mini" data-vs="'+esc(v.id)+'">'+["active","coming_soon","retired"].map(function(s){return '<option value="'+s+'"'+(s===v.status?" selected":"")+">"+s.replace("_"," ")+"</option>"}).join("")+"</select></div></div>"}).join("");
+    $("#bookings").innerHTML=d.bookings.length?d.bookings.map(function(b){var c=b.contact||{};return '<div class="bk"><span class="s">'+esc(b.status.toUpperCase())+(b.kind==="occurrence"?" · STANDING":"")+(b.hold_note?" · "+esc(b.hold_note.replace(/_/g," ")):"")+"</span><br>"+esc(fmt.format(new Date(b.starts_at)))+" · "+esc(b.pickup)+" → "+esc(b.dropoff)+"<br>"+esc(c.name||"")+" · "+esc(c.phone||c.email||"")+" · "+esc(b.klass)+
+      '<div style="margin-top:6px"><button class="mini" data-b="'+esc(b.id)+'" data-to="confirm">CONFIRM</button><button class="mini" data-b="'+esc(b.id)+'" data-to="cancel">CANCEL</button></div></div>'}).join(""):'<p class="sub">No bookings yet.</p>';
+    $("#routes").innerHTML=d.routes.length?d.routes.map(function(r){var c=r.contact||{},u=r.rule||{};return '<div class="bk"><span class="s">'+esc((r.status||"").toUpperCase())+" · "+esc(u.frequency)+" "+esc(u.time)+"</span><br>"+esc(r.pickup)+" → "+esc(r.dropoff)+" · "+esc(c.name||"")+"</div>"}).join(""):'<p class="sub">No standing routes yet.</p>';
+    $("#interest").innerHTML='<div class="k"><span>People waiting to hear first</span><b>'+d.interestTotal+"</b></div>"+Object.keys(d.interestByVehicle).map(function(k){return '<div class="k"><span>'+esc(k)+"</span><b>"+d.interestByVehicle[k]+"</b></div>"}).join("");
+    $("#decisions").innerHTML=d.decisions.map(function(x){return '<div class="k" style="display:block"><b>'+esc(x.label)+'</b>'+(x.answer?"":' <span class="sub">(open)</span>')+'<input data-k="'+esc(x.key)+'" value="'+esc(x.answer||"")+'" placeholder="Your answer" maxlength="500" /></div>'}).join("")+'<button class="btn ghost" id="saveDec" type="button">SAVE MY ANSWERS</button>';
+  })}
+  document.addEventListener("click",function(e){
+    var g=e.target.closest(".gate"),b=e.target.closest("[data-b]"),s=e.target.closest("#saveDec");
+    if(g){call("POST",{action:"gate",vehicleId:g.dataset.v,gate:g.dataset.g,value:g.getAttribute("aria-pressed")!=="true"}).then(function(j){j.ok?load():flash(j.error||"Could not save that.",1)})}
+    if(b){call("POST",{action:"booking",id:b.dataset.b,to:b.dataset.to}).then(function(j){j.ok?(flash("Done."),load()):flash(j.error||"Could not do that.",1)})}
+    if(s){var ins=[].slice.call(document.querySelectorAll("#decisions input"));Promise.all(ins.map(function(i){return call("POST",{action:"decision",key:i.dataset.k,answer:i.value})})).then(function(r){r.every(function(j){return j.ok})?(flash("Saved."),load()):flash("Some answers did not save.",1)})}
+  });
+  document.addEventListener("change",function(e){var s=e.target.closest("[data-vs]");if(s)call("POST",{action:"vehicle",vehicleId:s.dataset.vs,status:s.value}).then(function(j){j.ok?load():flash("Could not save that.",1)})});
+  if(!tok){$("#gate").hidden=false}else load();
+})();
+</script></body></html>

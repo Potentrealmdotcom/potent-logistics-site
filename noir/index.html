@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>NOIR</title>
+<meta name="description" content="NOIR. Planned rides, booked ahead. Airport, events, nights out, business trips, and standing routes on a schedule." />
+<meta name="theme-color" content="#000000" />
+<meta name="robots" content="noindex" />
+<link rel="stylesheet" href="noir.css" />
+</head>
+<body>
+<div class="wrap">
+  <header class="lock">
+    <div class="name" id="brandName">NOIR</div>
+    <div class="credit" id="brandCredit">by ['PRÄDƏKT]®</div>
+    <p class="tag">Planned rides. Booked ahead. On your calendar.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="NOIR">
+    <button class="tab" role="tab" id="t-book" aria-selected="true" data-tab="book">BOOK</button>
+    <button class="tab" role="tab" id="t-route" aria-selected="false" data-tab="route">STANDING ROUTE</button>
+    <button class="tab" role="tab" id="t-fleet" aria-selected="false" data-tab="fleet">FLEET</button>
+    <button class="tab" role="tab" id="t-join" aria-selected="false" data-tab="join">JOIN</button>
+  </nav>
+
+  <!-- BOOK: one trip, booked ahead -->
+  <section class="panel" id="p-book" role="tabpanel" aria-labelledby="t-book">
+    <h2>Book a ride ahead</h2>
+    <p class="sub">Airport. Events. Nights out. Business trips. Pick the day first.</p>
+    <div class="cal" id="calBook"></div>
+    <div class="row">
+      <div><label for="bTime">Pickup time (Eastern)</label><select id="bTime"></select></div>
+      <div><label for="bLen">Trip length</label><select id="bLen"><option value="60">About 1 hour</option><option value="90">About 1.5 hours</option><option value="120">About 2 hours</option><option value="180">About 3 hours</option><option value="360">Half day</option></select></div>
+    </div>
+    <label for="bFrom">Pickup</label><input id="bFrom" autocomplete="street-address" maxlength="200" placeholder="Address or place" />
+    <label for="bTo">Drop-off</label><input id="bTo" maxlength="200" placeholder="Address or place" />
+    <div class="row">
+      <div><label for="bClass">Ride</label><select id="bClass"><option value="standard">Standard</option><option value="luxury">Luxury (coming soon)</option></select></div>
+      <div><label for="bPax">Passengers</label><select id="bPax"></select></div>
+    </div>
+    <div class="row">
+      <div><label for="bName">Your name</label><input id="bName" autocomplete="name" maxlength="80" /></div>
+      <div><label for="bContact">Phone or email</label><input id="bContact" autocomplete="tel" maxlength="200" inputmode="email" /></div>
+    </div>
+    <label for="bNotes">Anything we should know (optional)</label><input id="bNotes" maxlength="300" placeholder="Flight number, luggage, child seat" />
+    <input class="hp" id="bHp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <button class="btn" id="bGo" type="button">REQUEST THIS RIDE</button>
+    <div id="bMsg" aria-live="polite"></div>
+    <p class="note">Your request is held on the calendar and confirmed by a person. No payment is taken here.</p>
+  </section>
+
+  <!-- STANDING ROUTE: the same trip on a repeating schedule -->
+  <section class="panel" id="p-route" role="tabpanel" aria-labelledby="t-route" hidden>
+    <h2>Standing route</h2>
+    <p class="sub">The weekday work run. The standing weekly trip. Set it once; every trip lands on your calendar.</p>
+    <label for="rFreq">How often</label>
+    <select id="rFreq"><option value="weekdays">Every weekday</option><option value="daily">Every day</option><option value="weekly">Weekly, same day</option><option value="custom">Pick my days</option></select>
+    <div id="rDaysWrap" hidden><label>Days</label><div class="chips" id="rDays"></div></div>
+    <div class="row">
+      <div><label for="rTime">Pickup time (Eastern)</label><select id="rTime"></select></div>
+      <div><label for="rLen">Trip length</label><select id="rLen"><option value="45">About 45 min</option><option value="60">About 1 hour</option><option value="90">About 1.5 hours</option><option value="120">About 2 hours</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="rStart">Starts</label><input id="rStart" type="date" /></div>
+      <div><label for="rEnd">Ends (optional, blank = until I cancel)</label><input id="rEnd" type="date" /></div>
+    </div>
+    <label for="rFrom">Pickup</label><input id="rFrom" maxlength="200" placeholder="Address or place" />
+    <label for="rTo">Drop-off</label><input id="rTo" maxlength="200" placeholder="Address or place" />
+    <div class="row">
+      <div><label for="rName">Your name</label><input id="rName" autocomplete="name" maxlength="80" /></div>
+      <div><label for="rContact">Phone or email</label><input id="rContact" autocomplete="tel" maxlength="200" inputmode="email" /></div>
+    </div>
+    <input class="hp" id="rHp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <ul class="pv" id="rPreview" aria-live="polite"></ul>
+    <button class="btn" id="rGo" type="button">SET MY STANDING ROUTE</button>
+    <div id="rMsg" aria-live="polite"></div>
+    <p class="note">Each trip is its own booking: skip one, move one, or end the route without touching the rest. No payment is taken here.</p>
+  </section>
+
+  <!-- FLEET -->
+  <section class="panel" id="p-fleet" role="tabpanel" aria-labelledby="t-fleet" hidden>
+    <h2>The fleet</h2>
+    <div id="fleetList"></div>
+    <div id="fleetInterest" hidden>
+      <label for="iName">Tell me first. Your name</label><input id="iName" maxlength="80" />
+      <label for="iContact">Phone or email</label><input id="iContact" maxlength="200" inputmode="email" />
+      <input class="hp" id="iHp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <button class="btn" id="iGo" type="button">TELL ME FIRST</button>
+      <div id="iMsg" aria-live="polite"></div>
+      <p class="note">One note when it's ready. Reply STOP any time.</p>
+    </div>
+  </section>
+
+  <!-- JOIN -->
+  <section class="panel" id="p-join" role="tabpanel" aria-labelledby="t-join" hidden>
+    <h2>Drive with NOIR</h2>
+    <p class="sub">Professional drivers. Your own insured car. Planned work, booked ahead.</p>
+    <p class="note" style="opacity:.85;font-size:12px">Driver sign-up is opening in stages. Every driver and every car is verified before a single trip. Leave your details and we'll reach out when your step opens.</p>
+    <label for="jName">Your name</label><input id="jName" maxlength="80" />
+    <label for="jContact">Phone or email</label><input id="jContact" maxlength="200" inputmode="email" />
+    <input class="hp" id="jHp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <button class="btn" id="jGo" type="button">I WANT TO DRIVE</button>
+    <div id="jMsg" aria-live="polite"></div>
+  </section>
+
+  <div class="foot">NOIR</div>
+</div>
+<script src="noir.js"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+// NOIR public API (no login): the fleet, "tell me first" interest, advance bookings, and recurring routes.
+//   GET                      -> brand, fleet (Envista = standard, Stelvio Quadrifoglio = COMING SOON), what the calendar can do today
+//   POST {action:"interest"} -> a name + phone/email to hear first (consent timestamp recorded)
+//   POST {action:"book"}     -> one advance booking request, held on the calendar
+//   POST {action:"route"}    -> a recurring route: stored once, every occurrence is its own booking
+// A request is only ever "requested": no payment is taken and no driver is promised until Tony passes every release gate
+// (Georgia authority, insurance, driver qualifications verified). If the NOIR tables are not applied yet, it says so plainly and stores nothing.
+const B = require("./lib/bodega");
+const N = require("./lib/noir");
+const hits = {};
+function limited(ip) { const k = ip + ":" + Math.floor(Date.now() / 600000); hits[k] = (hits[k] || 0) + 1; return hits[k] > 20; }
+const pub = (v) => ({ id: v.id, name: v.name, year: v.year || null, klass: v.klass, status: v.status, comingSoon: v.status !== "active", blurb: v.blurb || "" });
+
+async function loadFleet(sb) {
+  try { const r = await sb("noir_vehicles?select=*&order=sort.asc"); if (r.ok && Array.isArray(r.data) && r.data.length) return { fleet: r.data, live: true }; } catch (e) { }
+  return { fleet: N.FLEET_SEED, live: false };
+}
+exports.handler = async function (event, ctx, deps) {
+  deps = deps || {}; const sb = deps.sb || B.sb, now = deps.now || new Date().toISOString();
+  if (event.httpMethod === "GET") {
+    const f = await loadFleet(sb);
+    return B.J(200, { ok: true, brand: N.BRAND, fleet: f.fleet.map(pub), bookingsOpen: f.live, limits: { maxAdvanceDays: N.LIMITS.maxAdvanceDays, minLeadMin: N.LIMITS.minLeadMin, maxPassengers: N.LIMITS.maxPassengers }, tz: N.TZ_DEFAULT });
+  }
+  if (event.httpMethod !== "POST") return B.J(405, { ok: false });
+  const ip = String((event.headers || {})["x-nf-client-connection-ip"] || (event.headers || {})["x-forwarded-for"] || "x").split(",")[0].trim();
+  if (!deps.noLimit && limited(ip)) return B.J(429, { ok: false, error: "Slow down a moment and try again." });
+  let b; try { b = JSON.parse(event.body || "{}"); } catch (e) { return B.J(400, { ok: false, error: "Bad request." }); }
+  if (b.website) return B.J(200, { ok: true });                                   // honeypot: a person never fills this
+  // the page sends the rider's wall-clock date + time (Eastern); the engine turns it into the real instant, DST-safe
+  if (b.date && b.time && !b.startsAt) { const u = N.localToUtc(b.date, b.time, N.TZ_DEFAULT); if (u) b.startsAt = u.toISOString(); }
+  if (b.action === "preview") {            // what a standing route would put on the calendar (nothing is saved)
+    const rule = Object.assign({}, b.rule, { tz: N.TZ_DEFAULT }), errs = N.validateRule(rule); if (errs.length) return B.J(422, { ok: false, errors: errs });
+    const occ = N.expandOccurrences(rule, { now, horizonDays: N.LIMITS.defaultHorizonDays });
+    return B.J(200, { ok: true, count: occ.length, occurrences: occ.slice(0, 12).map(function (o) { return { date: o.date, startsAt: o.startsAt }; }), horizonDays: N.LIMITS.defaultHorizonDays });
+  }
+  const f = await loadFleet(sb);
+  const closed = () => B.J(503, { ok: false, error: "NOIR bookings open shortly. Nothing was saved. Please try again soon." });
+
+  if (b.action === "interest") {
+    const c = N.contactOf(b.contact); if (!c) return B.J(422, { ok: false, errors: ["Add your name and a phone or email."] });
+    if (!f.live) return closed();
+    const veh = f.fleet.find(function (v) { return v.id === b.vehicleId; });
+    const r = await sb("noir_interest", { method: "POST", prefer: "return=minimal", body: { vehicle_id: veh ? veh.id : null, kind: veh ? "vehicle" : (b.kind === "driver" ? "driver" : "launch"), name: c.name, phone: c.phone, email: c.email, consent_at: now } });
+    return r.ok ? B.J(200, { ok: true, message: "You're on the list. We'll reach out first." }) : closed();
+  }
+
+  if (b.action === "book") {
+    const v = N.validateBooking(b, { now }); if (!v.ok) return B.J(422, { ok: false, errors: v.errors });
+    if (!f.live) return closed();
+    const bk = v.booking, ex = await sb("noir_bookings?select=*&status=in.(requested,confirmed,assigned,in_progress)&starts_at=lt." + encodeURIComponent(new Date(new Date(bk.endsAt).getTime() + 3600000).toISOString()) + "&ends_at=gt." + encodeURIComponent(new Date(new Date(bk.startsAt).getTime() - 3600000).toISOString()));
+    const existing = ex.ok && Array.isArray(ex.data) ? ex.data : [];
+    if (N.findRiderConflicts(existing, bk.contact.key, bk.startsAt, bk.endsAt).length) return B.J(409, { ok: false, errors: ["You already have a trip at that time."] });
+    const st = N.initialStatus(bk.klass, f.fleet, existing, bk.startsAt, bk.endsAt);
+    if (st.note === "time_taken") return B.J(409, { ok: false, errors: ["That time is taken. Pick another."] });
+    const r = await sb("noir_bookings", { method: "POST", prefer: "return=representation", body: { kind: "single", status: st.status, hold_note: st.note, vehicle_id: st.vehicle_id, klass: bk.klass, pickup: bk.pickup, dropoff: bk.dropoff, starts_at: bk.startsAt, ends_at: bk.endsAt, passengers: bk.passengers, contact: bk.contact, contact_key: bk.contact.key, notes: bk.notes } });
+    if (!r.ok) return closed();
+    return B.J(200, { ok: true, id: Array.isArray(r.data) && r.data[0] ? r.data[0].id : null, status: st.status, note: st.note, message: note(st.note) });
+  }
+
+  if (b.action === "route") {
+    const c = N.contactOf(b.contact), pickup = N.clean(b.pickup), dropoff = N.clean(b.dropoff), rule = Object.assign({}, b.rule, { tz: N.TZ_DEFAULT }), errs = N.validateRule(rule);
+    const klass = b.klass === "luxury" ? "luxury" : "standard";
+    if (!c) errs.push("Add your name and a phone or email."); if (!pickup) errs.push("Where should we pick you up?"); if (!dropoff) errs.push("Where are you going?");
+    if (errs.length) return B.J(422, { ok: false, errors: errs });
+    if (!f.live) return closed();
+    const occ = N.expandOccurrences(rule, { now, horizonDays: N.LIMITS.defaultHorizonDays });
+    if (!occ.length) return B.J(422, { ok: false, errors: ["That schedule has no trips in the next " + N.LIMITS.defaultHorizonDays + " days."] });
+    const rr = await sb("noir_routes", { method: "POST", prefer: "return=representation", body: { contact: c, contact_key: c.key, pickup: pickup, dropoff: dropoff, klass: klass, rule: rule } });
+    const route = rr.ok && Array.isArray(rr.data) ? rr.data[0] : null; if (!route) return closed();
+    // check every occurrence against what is already on the calendar (and against the earlier trips of this same route); a clash is skipped and reported, never double-booked
+    const win = { from: occ[0].startsAt, to: occ[occ.length - 1].endsAt }, ex = await sb("noir_bookings?select=*&status=in.(requested,confirmed,assigned,in_progress)&starts_at=lt." + encodeURIComponent(new Date(new Date(win.to).getTime() + 3600000).toISOString()) + "&ends_at=gt." + encodeURIComponent(new Date(new Date(win.from).getTime() - 3600000).toISOString()));
+    const seen = ex.ok && Array.isArray(ex.data) ? ex.data.slice() : [], rows = [], skipped = [];
+    occ.forEach(function (o) {
+      if (N.findRiderConflicts(seen, c.key, o.startsAt, o.endsAt).length) { skipped.push(o.date); return; }
+      const st = N.initialStatus(klass, f.fleet, seen, o.startsAt, o.endsAt); if (st.note === "time_taken") { skipped.push(o.date); return; }
+      const row = { kind: "occurrence", route_id: route.id, status: st.status, hold_note: st.note, vehicle_id: st.vehicle_id, klass: klass, pickup: pickup, dropoff: dropoff, starts_at: o.startsAt, ends_at: o.endsAt, passengers: Math.max(1, Math.min(N.LIMITS.maxPassengers, parseInt(b.passengers, 10) || 1)), contact: c, contact_key: c.key, notes: "" };
+      rows.push(row); seen.push(row);
+    });
+    if (!rows.length) { await sb("noir_routes?id=eq." + route.id, { method: "DELETE", prefer: "return=minimal" }); return B.J(409, { ok: false, errors: ["Every trip on that schedule clashes with something already booked."] }); }
+    const ins = await sb("noir_bookings", { method: "POST", prefer: "return=minimal", body: rows });
+    if (!ins.ok) { await sb("noir_routes?id=eq." + route.id, { method: "DELETE", prefer: "return=minimal" }); return closed(); }
+    return B.J(200, { ok: true, routeId: route.id, occurrences: rows.length, skipped: skipped, first: rows[0].starts_at, message: "Your standing route is on the calendar: " + rows.length + " trips so far, more added as the weeks come." + (skipped.length ? " " + skipped.length + " clashed with something already booked and were left off." : "") });
+  }
+  return B.J(400, { ok: false, error: "Unknown request." });
+};
+function note(n) {
+  if (n === "luxury_coming_soon") return "Request received. Our luxury line is coming soon; we'll reach out first.";
+  if (n === "vehicle_held") return "Request received and held on the calendar. We'll confirm with you.";
+  return "Request received and held on the calendar. We'll confirm once your date is in service.";
+}
