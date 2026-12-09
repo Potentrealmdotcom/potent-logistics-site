@@ -1,0 +1,11 @@
+const fs = require("fs"), path = require("path");
+const src = fs.readFileSync(path.join(__dirname, "../bodega/tryon.js"), "utf8");
+const LINE = "Your photo is used only to show you this piece on you. We don't save it.";
+let f = 0; const ok = (c, m) => { if (!c) { f++; console.log("FAIL:", m); } };
+ok(src.includes('var CONSENT = "' + LINE + '";'), "consent line is Tony's approved wording, exactly");
+ok(!/PLACEHOLDER consent/i.test(src), "placeholder hold label is gone");
+ok(src.includes("esc(CONSENT)"), "consent line is rendered on the try-on panel");
+const bs = require("../netlify/functions/lib/bodega");
+ok(bs.RESALE_SPLIT.creator === 0.025 && bs.RESALE_SPLIT.originalBuyer === 0.015 && bs.RESALE_SPLIT.platform === 0.01, "resale split locked 2.5/1.5/1");
+ok(Math.abs(bs.RESALE_SPLIT.creator + bs.RESALE_SPLIT.originalBuyer + bs.RESALE_SPLIT.platform - 0.05) < 1e-12, "pool is 5%");
+console.log(f ? f + " failed" : "bodega-tryon-consent: PASS"); process.exit(f ? 1 : 0);

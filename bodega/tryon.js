@@ -6,7 +6,7 @@
   // Body-type + height picker. Model images are held for Tony's sign-off, so the list is empty and the picker stays hidden.
   // When approved, drop entries like { body: "athletic", height: "tall", src: "img/models/athletic-tall.jpg" } here and it appears.
   var MODELS = [];
-  // PLACEHOLDER consent wording — Tony approves final text before push.
+  // FINAL consent wording — approved by Tony, Dec 9, 2026, word for word. Do not edit without his say-so.
   var CONSENT = "Your photo is used only to show you this piece on you. We don't save it.";
 
   var photo = null; // data URL kept in memory only, shared across pieces so buyers can go pick by pick

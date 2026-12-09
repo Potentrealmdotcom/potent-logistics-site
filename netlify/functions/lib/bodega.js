@@ -51,13 +51,16 @@ async function getOrCreateCollector(email) {
 
 // Resale royalty split on the sale price: creator 2.5%, original buyer 1.5%, platform 1%.
 // The seller keeps the rest.
+// LOCKED Dec 9, 2026 (Tony): the member resale split is 2.5% creator / 1.5% original buyer / 1% platform = 5% of the resale price.
+// Same terms for the Bodega and for the Aegis Key 333. Not an open slot any more; change only on Tony's word.
+const RESALE_SPLIT = Object.freeze({ creator: 0.025, originalBuyer: 0.015, platform: 0.01 });
 function royaltySplit(priceCents) {
   const p = Math.max(0, Math.floor(Number(priceCents) || 0));
-  const creator = Math.round(p * 0.025);
-  const originalBuyer = Math.round(p * 0.015);
-  const platform = Math.round(p * 0.01);
+  const creator = Math.round(p * RESALE_SPLIT.creator);
+  const originalBuyer = Math.round(p * RESALE_SPLIT.originalBuyer);
+  const platform = Math.round(p * RESALE_SPLIT.platform);
   const sellerPayout = p - creator - originalBuyer - platform;
   return { creator: creator, originalBuyer: originalBuyer, platform: platform, sellerPayout: sellerPayout };
 }
 
-module.exports = { SB: SB, SITE: SITE, J: J, sb: sb, safeEmail: safeEmail, originFromEvent: originFromEvent, collectorByEmail: collectorByEmail, getOrCreateCollector: getOrCreateCollector, royaltySplit: royaltySplit };
+module.exports = { SB: SB, SITE: SITE, J: J, sb: sb, safeEmail: safeEmail, originFromEvent: originFromEvent, collectorByEmail: collectorByEmail, getOrCreateCollector: getOrCreateCollector, royaltySplit: royaltySplit, RESALE_SPLIT: RESALE_SPLIT };
