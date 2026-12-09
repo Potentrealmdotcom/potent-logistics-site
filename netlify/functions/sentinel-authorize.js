@@ -22,7 +22,7 @@ exports.handler = async function (event, ctx, deps) {
   const session = pass ? { valid: true, expired: false, revoked: false, subject: "owner", role: pass.t === "owner" ? "owner" : "member" } : null;
   const r = S.decide({ mode: mode, session: session, intent: b.intent, stepUp: null, audit: { available: deps.auditAvailable !== undefined ? deps.auditAvailable : !!process.env.SUPABASE_SERVICE_ROLE_KEY }, provider: { status: "ok" } });
   const wrote = await S.audit(sink, { type: (b.intent && b.intent.type) || "unknown", decision: r, mode: mode });
-  if (!wrote && S.HIGH_IMPACT[b.intent && b.intent.type] && r.decision === "allow") { const u = Object.assign({}, r, { decision: "unavailable", reasonCode: "AUDIT_UNAVAILABLE", requiresConfirmation: false }); return B.J(503, S.body(u)); }
+  if (!wrote && S.HIGH_IMPACT[b.intent && b.intent.type] && r.decision === "allow" && r.reasonCode !== "OWNER_CODE_FULL_PASS") { const u = Object.assign({}, r, { decision: "unavailable", reasonCode: "AUDIT_UNAVAILABLE", requiresConfirmation: false }); return B.J(503, S.body(u)); }
   const res = S.body(r); res.enforced = mode === "on";          // in audit mode the answer is a simulation: callers must not act on it
   return B.J(S.httpStatus(r), res);
 };

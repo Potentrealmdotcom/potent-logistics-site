@@ -4,12 +4,14 @@
 //   - the flag is off by default; when off the engine says "not_applicable" and every existing flow runs exactly as before
 //   - nothing is allowed on doubt: a missing/expired/revoked session, an unavailable provider or audit trail, an unclear intent -> never allow
 //   - distress and sensor trouble only ever lead to a check-in offer or no action; they never lock, unlock or identify anyone
-//   - the face step-up attaches to the OWNER only (Tony); a guest acts only through a host-issued, scoped, expiring, counted invitation
+//   - OWNER CODE = FULL PASS (Tony, Dec 9: "my code skips everything, face included"): a valid owner session skips every Sentinel layer below. No face step-up, no audit/provider gate.
+//   - the face step-up and the no-face-no-wallet rule bind EVERYONE ELSE; a guest acts only through a host-issued, scoped, expiring, counted invitation and has no face, so never reaches a wallet
 const crypto = require("crypto");
 
 const MODES = ["off", "audit", "on"];
 function modeFrom(env) { const m = String((env || process.env).SENTINEL_MODE || "off").trim().toLowerCase(); return MODES.indexOf(m) >= 0 ? m : "off"; }
 const STEP_UP_MAX_AGE_MS = 2 * 60 * 1000;                  // a step-up counts for two minutes, then it must be fresh again
+const FACE_GATED = { wallet: 1, payment: 1 };                  // money moves only with a fresh face step-up (never for guests)
 const HIGH_IMPACT = { unlock: 1, lock: 1, device_action: 1 };   // actions that change something in the world: they need the audit trail to be writable
 
 function cid() { return crypto.randomBytes(12).toString("hex"); }
@@ -31,18 +33,18 @@ function evaluate(input) {
   // a distress or sensor signal never reaches a lock, a door, or an identity decision (cases 11, 12)
   if (type === "distress_signal") return out("offer_checkin", "DISTRESS_CHECKIN_ONLY", { physicalAction: false, action: null });
   if (type === "sensor_read") { if (!i.sensor || i.sensor.status !== "ok") return out("no_action", "SENSOR_UNAVAILABLE", { identityInferred: false, action: null }); return out("no_action", "SENSOR_READ_ONLY", { identityInferred: false, action: null }); }
+  if (s.role === "owner") return out("allow", "OWNER_CODE_FULL_PASS");    // the owner code skips every layer below (Tony, Dec 9)
   if (input.provider && input.provider.status && input.provider.status !== "ok") return out("unavailable", "PROVIDER_UNAVAILABLE");   // case 13
   if (HIGH_IMPACT[type] && !(input.audit && input.audit.available === true)) return out("unavailable", "AUDIT_UNAVAILABLE");       // case 14
-  if (s.role === "owner") {
-    if (type === "unlock" || type === "lock" || type === "device_action") {
-      const su = input.stepUp, fresh = su && su.subject === s.subject && su.verifiedAt && (now - new Date(su.verifiedAt).getTime()) <= STEP_UP_MAX_AGE_MS && (now - new Date(su.verifiedAt).getTime()) >= -5000;
-      if (!fresh) return out("step_up", "STEP_UP_REQUIRED", { requiresConfirmation: true });                                      // case 2
-      return out("allow", "STEP_UP_OK_CONFIRM", { requiresConfirmation: true });                                                   // case 3: allowed, but only after a final confirmation
-    }
-    return out("allow", "OWNER_OK");
-  }
   if (s.role === "guest") return guest(input, now);
-  return out("deny", "NOT_OWNER");     // any other member: the face step-up is Tony's alone, so no consequential action
+  // any other member: the face step-up binds them. Consequential actions and wallet need a FRESH face step-up by that same person.
+  if (HIGH_IMPACT[type] || FACE_GATED[type]) {
+    const su = input.stepUp, t = su && su.verifiedAt ? now - new Date(su.verifiedAt).getTime() : NaN;
+    const fresh = su && su.subject === s.subject && t <= STEP_UP_MAX_AGE_MS && t >= -5000;
+    if (fresh) return out("allow", "STEP_UP_OK_CONFIRM", { requiresConfirmation: true });
+    return FACE_GATED[type] ? out("deny", "NO_FACE_NO_WALLET") : out("step_up", "STEP_UP_REQUIRED", { requiresConfirmation: true });
+  }
+  return out("deny", "NOT_OWNER");
 }
 function guest(input, now) {
   const v = input.invitation, i = input.intent;
@@ -53,6 +55,7 @@ function guest(input, now) {
   if (!input.actor || !v.guestId || input.actor.id !== v.guestId) return out("deny", "GUEST_MISMATCH");                            // case 7
   if (typeof v.maxUses === "number" && (v.uses || 0) >= v.maxUses) return out("deny", "INVITE_USES_EXCEEDED");                     // case 10
   if (i.permission === "manage") return out("deny", "MANAGE_FORBIDDEN");                                                           // case 9
+  if (FACE_GATED[i.type]) return out("deny", "NO_FACE_NO_WALLET");                                                               // a guest has no face, so never a wallet
   if (!Array.isArray(v.scope) || v.scope.indexOf(i.resource) < 0) return out("deny", "OUT_OF_SCOPE");                              // case 8
   if (HIGH_IMPACT[i.type]) return out("step_up", "GUEST_ACTION_NEEDS_HOST", { requiresConfirmation: true });                       // a guest never unlocks on their own
   return out("allow", "GUEST_IN_SCOPE");

@@ -13,10 +13,16 @@ const d = (x) => S.decide(x);
   ok(d(base({ session: null })).decision === "deny", "1a null session denies"); ok(d(base({ session: { valid: true, expired: true } })).decision === "deny", "1b expired denies"); ok(d(base({ session: { valid: true, revoked: true } })).decision === "deny", "1c revoked denies");
   // 2, 3
   const unlock = { type: "unlock", resource: "front-door" };
-  ok(d(base({ intent: unlock })).decision === "step_up", "2 owner unlock without step-up -> step_up");
-  ok(d(base({ intent: unlock, stepUp: { subject: "tony", verifiedAt: "2026-12-09T16:59:30Z" } })).decision === "allow" && d(base({ intent: unlock, stepUp: { subject: "tony", verifiedAt: "2026-12-09T16:59:30Z" } })).requiresConfirmation === true, "3 fresh step-up -> allow + final confirmation");
-  ok(d(base({ intent: unlock, stepUp: { subject: "tony", verifiedAt: "2026-12-09T16:50:00Z" } })).decision === "step_up", "3b a stale step-up (10 min old) is not fresh");
-  ok(d(base({ intent: unlock, stepUp: { subject: "someone-else", verifiedAt: "2026-12-09T16:59:30Z" } })).decision === "step_up", "3c step-up by a different subject does not count");
+  const M = (o) => base(Object.assign({ session: { valid: true, subject: "m1", role: "member" } }, o)), FRESH = { subject: "m1", verifiedAt: "2026-12-09T16:59:30Z" };
+  ok(d(base({ intent: unlock })).decision === "allow" && d(base({ intent: unlock })).reasonCode === "OWNER_CODE_FULL_PASS" && !d(base({ intent: unlock })).requiresConfirmation, "2/3 owner code is a FULL PASS: unlock allowed with no face step-up (Tony, Dec 9)");
+  ok(d(base({ intent: { type: "wallet", resource: "wallet" } })).decision === "allow" && d(base({ intent: unlock, audit: { available: false }, provider: { status: "down" } })).decision === "allow", "owner skips every layer: wallet, and even audit/provider trouble, never block him");
+  ok(d(M({ intent: unlock })).decision === "step_up", "2 another member's unlock without a face step-up -> step_up");
+  ok(d(M({ intent: unlock, stepUp: FRESH })).decision === "allow" && d(M({ intent: unlock, stepUp: FRESH })).requiresConfirmation === true, "3 member with a fresh face step-up -> allow + final confirmation");
+  ok(d(M({ intent: unlock, stepUp: { subject: "m1", verifiedAt: "2026-12-09T16:50:00Z" } })).decision === "step_up", "3b a stale step-up (10 min old) is not fresh");
+  ok(d(M({ intent: unlock, stepUp: { subject: "someone-else", verifiedAt: "2026-12-09T16:59:30Z" } })).decision === "step_up", "3c step-up by a different person does not count");
+  ok(d(M({ intent: { type: "wallet" } })).reasonCode === "NO_FACE_NO_WALLET" && d(M({ intent: { type: "wallet" } })).decision === "deny", "no face, no wallet: a member without a fresh face step-up is denied");
+  ok(d(M({ intent: { type: "wallet" }, stepUp: FRESH })).decision === "allow", "a member with a fresh face step-up may use the wallet (with confirmation)");
+  ok(d(guest({ intent: { type: "wallet", resource: "guest-room" } })).reasonCode === "NO_FACE_NO_WALLET", "a guest has no face: never a wallet");
   // 4-7
   ok(d(guest({ invitation: inv({ status: "pending" }) })).decision === "deny" && d(guest({ invitation: inv({ status: "pending" }) })).reasonCode === "INVITE_PENDING", "4 pending invitation denies");
   ok(d(guest({ invitation: inv({ expiresAt: "2026-12-09T16:00:00Z" }) })).reasonCode === "INVITE_EXPIRED", "5 expired invitation denies");
@@ -34,10 +40,10 @@ const d = (x) => S.decide(x);
   // 12
   const sens = d(base({ intent: { type: "sensor_read", sensor: { status: "unavailable" } } })); ok(sens.decision === "no_action" && sens.identityInferred === false && sens.action === null, "12 sensor unavailable -> no action, no identity inference");
   // 13
-  ok(d(base({ intent: unlock, provider: { status: "timeout" }, stepUp: { subject: "tony", verifiedAt: NOW } })).decision === "unavailable", "13 provider timeout -> unavailable, never allow");
-  ok(["timeout", "error", "down"].every(s => d(base({ provider: { status: s } })).decision === "unavailable"), "13b any provider trouble is unavailable");
+  ok(d(M({ intent: unlock, provider: { status: "timeout" }, stepUp: { subject: "m1", verifiedAt: NOW } })).decision === "unavailable", "13 provider timeout -> unavailable, never allow");
+  ok(["timeout", "error", "down"].every(s => d(M({ provider: { status: s } })).decision === "unavailable"), "13b any provider trouble is unavailable");
   // 14
-  ok(d(base({ intent: unlock, audit: { available: false }, stepUp: { subject: "tony", verifiedAt: NOW } })).decision === "unavailable" && d(base({ intent: unlock, audit: null })).reasonCode === "AUDIT_UNAVAILABLE", "14 audit writer unavailable -> a high-impact action does not execute");
+  ok(d(M({ intent: unlock, audit: { available: false }, stepUp: { subject: "m1", verifiedAt: NOW } })).decision === "unavailable" && d(M({ intent: unlock, audit: null })).reasonCode === "AUDIT_UNAVAILABLE", "14 audit writer unavailable -> a high-impact action does not execute");
   ok(d(base({ audit: { available: false } })).decision === "allow", "14b a low-impact request does not need the audit writer");
   // 15
   const off = d(base({ mode: "off", intent: unlock })); ok(off.decision === "not_applicable" && off.passthrough === true && off.enforced === false, "15 flag off -> not_applicable, existing flows untouched");
@@ -46,11 +52,11 @@ const d = (x) => S.decide(x);
   ok(d(base({ mode: "audit" })).enforced === false && d(base({ mode: "on" })).enforced === true, "audit mode is a simulation (not enforced), on enforces");
   // other safe defaults
   ok(d(base({ intent: null })).decision === "invalid" && d(base({ intent: { } })).decision === "invalid", "an unclear intent is invalid, not allowed");
-  ok(d(base({ session: { valid: true, subject: "m1", role: "member" }, intent: unlock })).reasonCode === "NOT_OWNER", "the step-up is Tony's alone: another member cannot unlock");
+  ok(d(M({ intent: { type: "access", resource: "front-door" } })).reasonCode === "NOT_OWNER", "a member with no grant for an ordinary request is still denied");
   ok(d(guest({ invitation: null })).reasonCode === "NO_INVITATION", "a guest with no invitation is denied");
   // HTTP meanings from the contract
   const code = (x) => S.httpStatus(d(x));
-  ok(code(base({ session: null })) === 401 && code(guest({ invitation: inv({ status: "pending" }) })) === 403 && code(guest({ invitation: inv({ status: "revoked" }) })) === 409 && code(guest({ invitation: inv({ expiresAt: "2026-12-09T16:00:00Z" }) })) === 409 && code(guest({ invitation: inv({ uses: 2 }) })) === 409 && code(base({ intent: {} })) === 422 && code(base({ provider: { status: "timeout" } })) === 503 && code(base({ intent: unlock })) === 200, "HTTP: 401 / 403 / 409 / 422 / 503 / 200 as the contract says");
+  ok(code(base({ session: null })) === 401 && code(guest({ invitation: inv({ status: "pending" }) })) === 403 && code(guest({ invitation: inv({ status: "revoked" }) })) === 409 && code(guest({ invitation: inv({ expiresAt: "2026-12-09T16:00:00Z" }) })) === 409 && code(guest({ invitation: inv({ uses: 2 }) })) === 409 && code(base({ intent: {} })) === 422 && code(M({ provider: { status: "timeout" } })) === 503 && code(base({ intent: unlock })) === 200, "HTTP: 401 / 403 / 409 / 422 / 503 / 200 as the contract says");
   ok(Object.keys(S.body(d(base()))).sort().join() === "correlationId,decision,reasonCode,requiresConfirmation", "the response body is exactly the contract's four fields");
   ok(new Set(Array.from({ length: 50 }, () => d(base()).correlationId)).size === 50, "correlation ids are unique");
   // CONCURRENCY: invitation consumption is atomic, never usable twice in parallel
@@ -70,12 +76,12 @@ const d = (x) => S.decide(x);
   const logged = []; const sink = async (e) => logged.push(e);
   ok((await post(owner, unlock, { mode: "off", auditSink: sink })).statusCode === 404 && logged.length === 0, "endpoint, flag off: bare 404, nothing audited");
   const a1 = await post(owner, unlock, { mode: "audit", auditSink: sink, auditAvailable: true }); const j1 = JSON.parse(a1.body);
-  ok(a1.statusCode === 200 && j1.decision === "step_up" && j1.enforced === false && logged.length === 1, "endpoint, audit mode: owner unlock asks for step-up, simulation only, one audit row");
+  ok(a1.statusCode === 200 && j1.decision === "allow" && j1.reasonCode === "OWNER_CODE_FULL_PASS" && j1.enforced === false && logged.length === 1, "endpoint, audit mode: owner unlock is a full pass (no face), simulation only, one audit row");
   ok((await post(owner, { type: "access", resource: "front-door" }, { mode: "on", auditSink: sink, auditAvailable: true })).statusCode === 200, "owner low-impact request allowed");
   ok((await post(null, unlock, { mode: "on", auditSink: sink, auditAvailable: true })).statusCode === 401, "no session: 401");
-  ok((await post(prev, unlock, { mode: "on", auditSink: sink, auditAvailable: true })).statusCode === 403, "a preview-key member cannot unlock: 403");
+  ok(JSON.parse((await post(prev, unlock, { mode: "on", auditSink: sink, auditAvailable: true })).body).decision === "step_up", "a preview-key member cannot unlock without a face step-up (the endpoint has no face yet, so never allowed)");
   ok((await post(owner, null, { mode: "on", auditSink: sink, auditAvailable: true })).statusCode === 422, "no intent: 422");
-  ok((await post(owner, unlock, { mode: "on", auditSink: sink, auditAvailable: false })).statusCode === 503, "audit unavailable on a high-impact request: 503, not executed");
+  ok((await post(prev, unlock, { mode: "on", auditSink: sink, auditAvailable: false })).statusCode === 503, "audit unavailable on a high-impact request from a non-owner: 503, not executed");
   ok((await A.handler({ httpMethod: "POST", headers: { authorization: "Bearer " + owner }, body: "{{" }, {}, { mode: "on", auditSink: sink })).statusCode === 422, "malformed body: 422");
   ok((await A.handler({ httpMethod: "GET", headers: {} }, {}, { mode: "on" })).statusCode === 405, "POST only");
   const bad = await post(owner, { type: "access", resource: "front-door" }, { mode: "on", auditSink: async () => { throw new Error("x"); }, auditAvailable: true }); ok(bad.statusCode === 200, "a failed audit write on a low-impact request does not block it");
