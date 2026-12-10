@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>NOIR · Car</title><meta name="robots" content="noindex" /><meta name="theme-color" content="#000000" />
+<link rel="stylesheet" href="noir.css" /><link rel="stylesheet" href="viewer.css" />
+</head>
+<body>
+<div class="wrap vwrap">
+  <div class="vhead"><a href="index.html#fleet">&lsaquo; FLEET</a><h1 id="carName">NOIR</h1><a href="index.html#book">BOOK</a></div>
+  <div class="stage" id="stage" role="group" aria-label="Car walk-around. Drag to turn. Arrow keys also turn it.">
+    <div class="load" id="loadbar"></div>
+    <div class="layer" id="layer"><img id="fimg" alt="Exterior view" draggable="false" /></div>
+    <canvas id="pano" hidden aria-label="Interior panorama"></canvas>
+    <div id="hsHost"></div>
+    <div class="empty" id="empty" hidden></div>
+    <div class="tl"><button class="ctl" id="keyBtn" type="button" hidden>KEY FEATURES</button><button class="ctl" id="doorsBtn" type="button" aria-pressed="false" hidden>DOORS</button></div>
+    <div class="zoom"><button class="ctl" id="zin" type="button" aria-label="Zoom in">+</button><button class="ctl" id="zout" type="button" aria-label="Zoom out">&minus;</button></div>
+    <div class="seg" role="group" aria-label="View"><button type="button" id="segExt" aria-pressed="true">EXTERIOR</button><button type="button" id="segInt" aria-pressed="false">INTERIOR</button></div>
+    <div class="panel-hs" id="panel" hidden></div>
+  </div>
+  <div class="strip" id="strip" hidden></div>
+  <div class="gal" id="gal" hidden><img id="galImg" alt="" /><div class="cap" id="galCap"></div><div class="bar"><button type="button" data-g="-1" aria-label="Previous photo">&lsaquo;</button><button type="button" data-g="x">CLOSE</button><button type="button" data-g="1" aria-label="Next photo">&rsaquo;</button></div></div>
+  <div class="foot">NOIR</div>
+</div>
+<script src="viewer.js"></script>
+</body>
+</html>

@@ -66,3 +66,5 @@ select option{background:#000}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .foot{margin-top:36px;text-align:center;font-size:10px;letter-spacing:.3em;color:var(--gold);opacity:.55}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.panel{transform:none}}
+
+.vlink{display:inline-block;margin:10px 0 0 10px;font-size:10px;letter-spacing:.3em;color:var(--gold-hot);text-decoration:none;border-bottom:1px solid var(--gold-dim);padding-bottom:2px}.vlink:hover{border-color:var(--gold-hot)}
