@@ -63,4 +63,4 @@ const hangup = function (callSid) { return api("/Calls/" + encodeURIComponent(ca
 const startRecording = function (callSid, cb) { return api("/Calls/" + encodeURIComponent(callSid) + "/Recordings.json", cb ? { RecordingStatusCallback: cb } : {}); };
 const sms = function (to, body) { if (!process.env.TWILIO_SMS_FROM) return Promise.resolve({ ok: false, reason: "sms_not_configured" }); return api("/Messages.json", { To: to, From: process.env.TWILIO_SMS_FROM, Body: String(body).slice(0, 600) }); };
 const configured = function () { return !!(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN); };
-module.exports = { name: "twilio", signature, validate, parseForm, twimlStream, twimlSay, twimlPay, twimlDial, streamToken, readStreamToken, transfer, hangup, startRecording, sms, configured, esc, callRecording, recordingRange };
+module.exports = { name: "twilio", signature, validate, parseForm, twimlStream, twimlSay, twimlPay, twimlDial, streamToken, readStreamToken, transfer, hangup, startRecording, sms, configured, esc, callRecording, recordingRange, api, apiGet };

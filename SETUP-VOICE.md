@@ -75,3 +75,10 @@ No subscription is ever shown active unless Stripe reports it paid.
 - [ ] Control Center → Test simulator run end to end
 - [ ] 5 real test calls (success, info-only, bad address, too heavy, hang-up) reviewed in Calls
 - [ ] Emergency stop tested
+
+## Caller safety net (Dec 10 2026, owner only)
+When a call to the Elevate line (+19129142166) ends and Tony has not responded within 10 minutes, Elevate phones Tony's direct line (+14704531616), says who called and what they wanted, and offers "press 1 = handled". No answer or no key press: she texts him the details. Each watched call also puts one "Call back ..." item on his list; deleting it (or saying "done") marks it handled.
+- Code: `netlify/functions/lib/callwatch.js`, `elevate-callwatch.js` (Twilio webhooks), `elevate-callwatch-cron.mjs` (every minute). Tests: `tests/callwatch.test.js`.
+- Needs the existing `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN`. Optional: `CALLWATCH_MINUTES` (default 10), `CALLWATCH_TONY_PHONE`, `CALLWATCH_LINE`, `CALLWATCH_FROM`, `CALLWATCH_WEBHOOK_URL`.
+- Only calls that end after the rule first runs are watched. Tony's own number, rejected and zero-second calls are skipped.
+- Seen as "responded": list item deleted, saved callback marked done, a call/text from our Twilio numbers to the caller, or press 1. A call or text from his personal phone cannot be seen: he deletes the list item or presses 1.
