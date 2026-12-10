@@ -97,7 +97,7 @@
   function wallPoll() {
     fetch("/.netlify/functions/world-money", { headers: { Authorization: "Bearer " + wall.tok } })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { var n = $("#wallNum"); if (j && j.ok) { wall.goal = j.cents; wall.hours = j.hours; n.classList.remove("empty"); } else { wall.goal = null; n.classList.add("empty"); n.textContent = "$ —"; } })
+      .then(function (j) { if (window.Nexus) window.Nexus.feed("money", j && j.ok ? j : null); var n = $("#wallNum"); if (j && j.ok) { wall.goal = j.cents; wall.hours = j.hours; n.classList.remove("empty"); } else { wall.goal = null; n.classList.add("empty"); n.textContent = "$ —"; } })
       .catch(function () { wall.goal = null; $("#wallNum").classList.add("empty"); $("#wallNum").textContent = "$ —"; });
   }
   function wallFrame(t) {
@@ -115,6 +115,7 @@
     fetch("/.netlify/functions/world-list", { headers: { Authorization: "Bearer " + tok } })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
+        if (window.Nexus) window.Nexus.feed("list", j && j.ok ? j : null);
         if (!j || !j.ok) return;
         $("#tlistNext").textContent = j.next ? j.next.plain : "Nothing needs you right now.";
         var b = $("#tlistBody"), h = "<h4>NEXT (ONE THING)</h4><p>" + esc(j.next ? j.next.plain : "-") + "</p><h4>WORKERS ON IT</h4>";
@@ -126,9 +127,13 @@
       }).catch(function () { });
   }
   $("#tlistHead").addEventListener("click", function () { var b = $("#tlistBody"); b.hidden = !b.hidden; });
+  function nexusButton() {
+    if ($("#nexusBtn") || !window.Nexus) return; var b = document.createElement("button"); b.id = "nexusBtn"; b.type = "button"; b.setAttribute("aria-label", "Open NEXUS"); b.innerHTML = "<i></i>NEXUS";
+    b.addEventListener("click", function () { window.Nexus.open(); }); $("#room").appendChild(b);
+  }
   function startWall(s) {
     if (s.tier !== "owner" || !s.pass) return;
-    wall.tok = s.pass; listLoad(s.pass); $("#wall").hidden = false; wallPoll(); wall.timer = setInterval(wallPoll, 60000); requestAnimationFrame(wallFrame);
+    nexusButton(); wall.tok = s.pass; listLoad(s.pass); $("#wall").hidden = false; wallPoll(); wall.timer = setInterval(wallPoll, 60000); requestAnimationFrame(wallFrame);
   }
 
   function openRoom(s) {
