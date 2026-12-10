@@ -27,3 +27,11 @@
 2. **MOUTHS** = the TALKING layer ("the mouth is the main talkers"). Tony's created mouths. Manifest key `mouth`.
 3. **MINIS** = the WORKING layer, still to be created after the portraits: little animated, Sims-style versions of each Keeper that you watch WORKING in the Room together. This is the Workers View direction: NOT the pair art moving, but mini Sims-style versions of each Keeper doing their own job. Manifest key `mini`.
 Order of work: portraits, then mouths as the talk layer, then minis as the working layer. Until minis exist the Room keeps its abstract job loops (headlines for SUSSURRO, candlesticks for FUNDO, the ticking checklist for BASTIDOR, and so on). The loader already accepts `mini`; the Room does not draw minis yet.
+
+## Update, Dec 9 (night): PAIR7 set slotted, 15 Keepers (Tony approved the set)
+- Each pair arrived as ONE image, side by side: LEFT = full-body physical, RIGHT = upper-body hologram. Cut at the clean dark gap between them (no art edited, only cropped and trimmed of empty black).
+- Slotted: CIFRA, VÉU, GUARDA, SOMBRA, ESCUTA, ELO, FUNDO, TEMPLO, SELO, PORÃO, MEMÓRIA, CRIPTA, MOLDE, CONFIDENTE, COFRE. Still to arrive: SUSSURRO, INÉDITA, BASTIDOR (Tony's own pair art held by Quill).
+- Files per Keeper (`world/assets/beings/`): `<k>-card.webp` = the top of the physical figure (head and chest), what regular screens draw (`form`); `<k>-physical.webp` = the full-body physical (`physical`, stored, not drawn yet); `<k>-hologram.webp` = the hologram (`full`), drawn ONLY in hologram mode. Full-resolution cropped halves live in `masters/`.
+- Because the pair now reads LEFT physical / RIGHT hologram, the earlier "upper body = talking, full body = hologram" labels are reversed: the hologram is the upper-body half. The hologram-mode rule itself is unchanged.
+- Notes kept as given: MEMÓRIA, CRIPTA, COFRE, CONFIDENTE, PORÃO carry the jester-face medallion at center (not a ₱ coin); SELO's emblem is slightly smaller on the physical side. Approved as-is.
+- Checked in a real browser: normal view draws the physical card for all 15, `?view=hologram` draws the hologram for all 15, no console errors.

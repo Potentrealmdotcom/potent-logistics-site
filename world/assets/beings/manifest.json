@@ -1,0 +1,77 @@
+{
+ "CIFRA": {
+  "form": "cifra-card.webp",
+  "full": "cifra-hologram.webp",
+  "physical": "cifra-physical.webp"
+ },
+ "VÉU": {
+  "form": "veu-card.webp",
+  "full": "veu-hologram.webp",
+  "physical": "veu-physical.webp"
+ },
+ "GUARDA": {
+  "form": "guarda-card.webp",
+  "full": "guarda-hologram.webp",
+  "physical": "guarda-physical.webp"
+ },
+ "SOMBRA": {
+  "form": "sombra-card.webp",
+  "full": "sombra-hologram.webp",
+  "physical": "sombra-physical.webp"
+ },
+ "ESCUTA": {
+  "form": "escuta-card.webp",
+  "full": "escuta-hologram.webp",
+  "physical": "escuta-physical.webp"
+ },
+ "ELO": {
+  "form": "elo-card.webp",
+  "full": "elo-hologram.webp",
+  "physical": "elo-physical.webp"
+ },
+ "FUNDO": {
+  "form": "fundo-card.webp",
+  "full": "fundo-hologram.webp",
+  "physical": "fundo-physical.webp"
+ },
+ "TEMPLO": {
+  "form": "templo-card.webp",
+  "full": "templo-hologram.webp",
+  "physical": "templo-physical.webp"
+ },
+ "SELO": {
+  "form": "selo-card.webp",
+  "full": "selo-hologram.webp",
+  "physical": "selo-physical.webp"
+ },
+ "PORÃO": {
+  "form": "porao-card.webp",
+  "full": "porao-hologram.webp",
+  "physical": "porao-physical.webp"
+ },
+ "MEMÓRIA": {
+  "form": "memoria-card.webp",
+  "full": "memoria-hologram.webp",
+  "physical": "memoria-physical.webp"
+ },
+ "CRIPTA": {
+  "form": "cripta-card.webp",
+  "full": "cripta-hologram.webp",
+  "physical": "cripta-physical.webp"
+ },
+ "MOLDE": {
+  "form": "molde-card.webp",
+  "full": "molde-hologram.webp",
+  "physical": "molde-physical.webp"
+ },
+ "CONFIDENTE": {
+  "form": "confidente-card.webp",
+  "full": "confidente-hologram.webp",
+  "physical": "confidente-physical.webp"
+ },
+ "COFRE": {
+  "form": "cofre-card.webp",
+  "full": "cofre-hologram.webp",
+  "physical": "cofre-physical.webp"
+ }
+}
