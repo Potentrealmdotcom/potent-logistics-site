@@ -73,5 +73,15 @@
   "form": "cofre-card.webp",
   "full": "cofre-hologram.webp",
   "physical": "cofre-physical.webp"
+ },
+ "BASTIDOR": {
+  "form": "bastidor-card.webp",
+  "physical": "bastidor-physical.webp",
+  "full": "bastidor-hologram.webp"
+ },
+ "SUSSURRO": {
+  "form": "sussurro-card.webp",
+  "physical": "sussurro-physical.webp",
+  "full": "sussurro-hologram.webp"
  }
 }

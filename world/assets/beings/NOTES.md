@@ -35,3 +35,8 @@ Order of work: portraits, then mouths as the talk layer, then minis as the worki
 - Because the pair now reads LEFT physical / RIGHT hologram, the earlier "upper body = talking, full body = hologram" labels are reversed: the hologram is the upper-body half. The hologram-mode rule itself is unchanged.
 - Notes kept as given: MEMÓRIA, CRIPTA, COFRE, CONFIDENTE, PORÃO carry the jester-face medallion at center (not a ₱ coin); SELO's emblem is slightly smaller on the physical side. Approved as-is.
 - Checked in a real browser: normal view draws the physical card for all 15, `?view=hologram` draws the hologram for all 15, no console errors.
+
+## Update, Dec 9 (night): BASTIDOR and SUSSURRO slotted (Tony's own pairs)
+- Both are Tony's own side-by-side art (LEFT full-body physical, RIGHT upper-body hologram), cut the same way as pair7. BASTIDOR = Admin, last, POTENT yellow. SUSSURRO = Daily Intel, first, ice blue. 17 of 18 Keepers now have art.
+- SUSSURRO's source is smaller (945x799), so its card/hologram are softer than the others; a larger file from Tony would sharpen it.
+- Still missing: INÉDITA (its own pair is not in Quill's files yet; will follow).
