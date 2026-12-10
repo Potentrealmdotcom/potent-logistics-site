@@ -65,67 +65,30 @@
       .catch(deny);
   });
 
-  /* ================= THE ROOM ================= */
-  var R = 925, STEP = 10, view = 0, target = 0, scale = 1, built = false, idle = true, dragMoved = false;
-  var ring = $("#ring");
-
-  function item(a, y, html, cls, onclick, label, lift) {
-    var it = document.createElement("div"); it.className = "item";
-    it.style.transform = "rotateY(" + a + "deg) translate3d(0," + y + "px," + (-(R - (lift || 14))) + "px)";
-    var b = document.createElement("div"); b.className = "body " + (cls || ""); b.innerHTML = html; it.appendChild(b);
-    if (onclick) { b.addEventListener("click", function () { if (!dragMoved) onclick(); }); b.setAttribute("role", "button"); b.tabIndex = 0; if (label) b.setAttribute("aria-label", label);
-      b.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onclick(); } }); }
-    ring.appendChild(it); return it;
-  }
+  /* ================= THE ROOM =================
+     Built to Tony's locked frames (Dec 9): world/room3d.js draws the star-dusted space, the particle ring, the Keepers orbiting Elevate
+     with their cards on thin lines, and her turning rings. Each Keeper's own working scene (Workers View) is the being you see. */
+  var built = false, stage = null, r3 = null;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
   function build() {
     if (built) return; built = true;
-    for (var a = -70; a <= 70; a += STEP) { var p = document.createElement("div"); p.className = "panel"; p.style.transform = "rotateY(" + a + "deg) translateZ(" + (-R) + "px)"; ring.appendChild(p); }
-    // Elevate — the center. Her pink-diamond mouth is her face: shown whole, at its own aspect, never cropped. (Image arrives from the potent-world-2 asset.)
-    item(0, -40, '<div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="ring r4"></div><div class="ring r5"></div>' +
-      '<img id="mouth" src="/world/assets/elevate-mouth.png" alt="Elevate" onerror="this.style.display=\'none\'" draggable="false" />', "", function () { goInside("/elevate/"); }, "Elevate", 44).firstChild.id = "elevate";
-    // Griffin — backup, just below her
-    item(0, 236, '<img src="/potent-griffin-icon.png" alt="Griffin" draggable="false" />', "", function () { goInside("/elevate/"); }, "Griffin").firstChild.id = "griffin";
-    // the 18 Keepers, glowing beings along the lower curve
-    var k = 0, ang = [];
-    for (var i = 8; i >= 0; i--) ang.push(-(11 + i * 6.5)); for (var j = 0; j < 9; j++) ang.push(11 + j * 6.5);
-    ang.forEach(function (a2, idx) {
-      var K = KEEPERS[idx], W = window.WorldWorkers;
-      var el = item(a2, 236, (W ? '' : '<div class="orb" style="animation-delay:' + (-(idx * 0.37)).toFixed(2) + 's"></div>') + '<div class="kname">' + esc(K[0]) + '</div><div class="kjob">' + esc(K[1]) + '</div>', "keeper");
-      if (W) W.mount(idx, K[0], el.firstChild);   // the Workers View: this being at its own job, non-stop
+    var W = window.WorldWorkers, hosts = document.createElement("div"), cvs = [];
+    hosts.setAttribute("aria-hidden", "true"); hosts.style.cssText = "position:fixed;left:-9999px;top:0;width:120px;height:120px;overflow:hidden;pointer-events:none";
+    document.body.appendChild(hosts);
+    KEEPERS.forEach(function (K, idx) { var h = document.createElement("div"); hosts.appendChild(h); if (W) W.mount(idx, K[0], h); cvs.push(h); });   // the Workers View keeps running behind the scene
+    stage = document.createElement("canvas"); stage.id = "stage"; stage.setAttribute("role", "img"); stage.setAttribute("aria-label", "The Room: the Keepers orbiting Elevate");
+    $("#scene").appendChild(stage);
+    r3 = window.Room3D && window.Room3D.init({
+      canvas: stage, keepers: KEEPERS, doors: DOORS,
+      sprite: function (i) { var c = cvs[i] && cvs[i].querySelector("canvas"); return c; },
+      onDoor: function (u) { goInside(u); }, onElevate: function () { goInside("/elevate/"); }
     });
-    // the 8 doors
-    var da = [-61, -48, -35, -22, 22, 35, 48, 61];
-    DOORS.forEach(function (d, i) {
-      item(da[i], -22, '<div class="arch"></div><div class="dlabel">' + esc(d.n) + '</div>', "door-p", function () { goInside(d.u); }, d.n);
-    });
-    fit(); requestAnimationFrame(tick);
+    requestAnimationFrame(function () { if (r3) r3.refit(); });
   }
-  function fit() {
-    var w = innerWidth, h = innerHeight; scale = Math.max(.5, Math.min(1.08, Math.max(w / 1150, Math.min(h / 720, w / 560))));
-    $("#scene").style.setProperty("--persp", Math.round(R * 1.75) + "px");
-  }
-  var t0 = performance.now();
-  function tick(t) {
-    if (!$("#room").hidden) {
-      view += (target - view) * .12;
-      var sway = idle && !matchMedia("(prefers-reduced-motion: reduce)").matches ? Math.sin((t - t0) / 3200) * 1.4 : 0;
-      ring.style.transform = "scale(" + scale + ") translateZ(" + R + "px) rotateY(" + (view + sway).toFixed(3) + "deg)";
-    }
-    requestAnimationFrame(tick);
-  }
-  function clampTarget() { target = Math.max(-48, Math.min(48, target)); }
   (function drive() {
-    var sc = $("#scene"), x0 = null, t0v = 0;
-    sc.addEventListener("pointerdown", function (e) { x0 = e.clientX; t0v = target; dragMoved = false; idle = false; });
-    window.addEventListener("pointermove", function (e) { if (x0 == null) return; var dx = e.clientX - x0; if (Math.abs(dx) > 6) dragMoved = true; target = t0v - dx * .1; clampTarget(); });
-    window.addEventListener("pointerup", function () { x0 = null; setTimeout(function () { dragMoved = false; }, 30); });
-    window.addEventListener("keydown", function (e) { if ($("#room").hidden || !$("#inside").hidden) return; if (e.key === "ArrowLeft") { target -= 8; clampTarget(); idle = false; } if (e.key === "ArrowRight") { target += 8; clampTarget(); idle = false; } });
-    $("#turnL").addEventListener("click", function () { target = Math.max(-48, target - 22); idle = false; });
-    $("#turnR").addEventListener("click", function () { target = Math.min(48, target + 22); idle = false; });
-    sc.addEventListener("wheel", function (e) { target += (e.deltaX || e.deltaY) * .05; clampTarget(); idle = false; }, { passive: true });
-    window.addEventListener("resize", fit);
+    $("#turnL").addEventListener("click", function () { if (r3) r3.turn(-.35); });
+    $("#turnR").addEventListener("click", function () { if (r3) r3.turn(.35); });
   })();
 
   /* ================= GODMODE WALL (owner pass only) ================= */
