@@ -14,8 +14,8 @@ const GATES = ["purchased", "insured", "verified", "approved"];
 const FLEET_SEED = [
   { id: "envista-2024", name: "Buick Envista", make: "Buick", model: "Envista", trim: null, year: 2024, color: "Black", klass: "standard", status: "active", gates: { purchased: true, insured: false, verified: false, approved: false }, sort: 1,
     blurb: "The standard car. Clean, quiet, on time." },
-  { id: "stelvio-quadrifoglio", name: "Alfa Romeo Stelvio Quadrifoglio", make: "Alfa Romeo", model: "Stelvio", trim: "Quadrifoglio", year: null, color: null, klass: "luxury", status: "coming_soon", gates: { purchased: false, insured: false, verified: false, approved: false }, sort: 2,
-    blurb: "The luxury line. Coming soon: join the list to hear first." }
+  { id: "stelvio-quadrifoglio", name: "Alfa Romeo Stelvio Quadrifoglio", make: "Alfa Romeo", model: "Stelvio", trim: "Quadrifoglio", year: null, color: "White", klass: "luxury", status: "coming_soon", gates: { purchased: false, insured: false, verified: false, approved: false }, sort: 2,
+    blurb: "The luxury line, in white. Coming soon: join the list to hear first." }
 ];
 // ARRIVAL DATES (Tony, Dec 9): the Stelvio Quadrifoglio arrives FEBRUARY 1, 2027. It stays COMING SOON until then, and PRE-BOOKINGS ARE OPEN NOW for ride dates on or after that day (the deposit's funding engine).
 // Bookings against it are only ever held ("requested"); no dispatch before it is purchased, insured, verified and approved. Kept in code so no database change is needed; the admin gates still decide dispatch.

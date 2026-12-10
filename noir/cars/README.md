@@ -29,3 +29,4 @@ Nothing is shown until real photos exist; a car with no `manifest.json` shows "w
 - Exterior hotspots are pinned with `keys`: at frame N the dot sits at x%, y% of the picture; between keys it slides, and it disappears when you turn more than `range` frames away.
 - Interior hotspots use `yaw` (0 to 360, left/right) and `pitch` (-80 to 80, down/up) in the panorama.
 - Alfa Stelvio Quadrifoglio hotspots to shoot: woven carbon strip across the dash, carbon centre-console surround (shifter + DNA Pro dial), carbon strips on the door panels.
+- The Stelvio listing is the WHITE Quadrifoglio (Tony, Dec 9): the car he expects to buy. Shoot/generate it in white; the approved white showroom hero from Quill goes in as the listing image. Still COMING SOON, arrives Feb 1 2027, pre-bookings open for Feb 1+. No price or down-payment figures anywhere.

@@ -7,6 +7,7 @@ ok(N.BRAND.name === "NOIR" && N.BRAND.credit === "by ['PRÄDƏKT]®" && N.MARK.i
 const f = fleet(), env = f.find(v => v.id === "envista-2024"), stel = f.find(v => v.id === "stelvio-quadrifoglio");
 ok(env.name === "Buick Envista" && env.year === 2024 && env.color === "Black" && env.klass === "standard" && env.status === "active", "Buick Envista 2024 is the standard working car");
 ok(stel.name === "Alfa Romeo Stelvio Quadrifoglio" && stel.klass === "luxury" && stel.status === "coming_soon", "Stelvio Quadrifoglio is the luxury line, COMING SOON");
+ok(stel.color === "White" && stel.status === "coming_soon", "the Stelvio Quadrifoglio listing is the white car");
 ok(N.dispatchable(env) === false && N.missingGates(env).join() === "insured,verified,approved", "Envista is on the roster but NOT dispatchable until insurance, verification and approval pass");
 env.gates = { purchased: true, insured: true, verified: true, approved: true }; ok(N.dispatchable(env) === true, "all four gates passed -> dispatchable");
 stel.gates = { purchased: true, insured: true, verified: true, approved: true }; ok(N.dispatchable(stel) === false, "a COMING SOON car is never dispatchable, even if every gate were ticked");
