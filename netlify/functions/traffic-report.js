@@ -1,6 +1,6 @@
 // GET: a daily traffic check that NEVER touches Supabase's logs or dashboard (those scans are what ran the Log Queries meter up).
 // It only counts rows in our own tables, with count-only requests (no rows come back): last 24 hours and last 60 minutes.
-// Auth: the owner World pass, or the header x-report-key matching the TRAFFIC_REPORT_KEY setting (for the daily agent job). Bare 401 otherwise.
+// Auth: the owner World pass, or the daily job's key, sent as x-report-key, x-traffic-key, or Authorization: Bearer <key>, matching the TRAFFIC_REPORT_KEY setting (for the daily agent job). Bare 401 otherwise.
 const B = require("./lib/bodega");
 const W = require("./world-enter");
 const crypto = require("crypto");
@@ -23,7 +23,7 @@ exports.handler = async function (event, ctx, deps) {
   const h = event.headers || {};
   const tok = String(h.authorization || h.Authorization || "").replace(/^Bearer\s+/i, "");
   const pass = tok ? W.verifyPass(tok) : null;
-  const byKey = process.env.TRAFFIC_REPORT_KEY && same(h["x-report-key"] || h["X-Report-Key"], process.env.TRAFFIC_REPORT_KEY);
+  const K = process.env.TRAFFIC_REPORT_KEY, byKey = !!K && (same(h["x-report-key"] || h["X-Report-Key"], K) || same(h["x-traffic-key"] || h["X-Traffic-Key"], K) || same(tok, K));
   if (!(pass && pass.t === "owner") && !byKey) return B.J(401, { ok: false });
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return B.J(503, { ok: false });
   const f = deps.fetchImpl || fetch, now = deps.now || new Date();

@@ -17,6 +17,9 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; con
   ok(j.tables.every(t => typeof t.last_24h === "number" && typeof t.last_60min === "number"), "numbers parsed from content-range");
   ok(urls.filter(x => /ui_pack_log/.test(x.u)).every(x => /select=at&at=gte/.test(x.u)) && urls.filter(x => /voice_events/.test(x.u)).every(x => /created_at=gte/.test(x.u)), "each table is filtered on its own time column");
   const rk = await T.handler({ httpMethod: "GET", headers: { "x-report-key": "report-key-1" } }, {}, { fetchImpl, now }); ok(rk.statusCode === 200, "daily-job key works");
+  ok((await T.handler({ httpMethod: "GET", headers: { "x-traffic-key": "report-key-1" } }, {}, { fetchImpl, now })).statusCode === 200, "x-traffic-key works too");
+  ok((await T.handler({ httpMethod: "GET", headers: { authorization: "Bearer report-key-1" } }, {}, { fetchImpl, now })).statusCode === 200, "Bearer <key> works too");
+  ok((await T.handler({ httpMethod: "GET", headers: { "x-traffic-key": "wrong" } }, {}, { fetchImpl, now })).statusCode === 401 && (await T.handler({ httpMethod: "GET", headers: { authorization: "Bearer wrong" } }, {}, { fetchImpl, now })).statusCode === 401, "wrong key refused on every route");
   ok((await T.handler({ httpMethod: "GET", headers: { "x-report-key": "wrong" } }, {}, { fetchImpl, now })).statusCode === 401, "wrong key refused");
   ok((await T.handler({ httpMethod: "GET", headers: { authorization: "Bearer " + prev } }, {}, { fetchImpl, now })).statusCode === 401, "preview pass refused");
   ok((await T.handler({ httpMethod: "GET", headers: {} }, {}, { fetchImpl, now })).statusCode === 401, "no credentials refused");
