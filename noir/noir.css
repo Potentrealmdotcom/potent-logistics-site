@@ -58,6 +58,7 @@ select option{background:#000}
 .note{margin-top:14px;font-size:11px;color:var(--gold);opacity:.65;line-height:1.6}
 /* fleet */
 .car{position:relative;padding:18px 16px;margin-bottom:14px;border:1px solid var(--gold-dim);background:rgba(0,0,0,.5)}
+.car .hero{display:block;width:calc(100% + 32px);margin:-18px -16px 14px;max-width:none;aspect-ratio:2320/1088;object-fit:cover}
 .car h3{font-size:16px;letter-spacing:.14em;color:var(--gold-hot);text-transform:uppercase}
 .car p{margin-top:6px;font-size:13px;color:var(--ink);opacity:.85}
 .badge{display:inline-block;margin-top:10px;padding:4px 10px;font-size:10px;letter-spacing:.3em;border:1px solid var(--gold);color:var(--gold-hot);text-transform:uppercase}

@@ -14,7 +14,7 @@
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function url(set, i) { var p = String(set.pattern || "{n}.webp"), n = String((set.start == null ? 1 : set.start) + i); while (n.length < (set.pad || 0)) n = "0" + n; return base + p.replace("{n}", n); }
   function mod(a, n) { return ((a % n) + n) % n; }
-  function empty(msg) { $("#empty").hidden = false; $("#empty").innerHTML = "<b>WALK-AROUND COMING</b><span>" + esc(msg) + "</span>"; ["#layer", "#pano", ".seg", ".zoom", ".tl", "#hsHost"].forEach(function (s) { var e = $(s); if (e) e.hidden = true; }); $("#strip").hidden = true; }
+  function empty(msg) { fleetHero(); $("#empty").hidden = false; $("#empty").innerHTML = "<b>WALK-AROUND COMING</b><span>" + esc(msg) + "</span>"; ["#layer", "#pano", ".seg", ".zoom", ".tl", "#hsHost"].forEach(function (s) { var e = $(s); if (e) e.hidden = true; }); $("#strip").hidden = true; }
 
   /* ---------- exterior ---------- */
   function setFor() { return st.doors && M.doors && M.doors.frames ? "doors" : "ext"; }
@@ -134,6 +134,8 @@
   function showGal(i) { var g = M.gallery[mod(i, M.gallery.length)]; gi = mod(i, M.gallery.length); $("#galImg").src = base + g.src; $("#galImg").alt = g.caption || ""; $("#galCap").textContent = (g.caption || "") + "  (" + (gi + 1) + " / " + M.gallery.length + ")"; $("#gal").hidden = false; }
   $("#gal").addEventListener("click", function (e) { var b = e.target.closest("[data-g]"); if (b) { if (b.dataset.g === "x") $("#gal").hidden = true; else showGal(gi + +b.dataset.g); } });
 
+  // a car with an approved listing hero shows it behind the "walk-around coming" notice (hero only, never faked walk-around frames)
+  function fleetHero() { if (!id) return; fetch("/.netlify/functions/noir-public").then(function (r) { return r.json(); }).then(function (j) { var v = (j.fleet || []).filter(function (x) { return x.id === id; })[0]; if (v && v.hero) { var e = $("#empty"); e.style.background = "linear-gradient(rgba(0,0,0,0) 45%,rgba(0,0,0,.85)),url(" + v.hero + ") 58% center/cover no-repeat"; e.style.justifyContent = "flex-end"; e.style.paddingBottom = "28px"; $("#carName").textContent = v.name; } }).catch(function () { }); }
   /* ---------- boot ---------- */
   function boot() {
     if (!id) return empty("Pick a car from the fleet.");

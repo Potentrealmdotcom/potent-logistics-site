@@ -20,6 +20,7 @@ const j = (r) => JSON.parse(r.body);
   ok(g.ok && g.bookingsOpen && g.fleet.length === 2 && g.brand.credit === "by ['PRÄDƏKT]®", "GET: brand + fleet, bookings open when the tables exist");
   ok(g.fleet.find(v => v.id === "envista-2024").color === "Black", "the Envista is listed as Black");
   ok(g.fleet.find(v => v.id === "stelvio-quadrifoglio").color === "White", "the Stelvio Quadrifoglio is the WHITE one, coming soon");
+  ok(g.fleet.find(v => v.id === "stelvio-quadrifoglio").hero === "/noir/img/stelvio-white-hero.webp" && !g.fleet.find(v => v.id === "envista-2024").hero, "the white Stelvio carries its approved hero; the Envista has none yet");
   ok(g.fleet.find(v => v.id === "stelvio-quadrifoglio").comingSoon === true && g.fleet.find(v => v.id === "envista-2024").comingSoon === false, "the Stelvio Quadrifoglio shows as COMING SOON; the Envista does not");
   ok(!/potent/i.test(JSON.stringify(g)) && !JSON.stringify(g).includes("gates"), "nothing customer-facing says Potent, and gate details are not leaked");
   const off = mkdb(false); g = j(await P.handler({ httpMethod: "GET", headers: {} }, {}, { sb: off.sb }));

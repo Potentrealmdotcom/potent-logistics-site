@@ -19,6 +19,8 @@ const FLEET_SEED = [
 ];
 // ARRIVAL DATES (Tony, Dec 9): the Stelvio Quadrifoglio arrives FEBRUARY 1, 2027. It stays COMING SOON until then, and PRE-BOOKINGS ARE OPEN NOW for ride dates on or after that day (the deposit's funding engine).
 // Bookings against it are only ever held ("requested"); no dispatch before it is purchased, insured, verified and approved. Kept in code so no database change is needed; the admin gates still decide dispatch.
+// Approved listing hero images (Tony, Dec 9): the white Stelvio Quadrifoglio showroom shot. Hero only; the walk-around still waits for real photos.
+const HEROES = { "stelvio-quadrifoglio": "/noir/img/stelvio-white-hero.webp" };
 const ARRIVES = { "stelvio-quadrifoglio": "2027-02-01" };
 function arrivesOn(klass, fleet) { const v = (fleet || FLEET_SEED).filter(function (x) { return x.klass === klass && ARRIVES[x.id]; })[0]; return v ? ARRIVES[v.id] : null; }
 // Tony's open decisions. Stubs only: never filled in by Claude.
@@ -162,4 +164,4 @@ function initialStatus(klass, fleet, existing, startsAt, endsAt) {
   return { status: "requested", vehicle_id: null, note: any ? "time_taken" : "not_in_service_yet" };
 }
 
-module.exports = { ARRIVES, arrivesOn, MARK, BRAND, GATES, FLEET_SEED, OPEN_DECISIONS, LIMITS, TZ_DEFAULT, dispatchable, missingGates, localToUtc, weekday, addDays, validateRule, expandOccurrences, overlaps, findConflicts, findRiderConflicts, availableVehicles, clean, phoneE164, emailOk, contactOf, validateBooking, initialStatus };
+module.exports = { HEROES, ARRIVES, arrivesOn, MARK, BRAND, GATES, FLEET_SEED, OPEN_DECISIONS, LIMITS, TZ_DEFAULT, dispatchable, missingGates, localToUtc, weekday, addDays, validateRule, expandOccurrences, overlaps, findConflicts, findRiderConflicts, availableVehicles, clean, phoneE164, emailOk, contactOf, validateBooking, initialStatus };
