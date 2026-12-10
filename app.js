@@ -9738,8 +9738,8 @@ function WaitlistPage() {
 var PLAN_PRICES = { starter: 4995, growth: 9995, fleet: 19995, enterprise: 34995 };
 var PLAN_LIMITS = { starter: "1-10 users", growth: "11-50 users", fleet: "51-150 users", enterprise: "151-300 users" };
 var PLAN_SUPPORT = { starter: 149, growth: 249, fleet: 399, enterprise: 599 };
-function licColor(s) { return s === "paid" || s === "active" || s === "complete" ? C.green : s === "flex_active" ? C.blue : s === "past_due" ? "#ED8936" : s === "suspended" || s === "cancelled" || s === "failed" || s === "void" ? C.red : C.dim; }
-function licLabel(s) { return ({ paid: "License paid", flex_active: "Flex Pay (current)", past_due: "Past due", unpaid: "Not paid", suspended: "Suspended" })[s] || s || "—"; }
+function licColor(s) { return s === "trial" ? C.blue : s === "paid" || s === "active" || s === "complete" ? C.green : s === "flex_active" ? C.blue : s === "past_due" ? "#ED8936" : s === "suspended" || s === "cancelled" || s === "failed" || s === "void" ? C.red : C.dim; }
+function licLabel(s) { return ({ trial: "Free trial", paid: "License paid", flex_active: "Flex Pay (current)", past_due: "Past due", unpaid: "Not paid", suspended: "Suspended" })[s] || s || "—"; }
 function supLabel(s) { return ({ active: "Support active", past_due: "Support past due", cancelled: "Support cancelled", none: "No support" })[s] || "No support"; }
 function licBadge(text, color) { return React.createElement("span", { style: { background: color + "22", color: color, borderRadius: 20, padding: "2px 9px", fontSize: 10, fontWeight: 700, whiteSpace: "nowrap", display: "inline-block" } }, text); }
 function licMoney(n) { return "$" + Number(n || 0).toLocaleString(); }
@@ -9818,7 +9818,7 @@ function LicenseCustomerDetail(props) {
             React.createElement(Btn, { variant: o.status === "active" ? "ghost" : "primary", onClick: function () { setStatus(o.status === "active" ? "suspended" : "active"); }, style: { padding: "6px 12px", fontSize: 11 } }, o.status === "active" ? "Suspend account" : "Reactivate account")),
         React.createElement("div", { style: secTitle }, "License & monthly support"),
         React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 } },
-            React.createElement("div", null, React.createElement("div", { style: { fontSize: 10, color: C.dim, marginBottom: 3 } }, "License"), licSel(ls, setLs, [["unpaid", "Not paid"], ["paid", "Paid in full"], ["flex_active", "Flex Pay (current)"], ["past_due", "Past due"], ["suspended", "Suspended"]])),
+            React.createElement("div", null, React.createElement("div", { style: { fontSize: 10, color: C.dim, marginBottom: 3 } }, "License"), licSel(ls, setLs, [["unpaid", "Not paid"], ["trial", "Free trial"], ["paid", "Paid in full"], ["flex_active", "Flex Pay (current)"], ["past_due", "Past due"], ["suspended", "Suspended"]])),
             React.createElement("div", null, React.createElement("div", { style: { fontSize: 10, color: C.dim, marginBottom: 3 } }, "Monthly support"), licSel(ss, setSs, [["none", "None"], ["active", "Active"], ["past_due", "Past due"], ["cancelled", "Cancelled"]])),
             React.createElement("div", null, React.createElement("div", { style: { fontSize: 10, color: C.dim, marginBottom: 3 } }, "Support $/month (blank = " + licMoney(PLAN_SUPPORT[b.plan]) + ")"), React.createElement("input", { value: sp, inputMode: "numeric", onChange: function (e) { setSp(e.target.value); }, style: licInput })),
             React.createElement("div", null, React.createElement("div", { style: { fontSize: 10, color: C.dim, marginBottom: 3 } }, "Flex Pay"), licSel(fs, setFs, [["", b.flex_status ? "Keep (" + b.flex_status + ")" : "Not on Flex Pay"], ["active", "Active"], ["past_due", "Past due"], ["complete", "Paid off"]]))),

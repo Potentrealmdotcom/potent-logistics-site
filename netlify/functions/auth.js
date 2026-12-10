@@ -130,7 +130,7 @@ var limitsFor = billing.limitsFor;
 
 // POTENT Care monthly support defaults (POTENT can override per company with support_price)
 var SUPPORT_DEFAULTS = { starter: 149, growth: 249, fleet: 399, enterprise: 599 };
-var LICENSE_STATUSES = ["unpaid", "paid", "flex_active", "past_due", "suspended"];
+var LICENSE_STATUSES = ["unpaid", "trial", "paid", "flex_active", "past_due", "suspended"];
 var SUPPORT_STATUSES = ["none", "active", "past_due", "cancelled"];
 var FLEX_STATUSES = ["active", "past_due", "complete"];
 var INVOICE_KINDS = ["license", "flex_down", "flex_installment", "support", "other"];
@@ -196,7 +196,8 @@ async function loadOrg(id) {
 // Recompute one company's license/support/Flex status from its invoice rows
 async function refreshOrg(orgId) {
     var inv = await sb("license_invoices?org_id=eq." + encodeURIComponent(orgId) + "&select=*&order=created_at.asc");
-    var st = billing.deriveStatus(inv.ok && Array.isArray(inv.data) ? inv.data : []);
+    var cur = await loadOrg(orgId);
+    var st = billing.keepTrial(cur, billing.deriveStatus(inv.ok && Array.isArray(inv.data) ? inv.data : []));
     var patch = { license_status: st.license_status, support_status: st.support_status, flex_status: st.flex_status, flex_paid: st.flex_paid };
     if (st.flex_total) patch.flex_total = st.flex_total;
     await sb("organizations?id=eq." + encodeURIComponent(orgId), { method: "PATCH", prefer: "return=minimal", body: patch });

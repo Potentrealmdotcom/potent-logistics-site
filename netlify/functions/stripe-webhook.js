@@ -141,7 +141,7 @@ async function refreshOrgStatus(org, email) {
   q += org ? "&org_id=eq." + encodeURIComponent(org.id) : "&email=ilike." + encodeURIComponent(em);
   const inv = await sb(q);
   const list = inv.ok && Array.isArray(inv.data) ? inv.data : [];
-  const st = deriveStatus(list);
+  const st = require("./lib/billing").keepTrial(org, deriveStatus(list));
   if (!org) return st;
   const patch = { license_status: st.license_status, support_status: st.support_status, flex_status: st.flex_status, flex_paid: st.flex_paid };
   if (st.flex_total) patch.flex_total = st.flex_total;

@@ -47,7 +47,7 @@ function deriveStatus(invoices) {
 
 function isPaid(org) {
     var status = String((org && org.license_status) || "").toLowerCase();
-    return status === "paid" || status === "flex_active";
+    return status === "paid" || status === "flex_active" || status === "trial";
 }
 
 var TIER_DEFAULTS = {
@@ -70,4 +70,11 @@ function limitsFor(org) {
     };
 }
 
-module.exports = { TIER_DEFAULTS: TIER_DEFAULTS, limitsFor: limitsFor, deriveStatus: deriveStatus, isPaid: isPaid };
+// A free trial gives full access with no charge. Money coming in always wins: any paid invoice turns it into a real status.
+// Used when status is re-derived from invoices (nothing paid yet must not wipe a trial back to "unpaid").
+function keepTrial(org, derived) {
+    if (org && String(org.license_status || "").toLowerCase() === "trial" && derived && derived.license_status === "unpaid") return Object.assign({}, derived, { license_status: "trial" });
+    return derived;
+}
+
+module.exports = { keepTrial: keepTrial, TIER_DEFAULTS: TIER_DEFAULTS, limitsFor: limitsFor, deriveStatus: deriveStatus, isPaid: isPaid };
