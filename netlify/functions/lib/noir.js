@@ -17,6 +17,10 @@ const FLEET_SEED = [
   { id: "stelvio-quadrifoglio", name: "Alfa Romeo Stelvio Quadrifoglio", make: "Alfa Romeo", model: "Stelvio", trim: "Quadrifoglio", year: null, color: null, klass: "luxury", status: "coming_soon", gates: { purchased: false, insured: false, verified: false, approved: false }, sort: 2,
     blurb: "The luxury line. Coming soon: join the list to hear first." }
 ];
+// ARRIVAL DATES (Tony, Dec 9): the Stelvio Quadrifoglio arrives FEBRUARY 1, 2027. It stays COMING SOON until then, and PRE-BOOKINGS ARE OPEN NOW for ride dates on or after that day (the deposit's funding engine).
+// Bookings against it are only ever held ("requested"); no dispatch before it is purchased, insured, verified and approved. Kept in code so no database change is needed; the admin gates still decide dispatch.
+const ARRIVES = { "stelvio-quadrifoglio": "2027-02-01" };
+function arrivesOn(klass, fleet) { const v = (fleet || FLEET_SEED).filter(function (x) { return x.klass === klass && ARRIVES[x.id]; })[0]; return v ? ARRIVES[v.id] : null; }
 // Tony's open decisions. Stubs only: never filled in by Claude.
 const OPEN_DECISIONS = [
   { key: "service_area", label: "Launch city and service area" },
@@ -143,6 +147,8 @@ function validateBooking(b, opts) {
   }
   const pax = b.passengers === undefined ? 1 : b.passengers; if (!Number.isInteger(pax) || pax < 1 || pax > LIMITS.maxPassengers) errs.push("Passengers: 1 to " + LIMITS.maxPassengers + ".");
   const klass = b.klass === undefined || b.klass === "" ? "standard" : b.klass; if (["standard", "luxury"].indexOf(klass) < 0) errs.push("Pick standard or luxury.");
+  const arr = arrivesOn(klass);
+  if (arr && start && !isNaN(start) && start.getTime() < localToUtc(arr, "00:00", TZ_DEFAULT).getTime()) errs.push("Our luxury line arrives February 1, 2027. Pick a date on or after it.");
   if (errs.length) return { ok: false, errors: errs };
   return { ok: true, errors: [], booking: { pickup: pickup, dropoff: dropoff, contact: contact, startsAt: start.toISOString(), endsAt: new Date(start.getTime() + dur * 60000).toISOString(), durationMin: dur, passengers: pax, klass: klass, notes: clean(b.notes, 300) } };
 }
@@ -156,4 +162,4 @@ function initialStatus(klass, fleet, existing, startsAt, endsAt) {
   return { status: "requested", vehicle_id: null, note: any ? "time_taken" : "not_in_service_yet" };
 }
 
-module.exports = { MARK, BRAND, GATES, FLEET_SEED, OPEN_DECISIONS, LIMITS, TZ_DEFAULT, dispatchable, missingGates, localToUtc, weekday, addDays, validateRule, expandOccurrences, overlaps, findConflicts, findRiderConflicts, availableVehicles, clean, phoneE164, emailOk, contactOf, validateBooking, initialStatus };
+module.exports = { ARRIVES, arrivesOn, MARK, BRAND, GATES, FLEET_SEED, OPEN_DECISIONS, LIMITS, TZ_DEFAULT, dispatchable, missingGates, localToUtc, weekday, addDays, validateRule, expandOccurrences, overlaps, findConflicts, findRiderConflicts, availableVehicles, clean, phoneE164, emailOk, contactOf, validateBooking, initialStatus };

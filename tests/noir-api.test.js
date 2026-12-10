@@ -30,7 +30,7 @@ const j = (r) => JSON.parse(r.body);
   r = await post(db, bk); ok(r.statusCode === 200 && j(r).status === "requested" && j(r).note === "not_in_service_yet" && db.t.noir_bookings.length === 1 && db.t.noir_bookings[0].vehicle_id === null, "a booking is held 'requested', no car and no driver promised before the gates pass");
   ok(/once your date is in service/.test(j(r).message) && !/confirmed|charged|paid/i.test(j(r).message), "the reply never claims a confirmation, a charge, or a driver");
   r = await post(db, Object.assign({}, bk, { dropoff: "Buckhead", startsAt: "2026-12-20T14:30:00Z" })); ok(r.statusCode === 409 && /already have a trip/.test(j(r).errors[0]), "the same rider cannot double-book");
-  r = await post(db, Object.assign({}, bk, { klass: "luxury", contact: { name: "Lux", phone: "4045550177" } })); ok(r.statusCode === 200 && j(r).note === "luxury_coming_soon" && db.t.noir_bookings[1].vehicle_id === null, "a luxury request is held; it is never assigned the coming-soon car");
+  r = await post(db, Object.assign({}, bk, { klass: "luxury", startsAt: "2027-02-10T14:00:00Z", contact: { name: "Lux", phone: "4045550177" } })); ok(r.statusCode === 200 && j(r).note === "luxury_coming_soon" && db.t.noir_bookings[1].vehicle_id === null, "a luxury request is held; it is never assigned the coming-soon car");
   r = await post(db, Object.assign({}, bk, { startsAt: "2026-12-09T17:20:00Z" })); ok(r.statusCode === 422, "too-soon request: 422 with reasons");
   r = await post(db, Object.assign({}, bk, { website: "http://spam" })); ok(r.statusCode === 200 && db.t.noir_bookings.length === 2, "honeypot: silently ignored, nothing saved");
   // a cleared car takes the slot
@@ -51,6 +51,18 @@ const j = (r) => JSON.parse(r.body);
   r = await post(db, { action: "book", pickup: "A", dropoff: "B", contact: { name: "Eve", phone: "4045550155" }, date: "2026-12-30", time: "07:30" }); ok(r.statusCode === 409, "a trip that lands on a standing route's slot is refused as taken (the route holds its car)");
   const rt2 = Object.assign({}, rt, { contact: { name: "Pat", phone: "4045550144" }, rule: { frequency: "weekdays", time: "07:45", startDate: "2026-12-30", endDate: "2026-12-31", durationMin: 45 } });
   r = await post(db, rt2); ok(r.statusCode === 409 || (j(r).skipped && j(r).skipped.length >= 1), "a second route that clashes with the first on the only car: the clashing trips are skipped and reported, never double-booked");
+  // Alfa Stelvio Quadrifoglio: arrives Feb 1 2027; pre-bookings open now for Feb 1 and later
+  ok(N.ARRIVES["stelvio-quadrifoglio"] === "2027-02-01" && g.fleet.find(v => v.id === "stelvio-quadrifoglio").arrives === "2027-02-01", "the Stelvio Quadrifoglio carries the Feb 1 2027 arrival");
+  const lux = { action: "book", klass: "luxury", pickup: "A", dropoff: "B", contact: { name: "Pre", phone: "4045550123" } };
+  r = await post(db, Object.assign({}, lux, { date: "2027-01-31", time: "23:00" })); ok(r.statusCode === 422 && /February 1, 2027/.test(j(r).errors.join()), "a luxury ride on Jan 31 is refused: arrives Feb 1");
+  r = await post(db, Object.assign({}, lux, { date: "2027-02-01", time: "09:00" })); ok(r.statusCode === 200 && j(r).note === "luxury_coming_soon" && db.t.noir_bookings.find(b => b.contact_key === "+14045550123").vehicle_id === null, "a luxury PRE-BOOKING for Feb 1 is held now, with no car assigned");
+  r = await post(db, Object.assign({}, lux, { date: "2027-03-15", time: "09:00", contact: { name: "Pre2", phone: "4045550124" } })); ok(r.statusCode === 200, "later luxury dates are open too");
+  r = await post(db, Object.assign({}, lux, { date: "2028-01-01", time: "09:00", contact: { name: "Pre3", phone: "4045550125" } })); ok(r.statusCode === 422, "still not more than a year ahead");
+  r = await post(db, { action: "book", pickup: "A", dropoff: "B", contact: { name: "Std", phone: "4045550126" }, date: "2027-01-05", time: "09:00" }); ok(r.statusCode === 200, "the Buick Envista (standard) stays bookable now for any date");
+  const lrule = { frequency: "weekdays", time: "08:00", startDate: "2027-02-01", durationMin: 60 };
+  r = await post(db, { action: "route", klass: "luxury", pickup: "H", dropoff: "W", contact: { name: "Lux Route", phone: "4045550127" }, rule: lrule }); ok(r.statusCode === 200 && j(r).occurrences >= 40 && db.t.noir_bookings.filter(b => b.contact_key === "+14045550127").every(b => b.starts_at >= "2027-02-01" && b.vehicle_id === null), "a luxury standing route from Feb 1 puts real trips on the calendar from Feb 1, none before, no car assigned");
+  r = await post(db, { action: "route", klass: "luxury", pickup: "H", dropoff: "W", contact: { name: "Early", phone: "4045550128" }, rule: Object.assign({}, lrule, { startDate: "2027-01-20" }) }); ok(r.statusCode === 422, "a luxury route cannot start before Feb 1");
+  r = await post(off, { action: "preview", klass: "luxury", rule: lrule }); ok(r.statusCode === 200 && j(r).count >= 40, "the route preview works for a Feb 1 luxury start");
   r = await post(db, { action: "nope" }); ok(r.statusCode === 400, "unknown action: 400");
   // admin
   const tk = async (c, ip) => { const e = await W.handler({ httpMethod: "POST", headers: { "x-nf-client-connection-ip": ip }, body: JSON.stringify({ code: c }) }); return JSON.parse(e.body).pass; };

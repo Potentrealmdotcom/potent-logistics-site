@@ -36,7 +36,7 @@
     <label for="bFrom">Pickup</label><input id="bFrom" autocomplete="street-address" maxlength="200" placeholder="Address or place" />
     <label for="bTo">Drop-off</label><input id="bTo" maxlength="200" placeholder="Address or place" />
     <div class="row">
-      <div><label for="bClass">Ride</label><select id="bClass"><option value="standard">Standard</option><option value="luxury">Luxury (coming soon)</option></select></div>
+      <div><label for="bClass">Ride</label><select id="bClass"><option value="standard">Standard</option><option value="luxury">Luxury: arrives Feb 1, 2027 (pre-book)</option></select></div>
       <div><label for="bPax">Passengers</label><select id="bPax"></select></div>
     </div>
     <div class="row">
@@ -46,6 +46,7 @@
     <label for="bNotes">Anything we should know (optional)</label><input id="bNotes" maxlength="300" placeholder="Flight number, luggage, child seat" />
     <input class="hp" id="bHp" tabindex="-1" autocomplete="off" aria-hidden="true" />
     <button class="btn" id="bGo" type="button">REQUEST THIS RIDE</button>
+    <p class="note" id="bClassNote" aria-live="polite"></p>
     <div id="bMsg" aria-live="polite"></div>
     <p class="note">Your request is held on the calendar and confirmed by a person. No payment is taken here.</p>
   </section>
@@ -54,6 +55,8 @@
   <section class="panel" id="p-route" role="tabpanel" aria-labelledby="t-route" hidden>
     <h2>Standing route</h2>
     <p class="sub">The weekday work run. The standing weekly trip. Set it once; every trip lands on your calendar.</p>
+    <label for="rClass">Ride</label><select id="rClass"><option value="standard">Standard</option><option value="luxury">Luxury: arrives Feb 1, 2027 (pre-book)</option></select>
+    <p class="note" id="rClassNote"></p>
     <label for="rFreq">How often</label>
     <select id="rFreq"><option value="weekdays">Every weekday</option><option value="daily">Every day</option><option value="weekly">Weekly, same day</option><option value="custom">Pick my days</option></select>
     <div id="rDaysWrap" hidden><label>Days</label><div class="chips" id="rDays"></div></div>

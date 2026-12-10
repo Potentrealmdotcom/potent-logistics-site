@@ -27,6 +27,20 @@ function signatureOk(url, params, token, header) {
   const mine = Buffer.from(crypto.createHmac("sha1", token).update(data).digest("base64")), theirs = Buffer.from(String(header));
   return mine.length === theirs.length && crypto.timingSafeEqual(mine, theirs);
 }
+// TEXT TO TONY (Dec 9): when a RIDE text adds (or re-adds) a number, Elevate texts Tony's phone: new signup, the number, the time.
+// Sent FROM the same Elevate number the rider texted (the "To" on the inbound), so it always comes from Elevate. Best effort: if it fails the rider's signup and confirmation are never affected.
+const ALERT_PHONE = process.env.RIDE_ALERT_PHONE || "+14704531616";
+function whenET(d) { return new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(d || new Date()) + " ET"; }
+async function alertTony(from, to, rejoin, deps) {
+  try {
+    const sid = process.env.TWILIO_ACCOUNT_SID, tok = process.env.TWILIO_AUTH_TOKEN; if (deps.alert) return await deps.alert({ to: ALERT_PHONE, from: to, body: alertBody(from, rejoin) });
+    if (!sid || !tok || !/^\+[1-9]\d{7,14}$/.test(to || "")) return { ok: false };
+    const ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 4000);
+    const r = await fetch("https://api.twilio.com/2010-04-01/Accounts/" + sid + "/Messages.json", { method: "POST", signal: ctl.signal, headers: { Authorization: "Basic " + Buffer.from(sid + ":" + tok).toString("base64"), "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ To: ALERT_PHONE, From: to, Body: alertBody(from, rejoin) }).toString() });
+    clearTimeout(timer); return { ok: r.ok };
+  } catch (e) { return { ok: false }; }
+}
+function alertBody(from, rejoin) { return "NOIR " + (rejoin ? "re-signup" : "new signup") + ": " + from + " texted RIDE and joined the launch list. " + whenET(); }
 const E164 = /^\+[1-9]\d{7,14}$/;
 const word = function (t) { return String(t || "").trim().replace(/[^A-Za-z]/g, " ").trim().split(/\s+/)[0].toUpperCase(); };
 
@@ -53,9 +67,11 @@ exports.handler = async function (event, ctx, deps) {
     if (w === "RIDE") {
       if (row && !row.opted_out) return twiml(MSG.already);
       const now = new Date().toISOString();
-      if (row) { await sb("owner_sms_list?" + own, { method: "PATCH", prefer: "return=minimal", body: { opted_out: false, consent_at: now } }); return twiml(MSG.rejoined); }   // they texted the keyword again: a fresh consent
+      if (row) { await sb("owner_sms_list?" + own, { method: "PATCH", prefer: "return=minimal", body: { opted_out: false, consent_at: now } }); await alertTony(from, params.get("To"), true, deps); return twiml(MSG.rejoined); }   // they texted the keyword again: a fresh consent
       const ins = await sb("owner_sms_list", { method: "POST", prefer: "return=minimal", body: { owner_key: "owner", phone: from, source: "dot_scan", consent_at: now } });
-      return ins.ok ? twiml(MSG.joined) : twiml(null);     // if it did not save, say nothing: never confirm a signup that was not recorded
+      if (!ins.ok) return twiml(null);
+      await alertTony(from, params.get("To"), false, deps);
+      return twiml(MSG.joined);     // if it did not save, say nothing: never confirm a signup that was not recorded
     }
     if (STARTS.indexOf(w) >= 0 && row && row.opted_out) {     // only someone already on the list can come back with START; it never adds a stranger
       await sb("owner_sms_list?" + own, { method: "PATCH", prefer: "return=minimal", body: { opted_out: false, consent_at: new Date().toISOString() } });
@@ -66,4 +82,4 @@ exports.handler = async function (event, ctx, deps) {
   if (deps.fallback) return deps.fallback(event);
   try { return await require("./aemnireach-inbound-sms").handler(event); } catch (e) { return twiml(null); }
 };
-exports._signatureOk = signatureOk; exports._word = word;
+exports._alertBody = alertBody; exports._signatureOk = signatureOk; exports._word = word;

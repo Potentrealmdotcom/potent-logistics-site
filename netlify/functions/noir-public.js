@@ -9,7 +9,7 @@ const B = require("./lib/bodega");
 const N = require("./lib/noir");
 const hits = {};
 function limited(ip) { const k = ip + ":" + Math.floor(Date.now() / 600000); hits[k] = (hits[k] || 0) + 1; return hits[k] > 20; }
-const pub = (v) => ({ id: v.id, name: v.name, year: v.year || null, color: v.color || null, klass: v.klass, status: v.status, comingSoon: v.status !== "active", blurb: v.blurb || "" });
+const pub = (v) => ({ id: v.id, name: v.name, year: v.year || null, color: v.color || null, arrives: N.ARRIVES[v.id] || null, klass: v.klass, status: v.status, comingSoon: v.status !== "active", blurb: v.blurb || "" });
 
 async function loadFleet(sb) {
   try { const r = await sb("noir_vehicles?select=*&order=sort.asc"); if (r.ok && Array.isArray(r.data) && r.data.length) return { fleet: r.data, live: true }; } catch (e) { }
@@ -30,7 +30,10 @@ exports.handler = async function (event, ctx, deps) {
   if (b.date && b.time && !b.startsAt) { const u = N.localToUtc(b.date, b.time, N.TZ_DEFAULT); if (u) b.startsAt = u.toISOString(); }
   if (b.action === "preview") {            // what a standing route would put on the calendar (nothing is saved)
     const rule = Object.assign({}, b.rule, { tz: N.TZ_DEFAULT }), errs = N.validateRule(rule); if (errs.length) return B.J(422, { ok: false, errors: errs });
-    const occ = N.expandOccurrences(rule, { now, horizonDays: N.LIMITS.defaultHorizonDays });
+    const parr = b.klass === "luxury" ? N.arrivesOn("luxury") : null;
+    if (parr && rule.startDate < parr) return B.J(422, { ok: false, errors: ["Our luxury line arrives February 1, 2027. Start the route on or after that day."] });
+    const phz = parr ? Math.min(N.LIMITS.maxAdvanceDays, Math.ceil((new Date(parr + "T00:00:00Z") - new Date(now)) / 86400000) + N.LIMITS.defaultHorizonDays) : N.LIMITS.defaultHorizonDays;
+    const occ = N.expandOccurrences(rule, { now, horizonDays: phz });
     return B.J(200, { ok: true, count: occ.length, occurrences: occ.slice(0, 12).map(function (o) { return { date: o.date, startsAt: o.startsAt }; }), horizonDays: N.LIMITS.defaultHorizonDays });
   }
   const f = await loadFleet(sb);
@@ -60,10 +63,11 @@ exports.handler = async function (event, ctx, deps) {
   if (b.action === "route") {
     const c = N.contactOf(b.contact), pickup = N.clean(b.pickup), dropoff = N.clean(b.dropoff), rule = Object.assign({}, b.rule, { tz: N.TZ_DEFAULT }), errs = N.validateRule(rule);
     const klass = b.klass === "luxury" ? "luxury" : "standard";
+    const arr = N.arrivesOn(klass); if (arr && rule.startDate && rule.startDate < arr) errs.push("Our luxury line arrives February 1, 2027. Start the route on or after that day.");
     if (!c) errs.push("Add your name and a phone or email."); if (!pickup) errs.push("Where should we pick you up?"); if (!dropoff) errs.push("Where are you going?");
     if (errs.length) return B.J(422, { ok: false, errors: errs });
     if (!f.live) return closed();
-    const occ = N.expandOccurrences(rule, { now, horizonDays: N.LIMITS.defaultHorizonDays });
+    const hz = arr ? Math.min(N.LIMITS.maxAdvanceDays, Math.ceil((new Date(arr + "T00:00:00Z") - new Date(now)) / 86400000) + N.LIMITS.defaultHorizonDays) : N.LIMITS.defaultHorizonDays, occ = N.expandOccurrences(rule, { now, horizonDays: hz });
     if (!occ.length) return B.J(422, { ok: false, errors: ["That schedule has no trips in the next " + N.LIMITS.defaultHorizonDays + " days."] });
     const rr = await sb("noir_routes", { method: "POST", prefer: "return=representation", body: { contact: c, contact_key: c.key, pickup: pickup, dropoff: dropoff, klass: klass, rule: rule } });
     const route = rr.ok && Array.isArray(rr.data) ? rr.data[0] : null; if (!route) return closed();

@@ -3,7 +3,9 @@
   "use strict";
   var API = "/.netlify/functions/noir-public", $ = function (s) { return document.querySelector(s); };
   var TZ = "America/New_York", MONTHS = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"], DOW = ["S","M","T","W","T","F","S"];
-  var cfg = { limits: { maxAdvanceDays: 365, minLeadMin: 60, maxPassengers: 6 }, bookingsOpen: true }, picked = { book: null, route: null };
+  var cfg = { limits: { maxAdvanceDays: 365, minLeadMin: 60, maxPassengers: 6 }, bookingsOpen: true, luxuryArrives: null }, picked = { book: null, route: null };
+  function minDate(key) { var t = todayET(), a = cfg.luxuryArrives; if (key === "book" && $("#bClass").value === "luxury" && a && a > t) return a; if (key === "route" && $("#rClass").value === "luxury" && a && a > t) return a; return t; }
+  function nice(d) { var p = d.split("-"); return MONTHS[+p[1] - 1].charAt(0) + MONTHS[+p[1] - 1].slice(1).toLowerCase() + " " + (+p[2]) + ", " + p[0]; }
 
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function pad(n) { return String(n).padStart(2, "0"); }
@@ -17,7 +19,7 @@
   function calendar(host, key, onPick) {
     var t = todayET().split("-"), view = { y: +t[0], m: +t[1] - 1 };
     function draw() {
-      var first = new Date(Date.UTC(view.y, view.m, 1)).getUTCDay(), days = new Date(Date.UTC(view.y, view.m + 1, 0)).getUTCDate(), today = todayET(), max = new Date(Date.now() + cfg.limits.maxAdvanceDays * 864e5), maxS = new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(max);
+      var first = new Date(Date.UTC(view.y, view.m, 1)).getUTCDay(), days = new Date(Date.UTC(view.y, view.m + 1, 0)).getUTCDate(), today = minDate(key), max = new Date(Date.now() + cfg.limits.maxAdvanceDays * 864e5), maxS = new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(max);
       var h = '<div class="cal-h"><button type="button" data-n="-1" aria-label="Previous month">&lsaquo;</button><b>' + MONTHS[view.m] + " " + view.y + '</b><button type="button" data-n="1" aria-label="Next month">&rsaquo;</button></div><div class="grid">';
       DOW.forEach(function (d) { h += '<div class="dow">' + d + "</div>"; });
       for (var i = 0; i < first; i++) h += "<div></div>";
@@ -29,7 +31,7 @@
       if (b.dataset.n) { view.m += +b.dataset.n; if (view.m < 0) { view.m = 11; view.y--; } if (view.m > 11) { view.m = 0; view.y++; } draw(); }
       else if (b.dataset.d) { picked[key] = b.dataset.d; draw(); if (onPick) onPick(b.dataset.d); }
     });
-    draw();
+    draw(); return { redraw: draw };
   }
 
   /* ---- tabs ---- */
@@ -42,7 +44,11 @@
   /* ---- BOOK ---- */
   var pax = ""; for (var i = 1; i <= 6; i++) pax += "<option>" + i + "</option>"; $("#bPax").innerHTML = pax;
   times($("#bTime"), 0, 23.75); $("#bTime").value = "09:00";
-  calendar($("#calBook"), "book");
+  var calBook = calendar($("#calBook"), "book");
+  $("#bClass").addEventListener("change", function () {
+    var m = minDate("book"); if (picked.book && picked.book < m) picked.book = null; calBook.redraw();
+    $("#bClassNote").textContent = $("#bClass").value === "luxury" && cfg.luxuryArrives ? "The Stelvio Quadrifoglio arrives " + nice(cfg.luxuryArrives) + ". Pre-book any day on or after it; your request is held until then." : "";
+  });
   $("#bGo").addEventListener("click", function () {
     var b = $("#bGo"), out = $("#bMsg"); if (!picked.book) return show(out, "bad", "Pick a day on the calendar first.");
     b.disabled = true; out.innerHTML = "";
@@ -56,6 +62,7 @@
   times($("#rTime"), 0, 23.75); $("#rTime").value = "07:30";
   var chips = ""; ["S","M","T","W","T","F","S"].forEach(function (d, i) { chips += '<button type="button" class="chip" aria-pressed="false" data-i="' + i + '">' + ["SUN","MON","TUE","WED","THU","FRI","SAT"][i] + "</button>"; }); $("#rDays").innerHTML = chips;
   $("#rStart").value = todayET(); $("#rStart").min = todayET();
+  $("#rClass").addEventListener("change", function () { var m = minDate("route"); $("#rStart").min = m; if ($("#rStart").value < m) $("#rStart").value = m; $("#rClassNote").textContent = $("#rClass").value === "luxury" && cfg.luxuryArrives ? "Luxury standing routes start " + nice(cfg.luxuryArrives) + " or later." : ""; preview(); });
   function rule() {
     var f = $("#rFreq").value, days = [].slice.call(document.querySelectorAll("#rDays .chip[aria-pressed=true]")).map(function (c) { return +c.dataset.i; });
     var r = { frequency: f, time: $("#rTime").value, startDate: $("#rStart").value, endDate: $("#rEnd").value || null, durationMin: +$("#rLen").value };
@@ -65,7 +72,7 @@
   function preview() {
     clearTimeout(pvTimer); pvTimer = setTimeout(function () {
       var f = $("#rFreq").value; $("#rDaysWrap").hidden = !(f === "weekly" || f === "custom");
-      post({ action: "preview", rule: rule() }).then(function (j) {
+      post({ action: "preview", klass: $("#rClass").value, rule: rule() }).then(function (j) {
         var el = $("#rPreview"); if (!j.ok) { el.innerHTML = ""; return; }
         var fmt = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
         el.innerHTML = '<li><b>' + j.count + " trips in the next " + j.horizonDays + " days. First ones:</b></li>" + j.occurrences.map(function (o) { return "<li>" + esc(fmt.format(new Date(o.startsAt))) + "</li>"; }).join("");
@@ -76,7 +83,7 @@
   $("#rDays").addEventListener("click", function (e) { var c = e.target.closest(".chip"); if (!c) return; if ($("#rFreq").value === "weekly") document.querySelectorAll("#rDays .chip").forEach(function (x) { x.setAttribute("aria-pressed", "false"); }); c.setAttribute("aria-pressed", c.getAttribute("aria-pressed") === "true" ? "false" : "true"); preview(); });
   $("#rGo").addEventListener("click", function () {
     var b = $("#rGo"), out = $("#rMsg"); b.disabled = true; out.innerHTML = "";
-    post({ action: "route", website: $("#rHp").value, rule: rule(), pickup: $("#rFrom").value, dropoff: $("#rTo").value, contact: contactOf($("#rName").value, $("#rContact").value) }).then(function (j) {
+    post({ action: "route", website: $("#rHp").value, klass: $("#rClass").value, rule: rule(), pickup: $("#rFrom").value, dropoff: $("#rTo").value, contact: contactOf($("#rName").value, $("#rContact").value) }).then(function (j) {
       b.disabled = false; if (j.ok) show(out, "good", j.message); else show(out, "bad", j.errors || [j.error || "Could not save that. Try again."]);
     });
   });
@@ -93,8 +100,9 @@
     if (!j || !j.ok) return; cfg.limits = j.limits || cfg.limits; cfg.bookingsOpen = j.bookingsOpen;
     if (j.brand) { $("#brandName").textContent = j.brand.name; $("#brandCredit").textContent = j.brand.credit; }
     $("#fleetList").innerHTML = j.fleet.map(function (v) {
-      return '<div class="car"><h3>' + esc(v.name) + (v.year ? " · " + v.year : "") + (v.color ? " · " + esc(v.color) : "") + "</h3><p>" + esc(v.blurb) + '</p><span class="badge' + (v.comingSoon ? " soon" : "") + '">' + (v.comingSoon ? "Coming soon" : (v.klass === "luxury" ? "Luxury" : "Standard")) + "</span></div>";
+      return '<div class="car"><h3>' + esc(v.name) + (v.year ? " · " + v.year : "") + (v.color ? " · " + esc(v.color) : "") + "</h3><p>" + esc(v.blurb) + '</p><span class="badge' + (v.comingSoon ? " soon" : "") + '">' + (v.comingSoon ? "Coming soon" + (v.arrives ? " · arrives " + nice(v.arrives) : "") : (v.klass === "luxury" ? "Luxury" : "Standard")) + "</span></div>";
     }).join("");
+    var lux = j.fleet.filter(function (v) { return v.klass === "luxury" && v.arrives; })[0]; if (lux) { cfg.luxuryArrives = lux.arrives; calBook.redraw(); }
     var soon = j.fleet.filter(function (v) { return v.comingSoon; })[0]; if (soon) { $("#fleetInterest").hidden = false; $("#iGo").dataset.v = soon.id; }
   }).catch(function () { });
   var h = (location.hash || "").slice(1); if (["book", "route", "fleet", "join"].indexOf(h) >= 0) tab(h);
