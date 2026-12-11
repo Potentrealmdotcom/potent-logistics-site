@@ -11,7 +11,7 @@
     { n: "POTENT OS", u: "/os.html" },
     { n: "BODEGA", u: "/bodega/" },
     { n: "START YOUR OWN CLOTHING BRAND", u: "/playbook/" },
-    { n: "ACEHEALS", u: "https://aceheals.netlify.app/" },
+    { n: "ACEHEALS", u: "/aceheals/" },
     { n: "MUSIC", u: "/music/" },
     { n: "LEGIT", u: "/legit/" },
     { n: "WALLET", u: "/os.html#wallet" },

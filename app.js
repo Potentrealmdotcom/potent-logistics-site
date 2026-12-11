@@ -3922,7 +3922,7 @@ function OpsCharts(props) {
 var PL_OFFERINGS = [
     { id: "ccml", icon: "💳", name: "Credit Changed My Life", tag: "Credit repair course + done-for-you funding prep", url: "/ccml/",
       lines: ["DIY Course - $79 (course, 26 letter and motion templates, tracker, 4 bonus tools)", "Done-For-You - $2,999 (we prepare your documents and funding plan)", "Certified mail letters - 1 for $20, 5 for $90, 10 for $170, 25 for $400"] },
-    { id: "kids", icon: "🧸", name: "AceHeals Kids App", tag: "Manny & Maverick's World - 22 games, beat studio, learning fun", url: "https://aceheals.netlify.app", lines: ["22 interactive games", "Beat Studio & Song Studio", "Parent controls & PIN gate"] },
+    { id: "kids", icon: "🧸", name: "AceHeals Kids App", tag: "Manny & Maverick's World - 22 games, beat studio, learning fun", url: "/aceheals/", lines: ["22 interactive games", "Beat Studio & Song Studio", "Parent controls & PIN gate"] },
     { id: "playbook", icon: "👕", name: "Potent Playbook", tag: "Build a real clothing brand with $0 in inventory", url: "/playbook/",
       lines: ["Regular - $100 (14-part $0-inventory system)", "Deluxe - $297 (secret suppliers, AI campaign tools, templates — $3,000 value)", "Add-ons: website themes, launch calendar, profit calculator, tech pack"] },
     { id: "bodega", icon: "🛍️", name: "POTENT Bodega", tag: "The Vault - collectible fashion with verified ownership and resale royalties", url: "/bodega/",
@@ -4374,7 +4374,7 @@ var LEAD_EMAIL_TEMPLATES = {
         subject: function (lead) { return "A free app built for kids with autism — for the families you serve"; },
         body: function (lead) {
             return "Hello " + (lead.name || "there") + ",\n\n" +
-                "I'm Tony Figueroa Mendes — a parent here in Conyers, and the builder of AceHeals, an app made for kids with autism: learning games, calming tools, a food scanner, and a beat studio where kids make their own music. I built it for my own family, and it's free for parents to try at aceheals.netlify.app.\n\n" +
+                "I'm Tony Figueroa Mendes — a parent here in Conyers, and the builder of AceHeals, an app made for kids with autism: learning games, calming tools, a food scanner, and a beat studio where kids make their own music. I built it for my own family, and it's free for parents to try at potentmulticity.xyz/aceheals.\n\n" +
                 "I'm reaching out because " + (lead.company || lead.name || "your organization") + " works with families like ours. If it's useful, I'd love for you to pass it along to the parents you serve — no cost to them, no cost to you. AceHeals shares one family's experience and what works for us; it's not medical advice, and we always tell parents doctor-first.\n\n" +
                 "Want a short one-pager you can hand to families? Reply here and I'll send it over.\n\n" +
                 "If it's not a fit, reply \"no thanks\" and I'll close the loop — no hard feelings.\n\n" +
@@ -7987,7 +7987,7 @@ function getTabGroups() {
         { label: "🚗 Fleet", color: "#F6AD55", tabs: [["fleet", "🚗 Fleet"], ["fleetmap", "🗺️ Live Map"], ["vendors", "\uD83D\uDE9B Vendors & Disposal"], ["properties", "\uD83C\uDFE2 Properties"], ["driveravail", "\uD83D\uDC65 Driver Availability"], ["vehicleavail", "\uD83D\uDE9B Vehicle Availability"], ["storagepartners", "\uD83D\uDCE6 Storage Partners"], ["compliance", "🛡 Compliance"], ["documents", "📁 Documents"], ["docpackages", "\uD83D\uDCC1 Document Packages"], ["safetyscore", "🛡️ Safety Scores"], ["geofence", "📍 Geofencing"], ["carriers", "🤝 " + t("carriers")], ["safety", "🔒 Safety Alerts"]] },
         { label: "💰 Money", color: C.orange, tabs: [["reports", "📊 " + t("reports")], ["advanced", "📈 " + t("analytics")], ["sales", "🏆 " + t("sales")], ["expenses", "💸 " + t("expenses")], ["accounts", "🏢 " + t("accounts")], ["payroll", "💰 " + t("payroll")], ["growthtools", "📈 Growth Tools"], ["ceodash", "📊 CEO Dashboard"], ["referrals", "🎟️ Referral Codes"], ["marketrates", "📊 Market Rates"], ["claims", "⚠ Claims & Recovery"], ["ratecards", "\uD83D\uDCB2 Rate Cards"], ["deadlines", "\u23F0 Deadlines"], ["ledger", "\uD83D\uDCD2 Accounting Ledger"], ["marginleak", "\uD83D\uDCB0 Margin Leak Detector"], ["teamwallets", "\uD83D\uDCB3 Team Wallets"]] },
         { label: "⚙ Team", color: "#FC8181", tabs: [["setup", "\uD83D\uDE80 Get Started"], ["ownerSettings", "⚙ Settings"], ["licenses", "\uD83C\uDFE2 Customers & Licenses"], ["mycompany", "\uD83C\uDFE2 My Company"], ["datatools", "\uD83D\uDCE6 Data & Imports"], ["teamaccts", "\uD83D\uDC65 Team Accounts"], ["pricingsetup", "\uD83D\uDCB2 Pricing Setup"], ["audit", "👁 " + t("audit")], ["loginActivity", "🔐 Login Activity"], ["loginimages", "\uD83D\uDCF8 Login Images"], ["shifthandoff", "\uD83D\uDD04 Shift Handoff"], ["ai", "🤖 " + t("aiDocs")], ["demo", "🎬 " + t("demo"), ["ext_osguide", "\U0001F4BB POTENT OS Guide", "os-guide.html"], ["ext_team", "\U0001F465 Team Guide", "team.html"], ["ext_training", "\U0001F393 Sales Training", "training.html"]]] },
-        { label: "\uD83E\uDDE9 POTENT APPS", color: "#9F7AEA", tabs: [["offerings", "\uD83E\uDDE9 POTENT APPS"], ["ext_ccml", "\uD83D\uDCB3 Credit Changed My Life", "/ccml/"], ["ext_aceheals", "\uD83E\uDDE8 AceHeals Kids App", "https://aceheals.netlify.app"], ["ext_playbook", "\uD83D\uDC57 Potent Playbook", "/playbook/"], ["ext_bodega", "\uD83D\uDECD POTENT Bodega", "/bodega/"]] },
+        { label: "\uD83E\uDDE9 POTENT APPS", color: "#9F7AEA", tabs: [["offerings", "\uD83E\uDDE9 POTENT APPS"], ["ext_ccml", "\uD83D\uDCB3 Credit Changed My Life", "/ccml/"], ["ext_aceheals", "\uD83E\uDDE8 AceHeals Kids App", "/aceheals/"], ["ext_playbook", "\uD83D\uDC57 Potent Playbook", "/playbook/"], ["ext_bodega", "\uD83D\uDECD POTENT Bodega", "/bodega/"]] },
     ];
 }
 // ── TAB NAVIGATION — dropdown "More" sheet, 5 simplified groups ──
@@ -8774,7 +8774,7 @@ function HeroSoundButton() {
 function LandingMenuSheet(props) {
     var sets = {
         guides: ["\uD83D\uDCDA Guides & Training", [["\uD83D\uDCBB POTENT OS Guide", "/os-guide.html"], ["\uD83C\uDF93 Training", "/training.html"], ["\uD83D\uDC65 Team Guide", "/team.html"]]],
-        partners: ["\uD83C\uDF10 Partner Apps", [["\uD83D\uDCB3 Credit Changed My Life \u2014 Credit Book", "/ccml/"], ["\uD83E\uDDF8 AceHeals Kids App", "https://aceheals.netlify.app"], ["\uD83D\uDC57 Potent Playbook \u2014 Fashion", "/playbook/"], ["\uD83C\uDFB5 POTENT MUSIC \u2014 Stream, Beats & Studio", "/music/"], ["\uD83E\uDE99 POTENT Wallet \u2014 Coins & Rewards", "/music/coins.html"], ["\uD83D\uDCAC POTENT PLAYER OS \u2014 AI Wingman", "/player/"], ["\u018Flevate \u2014 Your Private Assistant", "/elevate/"]]]
+        partners: ["\uD83C\uDF10 Partner Apps", [["\uD83D\uDCB3 Credit Changed My Life \u2014 Credit Book", "/ccml/"], ["\uD83E\uDDF8 AceHeals Kids App", "/aceheals/"], ["\uD83D\uDC57 Potent Playbook \u2014 Fashion", "/playbook/"], ["\uD83C\uDFB5 POTENT MUSIC \u2014 Stream, Beats & Studio", "/music/"], ["\uD83E\uDE99 POTENT Wallet \u2014 Coins & Rewards", "/music/coins.html"], ["\uD83D\uDCAC POTENT PLAYER OS \u2014 AI Wingman", "/player/"], ["\u018Flevate \u2014 Your Private Assistant", "/elevate/"]]]
     };
     var set = sets[props.kind]; if (!set) return null;
     return React.createElement("div", { onClick: props.onClose, style: { position: "fixed", inset: 0, background: "rgba(0,0,0,.7)", zIndex: 9500, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 } },
@@ -8849,7 +8849,7 @@ function PublicApp(props) {
                             else if (v === "training") window.location.href = "/training.html";
                             else if (v === "team") window.location.href = "/team.html";
                             else if (v === "ccml") window.location.href = "/ccml/";
-                            else if (v === "aceheals") window.location.href = "https://aceheals.netlify.app";
+                            else if (v === "aceheals") window.location.href = "/aceheals/";
                             else if (v === "playbook") window.location.href = "/playbook/";
                             else if (v === "beatman") window.location.href = "/beatman/";
                             else if (v === "beats") window.location.href = "/beats/";

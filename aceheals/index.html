@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>AceHeals</title>
+<meta name="description" content="AceHeals is built for kids with autism. Built by a parent, for parents. Doctor-first, never medical claims." />
+<link rel="stylesheet" href="aceheals.css" />
+</head>
+<body>
+<div class="scan" aria-hidden="true"></div>
+<main id="app">
+  <header class="hero">
+    <div class="orb" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h1>ACEHEALS</h1>
+    <p class="plain">Built for kids with autism, and the parents who love them.</p>
+    <nav class="rail" aria-label="Rooms">
+      <a href="#pillars" data-go="pillars"><span class="g g-a"></span><b>AUTISM</b></a>
+      <a href="#pillars" data-go="parasites"><span class="g g-p"></span><b>PARASITES</b></a>
+      <a href="#kids" data-go="kids"><span class="g g-k"></span><b>THE KIDS</b></a>
+      <a href="#scanner" data-go="scanner"><span class="g g-s"></span><b>SCANNER</b></a>
+    </nav>
+  </header>
+
+  <section id="pillars" class="pillars">
+    <article id="autism" class="pillar"><div class="halo a"></div><h2>AUTISM</h2><p>Tools, routines and a world made for kids on the spectrum.</p></article>
+    <article id="parasites" class="pillar"><div class="halo p"></div><h2>PARASITES</h2><p>What one family researches and tracks. Doctor-first.</p></article>
+  </section>
+
+  <section id="kids" class="kids">
+    <h2 class="sec">THE KIDS</h2>
+    <div class="cast" id="cast"></div>
+  </section>
+
+  <section id="scanner" class="scanner">
+    <h2 class="sec">THE SCANNER</h2>
+    <div class="modes" role="tablist">
+      <button class="mode on" data-mode="food" role="tab">FOOD SCANNER</button>
+      <button class="mode" data-mode="red" role="tab">RED LIGHT</button>
+    </div>
+    <div class="panel">
+      <div class="row"><input id="code" inputmode="numeric" placeholder="Type a barcode" aria-label="Barcode" /><button id="go" class="btn">SCAN</button></div>
+      <div class="row"><button id="cam" class="btn alt">SCAN WITH CAMERA</button></div>
+      <video id="vid" playsinline muted hidden></video>
+      <p class="tiny">Open Food Facts database. Scores reflect one family's ingredient preferences, not medical advice.</p>
+    </div>
+    <div id="result" class="panel result" hidden></div>
+    <div id="history" class="history"></div>
+  </section>
+
+  <footer class="foot">
+    <button id="disc" class="link">Medical disclaimer</button>
+    <p id="line" class="line"></p>
+    <p class="spons">Sponsored by POTENT ['PRÄDƏKT]®</p>
+  </footer>
+</main>
+
+<div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="card"><h3 id="mt">Important to Know</h3><p id="mb"></p><button id="mx" class="btn">Got it</button></div>
+</div>
+
+<script src="disclaimer.js"></script>
+<script src="engine.js"></script>
+<script src="why.js"></script>
+<script src="aceheals.js"></script>
+</body>
+</html>
