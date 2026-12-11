@@ -704,7 +704,7 @@ exports.handler = async function (event) {
             if (!sOrgId) return J(500, { ok: false, error: "Company not found" });
             var sOrg = await loadOrg(sOrgId);
             if (!sOrg) return J(404, { ok: false, error: "Company not found" });
-            var SETUP_MANUAL = ["insurance", "authority", "pricing", "firstquote", "compliance"];
+            var SETUP_MANUAL = ["insurance", "authority", "pricing", "firstquote", "compliance"].concat(require("./lib/roadready").KEYS);
             var manual = (sOrg.setup_done && typeof sOrg.setup_done === "object") ? sOrg.setup_done : {};
 
             if (action === "saveprofile") {
@@ -745,7 +745,7 @@ exports.handler = async function (event) {
                 { id: "firstquote", done: manual.firstquote === true, manual: true, group: "Money" }
             ];
             var doneN = steps.filter(function (x) { return x.done; }).length;
-            return J(200, { ok: true, steps: steps, percent: Math.round(doneN * 100 / steps.length), counts: { trucks: nTrucks, drivers: nDrivers, dispatch: nDispatch },
+            return J(200, { ok: true, steps: steps, percent: Math.round(doneN * 100 / steps.length), counts: { trucks: nTrucks, drivers: nDrivers, dispatch: nDispatch }, manual: manual,
                 profile: { dot_number: sOrg.dot_number || "", mc_number: sOrg.mc_number || "", mail_from_name: sOrg.mail_from_name || "", mail_reply_to: sOrg.mail_reply_to || "", assist_blocked: sOrg.assist_blocked === true, company: sOrg.name } });
         }
 
