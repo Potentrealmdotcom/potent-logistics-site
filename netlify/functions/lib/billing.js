@@ -70,10 +70,14 @@ function limitsFor(org) {
     };
 }
 
-// A free trial gives full access with no charge. Money coming in always wins: any paid invoice turns it into a real status.
-// Used when status is re-derived from invoices (nothing paid yet must not wipe a trial back to "unpaid").
+// Two owner-set statuses must survive a re-derive from invoices (which sees "nothing paid" and says unpaid):
+//   a free trial (full access, no charge), and an account the owner settled outside Stripe, marked "[manual-paid]" in billing_notes.
+// Money coming in always wins: any real paid invoice gives the real status.
 function keepTrial(org, derived) {
-    if (org && String(org.license_status || "").toLowerCase() === "trial" && derived && derived.license_status === "unpaid") return Object.assign({}, derived, { license_status: "trial" });
+    if (!org || !derived || derived.license_status !== "unpaid") return derived;
+    var cur = String(org.license_status || "").toLowerCase();
+    if (cur === "trial") return Object.assign({}, derived, { license_status: "trial" });
+    if (cur === "paid" && /\[manual-paid\]/.test(String(org.billing_notes || ""))) return Object.assign({}, derived, { license_status: "paid" });
     return derived;
 }
 
