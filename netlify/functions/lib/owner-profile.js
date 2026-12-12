@@ -1,6 +1,6 @@
 "use strict";
 // OWNER PROFILE: private facts about the POTENT owner (Tony), attached to his OWNER login only.
-// Read-only context for Əlevate (text chat, live voice, phone, check-in calls, business briefing).
+// Read-only context for ƏLEVATE (text chat, live voice, phone, check-in calls, business briefing).
 // It is DATA, not talk path: nothing here changes how she speaks, and she cannot edit it from a call.
 // To change the week, edit WEEK below (times are minutes from midnight, America/New_York).
 const TZ = "America/New_York";

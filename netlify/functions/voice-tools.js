@@ -10,7 +10,7 @@ const OR = require("./lib/voice/owner-report");
 const CN = require("./lib/voice/canonical");
 const P = require("./lib/voice/prompt");
 const PR = require("./lib/voice/pricing");
-const EP = require("./lib/elevate-phone");   // Əlevate phone calls: separate table, separate rules
+const EP = require("./lib/elevate-phone");   // ƏLEVATE phone calls: separate table, separate rules
 const RT = require("./lib/voice/route");   // post-call address/route verification (fix round 2)
 const RL = require("./lib/voice/rules");   // post-call eligibility re-check (fix round 2)
 const EC = require("./lib/voice/email-capture");   // deterministic spelled-letter email assembly (Nov 4, 2026): runs on every caller line, see the transcript action
@@ -76,7 +76,7 @@ async function unfinishedNet(ses, reason) {
     // NO separate "Unfinished call saved" email (fix round 2, Nov 7, 2026 — graded session a3289d81):
     // that alert was the email the owner actually received for the call, and the alert renderer has
     // no CALL SUMMARY card and no transcript — it broke Tony's Nov 1 rule that EVERY owner email is
-    // the full Əlevate design. The callback above is saved; the owner hears about this call in the
+    // the full ƏLEVATE design. The callback above is saved; the owner hears about this call in the
     // ONE full-design call report (owner-report.js: CALL SUMMARY card + word-for-word transcript +
     // dashboard button + session footer), which finish() sends via settleReport immediately after
     // this net runs, with the outcome now reading "Callback saved" and the saved callback as its
@@ -153,7 +153,7 @@ exports.handler = async function (event) {
       await B.sb("voice_provider_health", { method: "POST", prefer: "return=minimal", body: { provider: String(b.provider || "bridge").slice(0, 40), kind: hkind, ok: b.ok !== false, detail: b.detail ? String(b.detail).slice(0, 300) : null } });
       return B.J(200, { ok: true });
     }
-    if (EP.rowId(b.session_id)) { const r = await EP.handle(act, b); return B.J(r.status, r.body); }          // an Əlevate call: never touches voice_* tables
+    if (EP.rowId(b.session_id)) { const r = await EP.handle(act, b); return B.J(r.status, r.body); }          // an ƏLEVATE call: never touches voice_* tables
     if (act === "context") {
       const tok = TW.readStreamToken(secret(), b.token); if (!tok) return B.J(403, { error: "Bad or expired stream token" });
       if (tok.o === "elevate") { const r = await EP.context(tok); return B.J(r.status, r.body); }

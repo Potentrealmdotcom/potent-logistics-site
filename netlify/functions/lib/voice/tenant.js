@@ -1,13 +1,13 @@
-// Tenant onboarding intake for Əlevate on POTENT OS. Asked once at first setup; the owner can edit later.
+// Tenant onboarding intake for ƏLEVATE on POTENT OS. Asked once at first setup; the owner can edit later.
 // Answers belong to ONE company. Nothing from POTENT's own line (prices, discounts, phone numbers, service area) is ever mixed in.
 const GROUPS = [
   { id: "company", title: "Your company", q: [
-    ["name", "Company name, and the name you want Əlevate to say on calls?", true],
+    ["name", "Company name, and the name you want ƏLEVATE to say on calls?", true],
     ["services", "What do you haul or what services do you offer? (freight, junk removal, both, other)", true],
     ["area", "Service area: cities, or a radius from your home base?", true],
     ["equipment", "Equipment you run (box truck size, liftgate, pallet jack, crew size)?", false],
     ["hours", "Hours you take calls and jobs?", true] ] },
-  { id: "pricing", title: "Your pricing (yours only; Əlevate never invents it)", q: [
+  { id: "pricing", title: "Your pricing (yours only; ƏLEVATE never invents it)", q: [
     ["pricing", "How do you price a job? (per mile, flat, hourly) with your rates and minimums.", true],
     ["extras", "Extra charges you use (waiting time, extra stops, stairs, same-day)?", false],
     ["discounts", "Do you offer any discounts? (referral, family, returning) Give your own amounts, or write none.", true],
@@ -16,12 +16,12 @@ const GROUPS = [
     ["need_to_quote", "What must a caller give you before you can quote? (pickup, delivery, what/weight/size, date)", true],
     ["lead_time", "Lead time you require, and blackout days or times?", false],
     ["site_details", "Pickup or delivery details you always need (dock, gate code, contact on site)?", false],
-    ["callback_rule", "When should Əlevate take a callback instead of booking? What number does the callback go to?", true] ] },
+    ["callback_rule", "When should ƏLEVATE take a callback instead of booking? What number does the callback go to?", true] ] },
   { id: "voice", title: "How you talk to customers", q: [
     ["greeting", "Greeting you want used, in your company's name?", false],
     ["upsells", "Upsells you actually offer (tracking, wallet or payment link, repeat or recurring service)?", false],
-    ["complaints", "Complaints or price pushback: Əlevate handles them (Acknowledge, Associate, Ask) or passes them to the owner?", true],
-    ["languages", "Languages your customers speak that Əlevate should support?", false] ] },
+    ["complaints", "Complaints or price pushback: ƏLEVATE handles them (Acknowledge, Associate, Ask) or passes them to the owner?", true],
+    ["languages", "Languages your customers speak that ƏLEVATE should support?", false] ] },
   { id: "money", title: "Money", q: [
     ["payment", "Your own Stripe or payment setup for the payment-link step (your account, your money).", false],
     ["deposit", "Deposit required before booking, if any: your amount or rule.", false] ] }

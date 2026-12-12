@@ -29,7 +29,7 @@ const text = (r) => (/<Message>(.*)<\/Message>/.exec(r.body) || [])[1] || "";
   ok((await call("not-a-number", "RIDE", deps)).statusCode === 200 && s.rows.length === 2, "a malformed sender is ignored");
   ok((await R.handler({ httpMethod: "GET", headers: {} }, {}, deps)).statusCode === 405, "POST only");
     const alerts = []; const s2 = mk(), d2 = { sb: s2.sb, fallback: deps.fallback, alert: async (a) => { alerts.push(a); return { ok: true }; } };
-  await call("+14045550201", "RIDE", d2); ok(alerts.length === 1 && alerts[0].to === "+14704531616" && alerts[0].from === "+19129142166" && /new signup/.test(alerts[0].body) && alerts[0].body.includes("+14045550201") && /ET$/.test(alerts[0].body), "a new RIDE signup texts Tony from the Əlevate number: new signup, the number, the time");
+  await call("+14045550201", "RIDE", d2); ok(alerts.length === 1 && alerts[0].to === "+14704531616" && alerts[0].from === "+19129142166" && /new signup/.test(alerts[0].body) && alerts[0].body.includes("+14045550201") && /ET$/.test(alerts[0].body), "a new RIDE signup texts Tony from the ƏLEVATE number: new signup, the number, the time");
   ok(!/potent/i.test(alerts[0].body), "the alert is NOIR-branded too");
   await call("+14045550201", "RIDE", d2); ok(alerts.length === 1, "texting RIDE again (already on) does not alert Tony twice");
   await call("+14045550201", "STOP", d2); ok(alerts.length === 1, "STOP does not alert Tony");

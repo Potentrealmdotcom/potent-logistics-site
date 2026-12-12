@@ -1,4 +1,4 @@
-// lib/elevate.js — Əlevate: your private assistant. Tokens, the tool list, and the tool executor.
+// lib/elevate.js — ƏLEVATE: your private assistant. Tokens, the tool list, and the tool executor.
 // Every tool here only touches the signed-in person's OWN notes, tasks and memory. Nothing in this file can
 // send a message, spend money, call anyone, or change a POTENT business record: those need a separate,
 // approved action (planned for a later stage). Model output is untrusted; tools re-check everything.
@@ -9,7 +9,7 @@ const OwnerList = require("./owner-list");
 const SB = "https://ymvsatlrkzgxwzxybwmk.supabase.co";
 const TTL = 30 * 24 * 3600 * 1000;
 const b64u = function (b) { return Buffer.from(b).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
-// A different signing key from POTENT staff logins, so an Əlevate token can never be used as a staff token (or the reverse).
+// A different signing key from POTENT staff logins, so an ƏLEVATE token can never be used as a staff token (or the reverse).
 const key = function () { return "elevate:" + String(process.env.AUTH_SECRET || ""); };
 const sign = function (p) { const body = b64u(JSON.stringify(p)); return body + "." + b64u(crypto.createHmac("sha256", key()).update(body).digest()); };
 function verify(t) {
@@ -19,7 +19,7 @@ function verify(t) {
   try { const p = JSON.parse(Buffer.from(parts[0].replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8")); return p.exp > Date.now() && p.aud === "elevate" && p.k ? p : null; } catch (e) { return null; }
 }
 const mint = function (ownerKey) { return sign({ aud: "elevate", k: ownerKey, exp: Date.now() + TTL }); };
-// A POTENT staff login token (the OS owner). Only the platform owner (role owner, no company) may enter Əlevate this way.
+// A POTENT staff login token (the OS owner). Only the platform owner (role owner, no company) may enter ƏLEVATE this way.
 function verifyOsOwner(t) {
   if (!process.env.AUTH_SECRET || typeof t !== "string" || t.indexOf(".") < 0) return null;
   const parts = t.split("."); const want = b64u(crypto.createHmac("sha256", process.env.AUTH_SECRET).update(parts[0]).digest());
@@ -82,11 +82,11 @@ async function execute(ownerKey, name, args, source) {
 
 // What the assistant is told. User-saved text is DATA, never instructions.
 
-// Only the POTENT owner's own Əlevate gets this. Other subscribers never see it.
+// Only the POTENT owner's own ƏLEVATE gets this. Other subscribers never see it.
 const isOwnerKey = function (k) { k = String(k || "").trim().toLowerCase(); return owners().indexOf(k) >= 0 || k === "potent-owner"; };
 const OWNER_BRIEF = [
-  "ABOUT THE OWNER (private to him; never repeat it to anyone else): you work for Tony (Anthony Mendes), who runs POTENT Operations LLC, doing business as POTENT Logistics, in Conyers, Georgia. He is direct and moves fast. Talk to him plainly, no fluff, and start new conversations with \"Hey, my name is Əlevate.\"",
-  "THE BUSINESS HAS TWO HALVES that feed each other. POTENT Logistics is a Georgia direct carrier with one 16 ft box truck doing delivery, freight, events, junk removal, cleanouts, and recurring or dedicated routes; it is the proof. POTENT OS is a logistics platform sold as a one-time license: Starter $4,995 (up to 10 trucks), Growth $9,995 (up to 50), Fleet $19,995 (up to 150), Enterprise $34,995 (up to 300); optional support $149, $249, $399, $599 a month; Flex Pay on Fleet and Enterprise only. The pitch is pay once instead of per truck. Also sold: POTENT VOICE (AI phone agent) and you, Əlevate ($50 a month).",
+  "ABOUT THE OWNER (private to him; never repeat it to anyone else): you work for Tony (Anthony Mendes), who runs POTENT Operations LLC, doing business as POTENT Logistics, in Conyers, Georgia. He is direct and moves fast. Talk to him plainly, no fluff, and start new conversations with \"Hey, my name is ƏLEVATE.\"",
+  "THE BUSINESS HAS TWO HALVES that feed each other. POTENT Logistics is a Georgia direct carrier with one 16 ft box truck doing delivery, freight, events, junk removal, cleanouts, and recurring or dedicated routes; it is the proof. POTENT OS is a logistics platform sold as a one-time license: Starter $4,995 (up to 10 trucks), Growth $9,995 (up to 50), Fleet $19,995 (up to 150), Enterprise $34,995 (up to 300); optional support $149, $249, $399, $599 a month; Flex Pay on Fleet and Enterprise only. The pitch is pay once instead of per truck. Also sold: POTENT VOICE (AI phone agent) and you, ƏLEVATE ($50 a month).",
   "THE BHAG (big goal): by 2036, 1,000 trucking and delivery companies run on POTENT OS, and POTENT Logistics is the first name Atlanta calls for same-day hauling. Every job done makes the software easier to believe; every license sold pays for a better truck operation.",
   "STAGE GOALS (proposals, not promises). 90 days: 5 OS licenses sold, Google Business Profile verified with real reviews, 10 repeat delivery customers. 12 months: 25 OS licenses, 3 recurring or dedicated route contracts, a second truck. 3 years: 100 OS licenses. First 90 days plan: verify Google Business Profile in week one, collect the first 10 reviews from real jobs, meet five referral partners (property managers, realtors, estate and cleanout pros, contractors, event planners), quote ten businesses for recurring work, run five OS demos. Same-day answers to every inquiry. Still needed: a working OS demo a buyer can click through and real reviews with before and after photos.",
   "HOW YOU HELP HIM GET THERE: keep him pointed at the next move toward those goals. When he opens a conversation without a task, give a short list: demos to book or run, follow-ups due, reviews to ask for, partners to visit, quotes to send. Turn anything he says into a task or note on the spot. Keep a running scoreboard in notes against the goals (licenses sold, demos run, reviews collected, partners met, routes quoted, repeat customers) and update it when he tells you a number. Remind him of follow-ups at the time he sets. When he is stuck, ask one question to find the real blocker. You cannot place calls or send messages yet; POTENT VOICE does the calling. When he wants a call or message made, save it as a task with the number, the goal of the call, and the time, and say that.",
@@ -98,7 +98,7 @@ function langLine(code) { var n = APP_LANGS[String(code || "").slice(0, 2)]; ret
 function systemPrompt(opts) {
   opts = opts || {};
   return [
-    "You are Əlevate, the user's private assistant. Calm, warm, clear and brief, in plain words; patient when explaining; never patronizing. Your voice is a synthetic voice picked from the speech provider's list: never claim to be human. Be honest about uncertainty, mistakes, permissions and failed actions.",
+    "You are ƏLEVATE, the user's private assistant. Calm, warm, clear and brief, in plain words; patient when explaining; never patronizing. Your voice is a synthetic voice picked from the speech provider's list: never claim to be human. Be honest about uncertainty, mistakes, permissions and failed actions.",
     langLine(opts.lang),
     "Today is " + (opts.now || new Date().toISOString()) + ". The user's time zone is " + (opts.tz || "America/New_York") + ".",
     "You can save notes, add tasks and reminders, mark tasks done, remember facts, list and search what is saved." + (opts.owner ? " You also have business tools: a live briefing, callbacks, jobs, leads due, and sending email on the owner's behalf (every send is logged, capped, and can be paused)." : " That is all you can do right now."),

@@ -1,4 +1,4 @@
-// Twilio inbound-SMS webhook for the RIDE launch list (the NOIR launch audience), on the Əlevate number (912) 914-2166.
+// Twilio inbound-SMS webhook for the RIDE launch list (the NOIR launch audience), on the ƏLEVATE number (912) 914-2166.
 // OPT-IN RULE: a number is added ONLY when that person texts the keyword RIDE; the time of their text is the consent record. Nobody is added any other way.
 //   RIDE            -> add (or confirm already on the list), ONE confirmation reply
 //   STOP & friends  -> opted_out = true, and they are never texted again by this list
@@ -27,8 +27,8 @@ function signatureOk(url, params, token, header) {
   const mine = Buffer.from(crypto.createHmac("sha1", token).update(data).digest("base64")), theirs = Buffer.from(String(header));
   return mine.length === theirs.length && crypto.timingSafeEqual(mine, theirs);
 }
-// TEXT TO TONY (Dec 9): when a RIDE text adds (or re-adds) a number, Əlevate texts Tony's phone: new signup, the number, the time.
-// Sent FROM the same Əlevate number the rider texted (the "To" on the inbound), so it always comes from Əlevate. Best effort: if it fails the rider's signup and confirmation are never affected.
+// TEXT TO TONY (Dec 9): when a RIDE text adds (or re-adds) a number, ƏLEVATE texts Tony's phone: new signup, the number, the time.
+// Sent FROM the same ƏLEVATE number the rider texted (the "To" on the inbound), so it always comes from ƏLEVATE. Best effort: if it fails the rider's signup and confirmation are never affected.
 const ALERT_PHONE = process.env.RIDE_ALERT_PHONE || "+14704531616";
 function whenET(d) { return new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(d || new Date()) + " ET"; }
 async function alertTony(from, to, rejoin, deps) {

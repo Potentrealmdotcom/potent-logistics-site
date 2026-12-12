@@ -1,4 +1,4 @@
-// lib/elevate-billing.js — Əlevate AI: $50/month (120 voice minutes) + prepaid voice credits ($0.25/minute packs).
+// lib/elevate-billing.js — ƏLEVATE AI: $50/month (120 voice minutes) + prepaid voice credits ($0.25/minute packs).
 // Minutes are counted on the SERVER (the browser talks to Gemini directly, so the server times each session itself:
 // it opens a session row when it mints the voice key, the page pings every minute, and the row is closed when the
 // page says it is done or, if the page vanished, from the last ping). Text chat is not metered (it costs almost nothing).
@@ -104,13 +104,13 @@ async function checkout(email, what) {
   const back = { success_url: SITE() + "/elevate/?billing=returned", cancel_url: SITE() + "/elevate/?billing=cancelled" };
   if (what === "sub") {
     if (subscribed(acc)) return { ok: false, status: 409, error: "You are already subscribed." };
-    const s = await stripe().checkout.sessions.create(Object.assign({ mode: "subscription", line_items: [{ quantity: 1, price_data: { currency: "usd", product_data: { name: "Əlevate AI (120 voice minutes a month)" }, unit_amount: PRICE_CENTS, recurring: { interval: "month" } } }],
+    const s = await stripe().checkout.sessions.create(Object.assign({ mode: "subscription", line_items: [{ quantity: 1, price_data: { currency: "usd", product_data: { name: "ƏLEVATE AI (120 voice minutes a month)" }, unit_amount: PRICE_CENTS, recurring: { interval: "month" } } }],
       metadata: Object.assign({ what: "sub" }, md), subscription_data: { metadata: { kind: "elevate", owner_key: k } } }, cust, back));
     return { ok: true, status: 200, url: s.url, price_cents: PRICE_CENTS };
   }
   const m = /^pack:(\d+)$/.exec(String(what)), cents = m ? Number(m[1]) : 0;
   if (!PACKS[cents]) return { ok: false, status: 400, error: "Pick one of the credit packs." };
-  const s = await stripe().checkout.sessions.create(Object.assign({ mode: "payment", line_items: [{ quantity: 1, price_data: { currency: "usd", product_data: { name: "Əlevate voice credits (" + PACKS[cents] / 60 + " minutes)" }, unit_amount: cents } }],
+  const s = await stripe().checkout.sessions.create(Object.assign({ mode: "payment", line_items: [{ quantity: 1, price_data: { currency: "usd", product_data: { name: "ƏLEVATE voice credits (" + PACKS[cents] / 60 + " minutes)" }, unit_amount: cents } }],
     metadata: Object.assign({ what: "pack", cents: String(cents) }, md), payment_intent_data: { metadata: { kind: "elevate", owner_key: k } } }, cust.customer ? { customer: cust.customer } : { customer_email: k }, back));
   return { ok: true, status: 200, url: s.url, price_cents: cents, minutes: PACKS[cents] / 60 };
 }

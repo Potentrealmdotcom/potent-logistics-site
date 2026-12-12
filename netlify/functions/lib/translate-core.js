@@ -7,7 +7,7 @@ var GLOSSARY = "Trucking and moving words, use the normal term a driver or dispa
 function sys(lang) {
     return "You translate user-interface text of a trucking, moving and freight-dispatch app from English into " + LANGS[lang] + ". " +
         "Return ONLY a JSON array of strings, exactly the same length and order as the input array. Natural and short, the way a real app in that language would say it; keep the tone (friendly, plain). " + GLOSSARY + " " +
-        "Leave UNCHANGED: brand and company names (POTENT, POTENT OS, POTENT Logistics, POTENT OPERATIONS LLC, Əlevate, Elevate, Stripe, Samsara, Motive, QuickBooks, Google, Calendly...), person names, street addresses, city and state names, job and load IDs, emails, phone numbers, URLs, currency amounts, emoji, and the abbreviations DOT, MC, VIN, CDL, ELD, HOS, COI, IFTA, EIN, ACH, GPS, PDF, CSV, SMS, API, AI. " +
+        "Leave UNCHANGED: brand and company names (POTENT, POTENT OS, POTENT Logistics, POTENT OPERATIONS LLC, ƏLEVATE, Elevate, Stripe, Samsara, Motive, QuickBooks, Google, Calendly...), person names, street addresses, city and state names, job and load IDs, emails, phone numbers, URLs, currency amounts, emoji, and the abbreviations DOT, MC, VIN, CDL, ELD, HOS, COI, IFTA, EIN, ACH, GPS, PDF, CSV, SMS, API, AI. " +
         "Keep every digit as a Western digit 0-9 (never Arabic-Indic or Devanagari digits), and keep every number, price, time and percentage exactly. Keep leading/trailing spaces, symbols, bullets, line breaks and punctuation marks like arrows and checkmarks. " +
         "If a string is already in " + LANGS[lang] + ", or is not translatable, return it unchanged.";
 }

@@ -19,7 +19,7 @@ function dur(sec) { const s = Math.max(0, Math.floor(Number(sec) || 0)); if (!s)
 function city(addr) { const p = String(addr || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean); return p.length > 1 ? p[1] : (p[0] || ""); }
 
 // ── HTML part (approved design, Tony Oct 29, 2026): the same call data as the text part, laid out
-// as the Əlevate call-record email. Table-based with inline styles so mail clients keep the look.
+// as the ƏLEVATE call-record email. Table-based with inline styles so mail clients keep the look.
 // Images are hosted on the site itself; owner alerts carry no marketing, and neither does this.
 const SITE = function () { return process.env.URL || "https://potentoperations.netlify.app"; };
 const IMG = function (f) { return SITE() + "/voice/img/elevate-mail/" + f; };
@@ -35,7 +35,7 @@ function nextStep(ses, callbacks, handoffs, bk) {
   if (bk && bk.state === "open") return "Booking confirmed — no payment was taken on the call. Follow up to take payment for " + bk.ref + ".";
   if (callbacks.length) return (ses.outcome === "handoff_requested" ? "Handoff" : "Callback") + " saved — someone will call back on the number they confirmed.";
   switch (ses.outcome) {
-    case "booked": return "Booking confirmed — the job is saved in your Əlevate dashboard.";
+    case "booked": return "Booking confirmed — the job is saved in your ƏLEVATE dashboard.";
     case "booking_requested": return "Booking request saved — a person needs to confirm it in the dashboard.";
     case "handoff": case "handoff_requested": return "Handoff saved — someone will call back on the number they confirmed.";
     case "callback": return "Callback saved — someone will call back on the number they confirmed.";
@@ -49,7 +49,7 @@ function buildHtml(r) {
   const srow = function (k, inner, last) { return '<tr><td style="padding:8px 16px;' + (last ? "" : "border-bottom:1px solid #e2e2e2;") + 'font-size:15px;color:#111111;"><span style="display:inline-block;width:118px;color:#666666;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;vertical-align:top;padding-top:2px;">' + k + "</span> " + inner + "</td></tr>"; };
   const tHtml = r.rows.length ? r.rows.map(function (t) {
     const who = t.role === "caller" ? '<span style="display:inline-block;background:#000000;color:#ffffff;font-size:10.5px;font-weight:bold;letter-spacing:1.5px;padding:3px 8px;margin-bottom:5px;">Caller</span>'
-      : t.role === "agent" ? '<span style="display:inline-block;background:#FFFF00;color:#000000;font-size:10.5px;font-weight:bold;letter-spacing:1.5px;padding:3px 8px;margin-bottom:5px;">Əlevate</span>'
+      : t.role === "agent" ? '<span style="display:inline-block;background:#FFFF00;color:#000000;font-size:10.5px;font-weight:bold;letter-spacing:1.5px;padding:3px 8px;margin-bottom:5px;">ƏLEVATE</span>'
       : '<span style="display:inline-block;background:#eeeeee;color:#666666;font-size:10.5px;font-weight:bold;letter-spacing:1.5px;padding:3px 8px;margin-bottom:5px;">System</span>';
     return '<tr><td style="padding:11px 0;border-bottom:1px solid #eeeeee;font-size:15px;line-height:1.55;color:#161616;">' + who + "<br>" + esc(t.text) + "</td></tr>";
   }).join("") : '<tr><td style="padding:11px 0;font-size:15px;color:#161616;">(No transcript was recorded for this call.)</td></tr>';
@@ -58,12 +58,12 @@ function buildHtml(r) {
     + '<body style="margin:0;padding:0;background:#e8e8e8;font-family:Arial,Helvetica,sans-serif;">'
     + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e8e8e8;"><tr><td align="center">'
     + '<table role="presentation" width="640" cellpadding="0" cellspacing="0" style="width:640px;background:#ffffff;">'
-    + '<tr><td align="center" style="background:#000000;padding:30px 40px 24px;"><div style="color:#ffffff;font-size:40px;font-weight:bold;letter-spacing:8px;">Əlevate</div><div style="color:#FFFF00;font-size:12.5px;letter-spacing:3.5px;margin-top:8px;text-transform:uppercase;">She answers. She books. She follows up.</div></td></tr>'
+    + '<tr><td align="center" style="background:#000000;padding:30px 40px 24px;"><div style="color:#ffffff;font-size:40px;font-weight:bold;letter-spacing:8px;">ƏLEVATE</div><div style="color:#FFFF00;font-size:12.5px;letter-spacing:3.5px;margin-top:8px;text-transform:uppercase;">She answers. She books. She follows up.</div></td></tr>'
     + '<tr><td style="background:#FFFF00;height:5px;font-size:0;line-height:0;">&nbsp;</td></tr>'
     + '<tr><td><img src="' + IMG("coin-banner-email.gif") + '" width="640" height="250" alt="Potent Coin" style="display:block;width:640px;height:250px;"></td></tr>'
     + '<tr><td style="padding:30px 42px 8px;">'
-    + '<div style="font-size:25px;font-weight:bold;color:#000000;line-height:1.3;">You&rsquo;ve received a call from Əlevate.</div>'
-    + '<p style="font-size:15.5px;color:#333333;margin:9px 0 0;line-height:1.5;">Here&rsquo;s what happened, and what she said. The full call is saved in your Əlevate dashboard, where your admins and team can view it any time.</p>'
+    + '<div style="font-size:25px;font-weight:bold;color:#000000;line-height:1.3;">You&rsquo;ve received a call from ƏLEVATE.</div>'
+    + '<p style="font-size:15.5px;color:#333333;margin:9px 0 0;line-height:1.5;">Here&rsquo;s what happened, and what she said. The full call is saved in your ƏLEVATE dashboard, where your admins and team can view it any time.</p>'
     + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:2px solid #000000;margin-top:24px;">'
     + '<tr><td style="background:#000000;color:#FFFF00;font-size:13px;font-weight:bold;letter-spacing:2.5px;padding:10px 16px;text-transform:uppercase;">Call summary</td></tr>'
     + srow("Outcome", '<span style="background:#FFFF00;color:#000000;font-weight:bold;padding:2px 9px;font-size:13.5px;">' + esc(r.outcome) + "</span>")
@@ -80,9 +80,9 @@ function buildHtml(r) {
     + "</table>"
     + '<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:30px;"><tr><td><img src="' + IMG("mouth.png") + '" width="52" height="38" alt="" style="display:block;width:52px;height:38px;"></td><td style="font-size:16px;letter-spacing:2px;text-transform:uppercase;font-weight:bold;color:#000000;padding-left:8px;">Here&rsquo;s what she said</td></tr></table>'
     + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + tHtml + "</table>"
-    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:30px 0 6px;"><a href="' + SITE() + '/voice/" style="display:inline-block;background:#FFFF00;color:#000000;font-size:16.5px;font-weight:bold;letter-spacing:1px;text-decoration:none;padding:15px 38px;border:2px solid #000000;">VIEW IN YOUR Əlevate DASHBOARD</a><div style="font-size:12.5px;color:#777777;margin-top:11px;">Admins and team members with dashboard access can open this call.</div></td></tr></table>'
+    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:30px 0 6px;"><a href="' + SITE() + '/voice/" style="display:inline-block;background:#FFFF00;color:#000000;font-size:16.5px;font-weight:bold;letter-spacing:1px;text-decoration:none;padding:15px 38px;border:2px solid #000000;">VIEW IN YOUR ƏLEVATE DASHBOARD</a><div style="font-size:12.5px;color:#777777;margin-top:11px;">Admins and team members with dashboard access can open this call.</div></td></tr></table>'
     + "</td></tr>"
-    + '<tr><td align="center" style="background:#000000;padding:24px 40px 28px;"><img src="' + IMG("globe.png") + '" width="64" height="61" alt="" style="display:block;width:64px;height:61px;margin:0 auto;"><div style="color:#ffffff;font-size:13px;letter-spacing:3px;margin-top:9px;">POTENT</div><div style="color:#999999;font-size:11.5px;margin-top:7px;line-height:1.6;">Əlevate by POTENT &middot; This is your call record &mdash; no marketing, just the call.<br>' + foot + "</div></td></tr>"
+    + '<tr><td align="center" style="background:#000000;padding:24px 40px 28px;"><img src="' + IMG("globe.png") + '" width="64" height="61" alt="" style="display:block;width:64px;height:61px;margin:0 auto;"><div style="color:#ffffff;font-size:13px;letter-spacing:3px;margin-top:9px;">POTENT</div><div style="color:#999999;font-size:11.5px;margin-top:7px;line-height:1.6;">ƏLEVATE by POTENT &middot; This is your call record &mdash; no marketing, just the call.<br>' + foot + "</div></td></tr>"
     + "</table></td></tr></table></body></html>";
 }
 
@@ -125,7 +125,7 @@ async function buildReport(orgId, ses) {
   } : null;
 
   const L = [];
-  L.push("Əlevate " + (inbound ? "took a call" : "made a call") + " — outcome: " + outLabel + ".");
+  L.push("ƏLEVATE " + (inbound ? "took a call" : "made a call") + " — outcome: " + outLabel + ".");
   L.push("Caller: " + (callerName || "name not given") + (callerNumber ? " — " + callerNumber : "") + (i.company ? " (" + i.company + ")" : ""));
   const d = dur(ses.seconds); if (d) L.push("Length: " + d + ".");
   if (i.pickup_address || i.delivery_address) L.push("Trip: " + (i.pickup_address || "?") + " to " + (i.delivery_address || "?") + (i.service_date ? " on " + i.service_date : "") + (i.time_window ? " (" + i.time_window + ")" : "") + ".");
@@ -139,7 +139,7 @@ async function buildReport(orgId, ses) {
   handoffs.forEach(function (h) { L.push("Handoff to a person: " + h.status + "."); });
   if (ses.end_reason) L.push("How it ended: " + String(ses.end_reason).replace(/_/g, " ") + ".");
 
-  const toLine = function (t) { return (t.role === "caller" ? "Caller: " : t.role === "agent" ? "Əlevate: " : "[system] ") + t.text; };
+  const toLine = function (t) { return (t.role === "caller" ? "Caller: " : t.role === "agent" ? "ƏLEVATE: " : "[system] ") + t.text; };
   const tRows = tr.map(function (t) { return { role: t.role, text: String(t.text || "").trim() }; }).filter(function (t) { return toLine(t).length > 9; });
   const lines = tRows.map(toLine);
   let transcript = lines.length ? lines.join("\n") : "(No transcript was recorded for this call.)";
@@ -147,7 +147,7 @@ async function buildReport(orgId, ses) {
   if (transcript.length > 38000) { transcript = transcript.slice(0, 38000) + "\n[Transcript cut here — the full transcript is in the app under Voice → Calls.]"; let acc = 0; htmlRows = tRows.filter(function (t) { acc += t.text.length + 10; return acc < 38000; }); }
 
   const who = callerName || callerNumber || "unknown caller";
-  const subject = "Əlevate call: " + outLabel + " — " + who;
+  const subject = "ƏLEVATE call: " + outLabel + " — " + who;
   const text = L.join("\n") + "\n\nFULL TRANSCRIPT\n" + transcript + "\n\nSession " + ses.id + ".";
 
   // One line for the phone lock screen.
@@ -169,13 +169,13 @@ async function reportCall(orgId, sessionId) {
     const ses = await S.session(orgId, sessionId); if (!ses) return { ok: false, why: "no_session" };
     const hasTranscript = rows(await B.sb("voice_transcripts?session_id=eq." + sessionId + "&select=seq&limit=1")).length > 0;
     // A call that never connected (rang out, no answer, rejected before the bridge) is not a call
-    // Əlevate took — the missed-call callback row already covers it, and an email per robocall ring
+    // ƏLEVATE took — the missed-call callback row already covers it, and an email per robocall ring
     // would bury the real ones.
     if (!ses.answered_at && !hasTranscript && !(Number(ses.seconds) > 0) && !ses.outcome) return { ok: true, skipped: "never_connected" };
     const rep = await buildReport(orgId, ses);
     await T.notifyOwner(orgId, rep.subject, rep.text, rep.html);
     let pushed = null;
-    try { pushed = await PUSH.pushToOwner(orgId, { title: "Əlevate just took a call", body: rep.oneLiner, url: "/voice/", tag: "elevate-call-" + sessionId }); } catch (e) { /* push is best effort */ }
+    try { pushed = await PUSH.pushToOwner(orgId, { title: "ƏLEVATE just took a call", body: rep.oneLiner, url: "/voice/", tag: "elevate-call-" + sessionId }); } catch (e) { /* push is best effort */ }
     return { ok: true, emailed: true, pushed: pushed };
   } catch (e) { console.error("owner-report", e && e.message); return { ok: false, why: "error" }; }
 }

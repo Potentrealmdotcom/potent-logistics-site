@@ -1,4 +1,4 @@
-// lang-core.js: the language switcher + on-screen translator for pages outside the main app (Əlevate, landing, guides).
+// lang-core.js: the language switcher + on-screen translator for pages outside the main app (ƏLEVATE, landing, guides).
 // Same engine as app.js: a ready-made language pack per language (no model call), safe retries for anything the pack lacks,
 // long text split into sentences, Arabic right-to-left, and window.plTrReport() to count what is still English.
 // Page can set window.PL_NOTRANS = ".css, .selector" for areas that must never be translated (live chat from the assistant, user data).

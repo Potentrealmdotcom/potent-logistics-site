@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000"><link rel="manifest" href="/elevate/manifest.json"><link rel="icon" href="/elevate/icon.svg" type="image/svg+xml">
-<title>Əlevate</title>
+<title>ƏLEVATE</title>
 <style>
 :root{--bg:#000;--card:#0e0e0e;--card2:#151515;--line:#262626;--tx:#f4f4f4;--dim:#9a9a9a;--y:#F0E000;--gun:#2a2a2a;--red:#ff6b5e;--ok:#7fd88f}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -117,7 +117,7 @@ body.calm .orb *{animation:none!important;transition:none!important}body.calm .o
 </style></head><body>
 <div id="login" class="center card hide">
   <div class="tag">YOUR WORLD. OFFLINE &amp; ONLINE.</div>
-  <h1>Əlevate</h1><div class="dim">Your private assistant.</div>
+  <h1>ƏLEVATE</h1><div class="dim">Your private assistant.</div>
   <select id="intent" aria-label="What would you like to do?" style="margin:6px 0"><option value="">Sign in</option><option value="sub">Subscribe: $50 a month (120 voice minutes)</option><option value="pack:1000">Buy credits: $10 (40 minutes)</option><option value="pack:2500">Buy credits: $25 (100 minutes)</option><option value="pack:5000">Buy credits: $50 (200 minutes)</option></select>
   <div id="gbtn"></div>
   <button id="osbtn" class="alt hide">Continue as POTENT owner</button>
@@ -125,7 +125,7 @@ body.calm .orb *{animation:none!important;transition:none!important}body.calm .o
   <p class="dim" style="font-size:13px">Only people the owner has added can sign in.</p>
   <div class="tiers" aria-label="POTENT VOICE plans">
     <div class="tiers-h">POTENT VOICE plans</div>
-    <p class="dim" style="font-size:13px;margin:0">Əlevate answers your company phones — quotes, bookings and callbacks, 24/7. Each tier matches a POTENT OS plan.</p>
+    <p class="dim" style="font-size:13px;margin:0">ƏLEVATE answers your company phones — quotes, bookings and callbacks, 24/7. Each tier matches a POTENT OS plan.</p>
     <div class="tier"><div class="tier-top"><b>POTENT VOICE Starter</b><span class="tier-p">$199/mo</span></div><div class="dim tier-d">300 voice minutes included · then 50&cent;/min<br>Pairs with POTENT OS Starter (1-10 trucks)</div></div>
     <div class="tier"><div class="tier-top"><b>POTENT VOICE Growth</b><span class="tier-p">$499/mo</span></div><div class="dim tier-d">1,000 voice minutes included · then 45&cent;/min<br>Pairs with POTENT OS Growth (11-50 trucks)</div></div>
     <div class="tier"><div class="tier-top"><b>POTENT VOICE Fleet</b><span class="tier-p">$999/mo</span></div><div class="dim tier-d">3,000 voice minutes included · then 40&cent;/min<br>Pairs with POTENT OS Fleet</div></div>
@@ -137,10 +137,10 @@ body.calm .orb *{animation:none!important;transition:none!important}body.calm .o
 <div class="orbst" id="sorbst" role="status">Ready</div><div class="orbnote" id="sorbnote"></div><div class="cap" id="scap" aria-live="polite"></div>
 <button class="end" id="send_voice" type="button">END</button><button class="type" id="stype" type="button">Back to typing</button></div>
 <div id="app" class="hide" style="display:flex;flex-direction:column;flex:1;min-height:0">
-<header><span class="mark" aria-hidden="true">Ə</span><span class="logo">Əlevate<small>YOUR WORLD. OFFLINE &amp; ONLINE.</small></span><span class="sp"></span><span class="pill hide" id="syncst" aria-live="polite"></span><span class="pill" id="micst" aria-live="polite">Mic off</span><span class="pill" id="who"></span><button class="alt" id="out">Sign out</button></header>
+<header><span class="mark" aria-hidden="true">Ə</span><span class="logo">ƏLEVATE<small>YOUR WORLD. OFFLINE &amp; ONLINE.</small></span><span class="sp"></span><span class="pill hide" id="syncst" aria-live="polite"></span><span class="pill" id="micst" aria-live="polite">Mic off</span><span class="pill" id="who"></span><button class="alt" id="out">Sign out</button></header>
 <nav id="tabs" aria-label="Sections"></nav>
 <main id="main"></main>
-<form class="bar" id="bar"><button type="button" class="mic" id="mic" title="Talk" aria-label="Talk to Əlevate">🎙</button><input id="msg" placeholder="Ask or tell Əlevate…" autocomplete="off" maxlength="2000" aria-label="Message"><button id="send">Send</button></form>
+<form class="bar" id="bar"><button type="button" class="mic" id="mic" title="Talk" aria-label="Talk to ƏLEVATE">🎙</button><input id="msg" placeholder="Ask or tell ƏLEVATE…" autocomplete="off" maxlength="2000" aria-label="Message"><button id="send">Send</button></form>
 </div>
 <script src="/google-signin.js"></script>
 <script src="/elevate/map.js"></script>
@@ -222,7 +222,7 @@ function draw(){var m=$("main");m.innerHTML="";m.className="";$("bar").classList
   if(tab==="home")return home(m);if(tab==="set")return settings(m);
   if(tab==="chat"){if(!chat.length)m.appendChild(el("div","card dim","Hi. Type or tap the mic and talk. I can save notes, add tasks and reminders, and remember things for you. I can't send messages, make calls or move money yet."));
     chat.forEach(function(c){if(c.role==="user"){m.appendChild(el("div","msg me",c.content));return}
-      var p=el("div","msg ai neural");var h=el("div","neural-h");h.appendChild(el("span","ndot"));h.appendChild(document.createTextNode("Əlevate · PULLED UP FOR YOU"));p.appendChild(h);
+      var p=el("div","msg ai neural");var h=el("div","neural-h");h.appendChild(el("span","ndot"));h.appendChild(document.createTextNode("ƏLEVATE · PULLED UP FOR YOU"));p.appendChild(h);
       var b=el("div","neural-b",c.content);if(c.did)c.did.forEach(function(x){b.appendChild(el("div","did","✓ "+(x.item&&x.item.title||"saved")))});p.appendChild(b);m.appendChild(p)});m.scrollTop=m.scrollHeight;return}
   var add=el("form","card"),inp=el("input");inp.placeholder=tab==="task"?"Add a task…":tab==="note"?"Add a note…":"Something to remember…";inp.maxLength=200;inp.setAttribute("aria-label",inp.placeholder);add.appendChild(inp);
   var due;if(tab==="task"){due=el("input");due.type="datetime-local";due.style.marginTop="8px";due.setAttribute("aria-label","Due date");add.appendChild(due)}
@@ -248,7 +248,7 @@ function settings(m){var c=el("div","card");c.appendChild(el("h2",null,"Settings
   rawApi({action:"billing"}).then(function(j){bb.innerHTML="";if(!j||!j.ok||!j.plan||!j.packs){bb.textContent=j&&j.offline?"Needs a connection.":(j&&j.error)||"Could not load.";return}
     var kv=el("div","kv");function line(a,b){kv.appendChild(el("span","dim",a));kv.appendChild(el("b",null,b))}
     if(j.unlimited){line("Plan","Owner: voice is never blocked (still logged)")}else{
-      line("Plan",j.subscribed?"Əlevate AI, $"+(j.plan.price_cents/100)+" a month":"No monthly plan");
+      line("Plan",j.subscribed?"ƏLEVATE AI, $"+(j.plan.price_cents/100)+" a month":"No monthly plan");
       if(j.subscribed){line("Plan minutes left",j.included_left_minutes+" of "+j.plan.included_minutes);if(j.period_end)line("Renews",new Date(j.period_end).toLocaleDateString())}
       line("Credit minutes",String(j.credit_left_minutes))}
     bb.appendChild(kv);
@@ -278,12 +278,12 @@ function loadMap(force){mapStat="loading";return Promise.resolve().then(function
   }).catch(function(){mapStat="unavailable";feats=[]})}
 function home(m){
   var side=el("div","side"),orbCard=el("div","card");
-  var ob=el("div","orbbox");var orb=el("div","orb");orb.id="orb";orb.dataset.state=orbState;orb.setAttribute("role","img");orb.setAttribute("aria-label","Əlevate status");
+  var ob=el("div","orbbox");var orb=el("div","orb");orb.id="orb";orb.dataset.state=orbState;orb.setAttribute("role","img");orb.setAttribute("aria-label","ƏLEVATE status");
   ["r1","r2"].forEach(function(c){orb.appendChild(el("i",c))});var mi=el("img","mouth");mi.src=MOUTHURL;mi.alt="";mi.draggable=false;orb.appendChild(mi);ob.appendChild(orb);
   var st=el("div","orbst",ORBLBL[orbState]);st.id="orbst";st.setAttribute("role","status");ob.appendChild(st);var nt=el("div","orbnote",orbNote);nt.id="orbnote";ob.appendChild(nt);
-  var ctl=el("div","ctl");var mic=el("button","mic"+(pc?" live":""),pc?"■":"🎙");mic.title="Talk";mic.id="hmic";mic.setAttribute("aria-label",pc?"Stop voice":"Talk to Əlevate");mic.onclick=function(){$("mic").click()};ctl.appendChild(mic);
+  var ctl=el("div","ctl");var mic=el("button","mic"+(pc?" live":""),pc?"■":"🎙");mic.title="Talk";mic.id="hmic";mic.setAttribute("aria-label",pc?"Stop voice":"Talk to ƏLEVATE");mic.onclick=function(){$("mic").click()};ctl.appendChild(mic);
   var pause=el("button","alt",pc&&ms&&ms.getTracks()[0]&&!ms.getTracks()[0].enabled?"Resume mic":"Pause mic");pause.disabled=!pc;pause.onclick=function(){if(!ms)return;var t=ms.getTracks()[0];t.enabled=!t.enabled;pause.textContent=t.enabled?"Pause mic":"Resume mic";micStat()};ctl.appendChild(pause);
-  var q=el("form");q.style.cssText="display:flex;gap:6px;flex:1";var qi=el("input");qi.placeholder="Type to Əlevate…";qi.maxLength=2000;qi.setAttribute("aria-label","Type to Əlevate");var qb=el("button",null,"Send");q.appendChild(qi);q.appendChild(qb);
+  var q=el("form");q.style.cssText="display:flex;gap:6px;flex:1";var qi=el("input");qi.placeholder="Type to ƏLEVATE…";qi.maxLength=2000;qi.setAttribute("aria-label","Type to ƏLEVATE");var qb=el("button",null,"Send");q.appendChild(qi);q.appendChild(qb);
   q.onsubmit=function(e){e.preventDefault();if(!qi.value.trim())return;sendText(qi.value.trim());go("chat")};ctl.appendChild(q);ob.appendChild(ctl);orbCard.appendChild(ob);side.appendChild(orbCard);
   var td=el("div","card");td.appendChild(el("h2",null,"Today"));var tb=el("div","kv");td.appendChild(tb);tb.appendChild(el("span","dim","Loading…"));
   var org=el("button",null,"Organize my day");org.style.marginTop="10px";org.onclick=function(){sendText("Organize my day: look at my open tasks and tell me what to do first. Only suggest; don't change anything.");go("chat")};td.appendChild(org);side.appendChild(td);
@@ -292,7 +292,7 @@ function home(m){
     var over=open.filter(function(x){return x.due_at&&Date.parse(x.due_at)<now}).length,today=open.filter(function(x){return x.due_at&&Date.parse(x.due_at)>=now&&Date.parse(x.due_at)<=eod.getTime()}).length;
     [["Open tasks",open.length],["Due today",today],["Overdue",over]].forEach(function(p){tb.appendChild(el("span","dim",p[0]));tb.appendChild(el("b",null,String(p[1])))});
     tb.appendChild(el("span","dim","Calendar"));tb.appendChild(el("span","dim","Not connected yet"));tb.appendChild(el("span","dim","Voice minutes left"));var vm=el("span","dim","…");tb.appendChild(vm);rawApi({action:"billing"}).then(function(b){vm.textContent=!b||!b.ok?"Needs a connection":b.unlimited?"Unlimited (owner)":(b.included_left_minutes+b.credit_left_minutes)+" min"});tb.appendChild(el("span","dim","Waiting to sync"));tb.appendChild(el("span","dim",OUT.length?OUT.length+" change"+(OUT.length>1?"s":""):"Nothing"));tb.appendChild(el("span","dim","Waiting for approval"));tb.appendChild(el("span","dim","None (nothing needs approval yet)"))});
-  var cc=el("div","card");cc.appendChild(el("h2",null,"Everything Əlevate will cover"));var grid=el("div","cats");
+  var cc=el("div","card");cc.appendChild(el("h2",null,"Everything ƏLEVATE will cover"));var grid=el("div","cats");
   CATS.forEach(function(c){var live=c[2]!=="Planned";var b=el("button","cat"+(live?" live":""));b.appendChild(document.createTextNode(c[1]));b.appendChild(el("small",null,live?"Available":"Planned, not built yet"));b.disabled=!live;
     b.onclick=function(){go(c[2]==="home"?"home":c[2]==="set"?"set":c[2]==="task"?"task":"note")};grid.appendChild(b)});cc.appendChild(grid);side.appendChild(cc);
   if(SET.layout==="classic"){m.appendChild(side);return}

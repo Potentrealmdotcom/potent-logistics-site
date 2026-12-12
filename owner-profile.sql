@@ -1,6 +1,6 @@
 -- OWNER PROFILE (Tony). Additive only; safe to re-run. NOT yet applied to Supabase (awaiting go-ahead).
 create table if not exists public.owner_profile (
-  owner_key text primary key,                 -- same key Əlevate uses for his owner login
+  owner_key text primary key,                 -- same key ƏLEVATE uses for his owner login
   display_name text,
   timezone text not null default 'America/New_York',
   schedule jsonb,                             -- weekly blocks (driving / manny / free); code default in lib/owner-profile.js

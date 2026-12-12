@@ -1,4 +1,4 @@
-// Əlevate service worker — same idea as POTENT OS Ghost Mode: once installed, the app opens and works with no signal.
+// ƏLEVATE service worker — same idea as POTENT OS Ghost Mode: once installed, the app opens and works with no signal.
 // Network first (so updates arrive), saved copy when the network is gone. API calls (POST) are never cached or touched here:
 // the page keeps its own offline outbox for those. Voice and the AI assistant need a connection; this file cannot change that.
 var CACHE = "elevate-v3";

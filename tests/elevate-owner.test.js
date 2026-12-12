@@ -1,4 +1,4 @@
-// Owner brief: only the owner's Əlevate carries the BHAG; everyone else's does not.
+// Owner brief: only the owner's ƏLEVATE carries the BHAG; everyone else's does not.
 const assert = require("assert");
 process.env.ELEVATE_OWNER_EMAILS = "boss@example.com";
 const E = require("../netlify/functions/lib/elevate.js");

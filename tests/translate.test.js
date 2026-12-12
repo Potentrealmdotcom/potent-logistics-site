@@ -44,6 +44,6 @@ const llm = arr => resp(200, { content: [{ text: JSON.stringify(arr) }] });
   // phrase list
   const ph = require("../lang/phrases.json");
   ok(ph.length > 6000 && ph.every(p => p.length <= 1000) && new Set(ph).size === ph.length, "phrase list is complete, de-duplicated, and nothing is too long");
-  ok(["Book a Job", "Payment Method", "Custom Quote", "Ask or tell Əlevate…"].every(p => ph.includes(p)), "key booking/quote/Əlevate strings are in the list");
+  ok(["Book a Job", "Payment Method", "Custom Quote", "Ask or tell ƏLEVATE…"].every(p => ph.includes(p)), "key booking/quote/ƏLEVATE strings are in the list");
   console.log("translate: " + n + " assertions PASS");
 })().catch(e => { console.error(e); process.exit(1); });

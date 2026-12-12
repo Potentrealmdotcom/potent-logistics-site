@@ -1,7 +1,7 @@
-// lib/elevate-phone.js — Əlevate on the phone. Kept completely apart from the logistics agent:
+// lib/elevate-phone.js — ƏLEVATE on the phone. Kept completely apart from the logistics agent:
 // its own table (elevate_calls), its own webhook (elevate-phone), and it only shares the audio bridge.
 //
-// Who may call: (1) the call must arrive on an Əlevate number (ELEVATE_PHONE_NUMBERS),
+// Who may call: (1) the call must arrive on an ƏLEVATE number (ELEVATE_PHONE_NUMBERS),
 //               (2) from one of YOUR phones (ELEVATE_OWNER_PHONES), (3) and you must key in a PIN on the phone keypad.
 // The PIN is checked by this server from the keypad tones; the AI never hears it, asks for it, or decides who gets in.
 // Per-phone and global lockouts apply. The call is capped in length and the tools are the small safe set in lib/elevate.js.
@@ -48,11 +48,11 @@ async function context(tok) {
   return { status: 200, body: {
     session_id: ID(c), call_sid: c.call_sid,
     instructions: E.systemPrompt({ memory: facts, owner: E.isOwnerKey(c.owner_key), ownerListText: await E.ownerListText(c.owner_key) }) + "\nYou are on a PHONE CALL, speaking out loud: one or two short sentences at a time. The caller was already verified by keypad PIN; do not ask for or accept PINs or passwords. You are not able to transfer calls.",
-    greeting: "Hey, my name is Əlevate. What can I do for you?", voice: process.env.ELEVATE_VOICE || "marin",
+    greeting: "Hey, my name is ƏLEVATE. What can I do for you?", voice: process.env.ELEVATE_VOICE || "marin",
     ambience: "off",   // the owner's own calls stay natural — no room under her voice (Tony's standing rule; ambience is for customer calls only)
     tools: E.asRealtimeTools(c.owner_key, "phone"), max_seconds: maxSeconds(), recording: false } };
 }
-async function handle(act, b) { // transcript / tool / end / transfer for an Əlevate call
+async function handle(act, b) { // transcript / tool / end / transfer for an ƏLEVATE call
   const id = rowId(b.session_id); const c = id && await byId(id); if (!c) return { status: 404, body: { error: "No such call" } };
   if (act === "tool") {
     if (c.state !== "active") return { status: 409, body: { ok: false, error: "call_not_active" } };

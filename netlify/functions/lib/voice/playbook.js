@@ -1,8 +1,8 @@
 // The phone assistant's playbook. SOURCES: only the two October 2026 books:
-//   (1) THE POTENT MASTER SALES BOOK (chapters 5-11 conversation system, 16, 18, 34-38 for the OS, VOICE and Əlevate, calls and bookings, price list, wallets)
+//   (1) THE POTENT MASTER SALES BOOK (chapters 5-11 conversation system, 16, 18, 34-38 for the OS, VOICE and ƏLEVATE, calls and bookings, price list, wallets)
 //   (2) the POTENT OS Master Closer's Playbook (chapters 7, 9-11, 16-19).
 // Scripts are in the books' own words. Operations prices (freight, junk, pop-up, recurring, routes) are NOT stored here: the quote tools carry the book's Chapter 37 / 19 price list,
-// and a price only ever comes from a tool. OS, VOICE and Əlevate plan prices below are the books' Chapter 34/35 (Sales Book) and 16/17 (Closer's Playbook) numbers.
+// and a price only ever comes from a tool. OS, VOICE and ƏLEVATE plan prices below are the books' Chapter 34/35 (Sales Book) and 16/17 (Closer's Playbook) numbers.
 const TOPICS = {
   rules: [
     "Three rules that never change: (1) Never make the customer feel sold; they should feel understood. (2) Never defend. Never argue. Discover. (3) After you ask for the business, stop talking and let them answer.",
@@ -87,7 +87,7 @@ const TOPICS = {
     "POTENT OS is the operating system a trucking or hauling company runs on: quoting, booking, dispatch, drivers, fleet, customers, money and sales in one app. A company pays once for a license. No per-truck software fees. The plan is set by how many trucks the company runs.",
     "Plans (October 2026): Starter 1-10 trucks, 4,995 dollars once. Growth 11-50 trucks, 9,995 once. Fleet 51-150 trucks, 19,995 once, or Flex Pay: 3,999 down plus 12 payments of 1,333. Enterprise 151-300 trucks, 34,995 once, or Flex Pay: 6,999 down plus 12 payments of 2,333. Optional support is 149, 249, 399 or 599 a month by plan and is never required. Over 300 trucks is a custom quote. Starter and Growth are paid once; if they ask for payments on those, send it to management.",
     "The money conversation: ask how many trucks and what they pay per truck per month for software today. Use their real numbers: trucks times monthly fee times 12 times years, compared with the license. Never quote a savings figure you did not calculate on the call.",
-    "What it does, in plain words: works with no signal and installs like an app; live price calculator and voice quoting; every quote shows miles, gas and profit; driver login with live GPS and a customer tracking link; fleet and compliance warnings; driver onboarding; carrier vetting; customer portal, recurring routes and prepaid customer wallets; invoices; team commission wallets; leads board; 14 languages including right-to-left; Əlevate the AI assistant; POTENT VOICE the AI phone agent. Every company's data is completely separate and exportable.",
+    "What it does, in plain words: works with no signal and installs like an app; live price calculator and voice quoting; every quote shows miles, gas and profit; driver login with live GPS and a customer tracking link; fleet and compliance warnings; driver onboarding; carrier vetting; customer portal, recurring routes and prepaid customer wallets; invoices; team commission wallets; leads board; 14 languages including right-to-left; ƏLEVATE the AI assistant; POTENT VOICE the AI phone agent. Every company's data is completely separate and exportable.",
     "Booking a demo: gather in this order: name and company; role (owner or the person who decides); number of trucks; what they use today and what they pay per truck per month; biggest problem right now (quoting, dispatch, compliance, driver tracking or paperwork); best phone and email, and a day and time. Use book_demo. Say: 'I'll book you with our team. You'll get a confirmation and a reminder.' A team member confirms the time."
   ].join("\n"),
   demo_closing: [
@@ -103,7 +103,7 @@ const TOPICS = {
   ].join("\n"),
   voice_elevate: [
     "POTENT VOICE is the AI phone agent: it answers calls for a company, quotes from the approved price list, collects job details, checks availability, books, takes callbacks and hands off to a person. It never invents a price. Plans per month: Starter 199 dollars (300 minutes, 2 calls at once), Growth 499 (1,000 minutes, 5 at once), Fleet 999 (3,000 minutes, 15 at once), Enterprise 1,999 and up (10,000 minutes, 50 at once). Outbound calling and campaigns are on Fleet and Enterprise voice plans only, with consent and Do Not Call rules.",
-    "Əlevate is the voice and chat assistant add-on: 50 dollars a month, includes 120 voice minutes. She keeps notes, tasks, reminders, places and memory, translates, and can answer a phone line. Extra minutes are prepaid credit packs at 25 cents a minute: 10 dollars for 40 minutes, 25 for 100, 50 for 200. How to say it: 'Əlevate is the assistant that does the follow-up so your team can do the work. She answers calls, books jobs, and keeps your notes. Fifty dollars a month.'",
+    "ƏLEVATE is the voice and chat assistant add-on: 50 dollars a month, includes 120 voice minutes. She keeps notes, tasks, reminders, places and memory, translates, and can answer a phone line. Extra minutes are prepaid credit packs at 25 cents a minute: 10 dollars for 40 minutes, 25 for 100, 50 for 200. How to say it: 'ƏLEVATE is the assistant that does the follow-up so your team can do the work. She answers calls, books jobs, and keeps your notes. Fifty dollars a month.'",
     "Never claim a capability that is not built. Today she can quote, book, take card payment by keypad on the call, hand off, take callbacks, and speak the caller's language."
   ].join("\n")
 };

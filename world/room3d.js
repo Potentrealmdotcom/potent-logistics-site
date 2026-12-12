@@ -1,7 +1,7 @@
 /* POTENT WORLD: the Room, rebuilt to the audited locked frames (Dec 11 triple-check, #3 = the immersive space).
    #3  the dark wrap-around room: star-dusted space, a ring of light particles, small beings floating on the ring
        with little label cards hung off thin lines to the centre object, soft light pools on a glossy floor.
-   #5  Əlevate's pink-diamond mouth is the centre object, whole and uncut.
+   #5  ƏLEVATE's pink-diamond mouth is the centre object, whole and uncut.
    #7  the beings are light presences (soft glow, gentle float).
    #26 the movement: rings turning at different speeds around her, blocks sliding and popping into place.
    Plain canvas, no libraries. The Keepers' own working scenes (Workers View) are the sprites.            */
@@ -230,7 +230,7 @@
       g.restore();
       // her face: the mouth, whole, never cropped
       if (mouth.complete && mouth.naturalWidth) { var mw = size * .98 * breathe, mh = mw * mouth.naturalHeight / mouth.naturalWidth; g.drawImage(mouth, q.x - mw / 2, q.y - mh / 2, mw, mh); }
-      var lc = labelCard("Əlevate", "at the center"), k = clamp(size / 170, .7, 1.2); g.globalAlpha = easeOut((ti - 1) / .5); g.drawImage(lc.c, q.x - lc.w * k / 2, q.y + size * .5 + R * .75, lc.w * k, lc.h * k); g.globalAlpha = 1;
+      var lc = labelCard("ƏLEVATE", "at the center"), k = clamp(size / 170, .7, 1.2); g.globalAlpha = easeOut((ti - 1) / .5); g.drawImage(lc.c, q.x - lc.w * k / 2, q.y + size * .5 + R * .75, lc.w * k, lc.h * k); g.globalAlpha = 1;
       hits.push({ x: q.x, y: q.y, r: R * 1.1, act: "elevate" });
     }
 

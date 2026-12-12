@@ -77,7 +77,7 @@ No subscription is ever shown active unless Stripe reports it paid.
 - [ ] Emergency stop tested
 
 ## Caller safety net (Dec 10 2026, owner only)
-When a call to the Əlevate line (+19129142166) ends and Tony has not responded within 10 minutes, Əlevate phones Tony's direct line (+14704531616), says who called and what they wanted, and offers "press 1 = handled". No answer or no key press: she texts him the details. Each watched call also puts one "Call back ..." item on his list; deleting it (or saying "done") marks it handled.
+When a call to the ƏLEVATE line (+19129142166) ends and Tony has not responded within 10 minutes, ƏLEVATE phones Tony's direct line (+14704531616), says who called and what they wanted, and offers "press 1 = handled". No answer or no key press: she texts him the details. Each watched call also puts one "Call back ..." item on his list; deleting it (or saying "done") marks it handled.
 - Code: `netlify/functions/lib/callwatch.js`, `elevate-callwatch.js` (Twilio webhooks), `elevate-callwatch-cron.mjs` (every minute). Tests: `tests/callwatch.test.js`.
 - Needs the existing `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN`. Optional: `CALLWATCH_MINUTES` (default 10), `CALLWATCH_TONY_PHONE`, `CALLWATCH_LINE`, `CALLWATCH_FROM`, `CALLWATCH_WEBHOOK_URL`.
 - Only calls that end after the rule first runs are watched. Tony's own number, rejected and zero-second calls are skipped.

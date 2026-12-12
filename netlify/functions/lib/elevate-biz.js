@@ -1,5 +1,5 @@
-// lib/elevate-biz.js — Əlevate's OWNER-ONLY business tools: a daily briefing from POTENT's own records, and email she sends herself.
-// Only the platform owner's Əlevate ever sees these tools, and execute() refuses anyone else even if a model asks.
+// lib/elevate-biz.js — ƏLEVATE's OWNER-ONLY business tools: a daily briefing from POTENT's own records, and email she sends herself.
+// Only the platform owner's ƏLEVATE ever sees these tools, and execute() refuses anyone else even if a model asks.
 // Every send is logged in elevate_actions, capped per day, and can be paused with one switch. She never claims a send worked unless it did.
 const Mail = require("./mail");
 const DAY_CAP = 20;
@@ -70,7 +70,7 @@ async function run(E, k, name, args) {
     if (await paused(E, k)) return { ok: false, error: "Sending is paused. Turn it on first. Nothing was sent." };
     const c = await E.sb("elevate_actions?owner_key=eq." + E.q(k) + "&kind=eq.email&ok=eq.true&created_at=gte." + encodeURIComponent(day0()) + "&select=id&limit=" + (DAY_CAP + 1));
     if (rows(c).length >= DAY_CAP) return { ok: false, error: "Today's limit of " + DAY_CAP + " emails is used up. Nothing was sent." };
-    const text = body + "\n\n— Əlevate, AI assistant for Tony Mendes, POTENT Logistics\nReply to this email to reach us, or say STOP and we will not email you again.";
+    const text = body + "\n\n— ƏLEVATE, AI assistant for Tony Mendes, POTENT Logistics\nReply to this email to reach us, or say STOP and we will not email you again.";
     const r = await Mail.send(to, subject, text, null);
     const worked = !!(r && r.ok);
     await E.sb("elevate_actions", { method: "POST", prefer: "return=minimal", body: { owner_key: k, kind: "email", target: to, subject: subject, ok: worked, detail: worked ? null : (r && r.skipped ? "email service not configured" : "email service refused it") } });

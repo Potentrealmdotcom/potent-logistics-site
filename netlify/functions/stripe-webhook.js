@@ -209,9 +209,9 @@ exports.handler = async function (event) {
       if (!subId) return { statusCode: 200, headers, body: JSON.stringify({ received: true, ignored: "not a subscription invoice" }) };
       const sub = await stripe.subscriptions.retrieve(subId);
       const smd = sub.metadata || {};
-      if (smd.kind === "elevate") { // Əlevate AI monthly plan
+      if (smd.kind === "elevate") { // ƏLEVATE AI monthly plan
         const er = await require("./lib/elevate-billing").applySub(sub, false);
-        if (er && er.error) return { statusCode: 500, headers, body: JSON.stringify({ error: "Əlevate billing failed, retry" }) };
+        if (er && er.error) return { statusCode: 500, headers, body: JSON.stringify({ error: "ƏLEVATE billing failed, retry" }) };
         return { statusCode: 200, headers, body: JSON.stringify({ received: true, elevate: true }) };
       }
       if (smd.kind === "voice") { // POTENT VOICE add-on (separate from the license, support and Flex)
@@ -244,7 +244,7 @@ exports.handler = async function (event) {
     }
     if ((type === "customer.subscription.updated" || type === "customer.subscription.deleted") && (obj.metadata || {}).kind === "elevate") {
       const er2 = await require("./lib/elevate-billing").applySub(obj, type === "customer.subscription.deleted");
-      if (er2 && er2.error) return { statusCode: 500, headers, body: JSON.stringify({ error: "Əlevate subscription sync failed, retry" }) };
+      if (er2 && er2.error) return { statusCode: 500, headers, body: JSON.stringify({ error: "ƏLEVATE subscription sync failed, retry" }) };
       return { statusCode: 200, headers, body: JSON.stringify({ received: true, elevate: true }) };
     }
     if (type === "customer.subscription.updated" || (type === "customer.subscription.deleted" && (obj.metadata || {}).kind === "voice")) {
@@ -279,10 +279,10 @@ exports.handler = async function (event) {
       return { statusCode: 200, headers, body: JSON.stringify({ received: true, voice: !!(vr && vr.ok) }) };
     }
 
-    // ── Əlevate AI: monthly plan or voice credit pack ──
+    // ── ƏLEVATE AI: monthly plan or voice credit pack ──
     if (type === "checkout.session.completed" && (obj.metadata || {}).product === "ELEVATE") {
       const er3 = await require("./lib/elevate-billing").onCheckout(obj);
-      if (er3 && er3.error) return { statusCode: 500, headers, body: JSON.stringify({ error: "Əlevate activation failed, retry" }) };
+      if (er3 && er3.error) return { statusCode: 500, headers, body: JSON.stringify({ error: "ƏLEVATE activation failed, retry" }) };
       return { statusCode: 200, headers, body: JSON.stringify({ received: true, elevate: !!(er3 && er3.ok) }) };
     }
 

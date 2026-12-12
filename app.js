@@ -4358,11 +4358,11 @@ var LEAD_EMAIL_TEMPLATES = {
         }
     },
     elevate: {
-        label: "📞 Əlevate AI Phones",
+        label: "📞 ƏLEVATE AI Phones",
         subject: function (lead) { return "Never miss a booking call again"; },
         body: function (lead) {
             return "Hello " + (lead.name || "there") + ",\n\n" +
-                "I'm Tony Figueroa Mendes, owner of Potent Logistics in Conyers. Every missed call in this business is a job somebody else booked — so we built Əlevate (POTENT VOICE), an AI phone agent that answers your calls for you.\n\n" +
+                "I'm Tony Figueroa Mendes, owner of Potent Logistics in Conyers. Every missed call in this business is a job somebody else booked — so we built ƏLEVATE (POTENT VOICE), an AI phone agent that answers your calls for you.\n\n" +
                 "She picks up 24/7, quotes the job, books it, and takes payment right on the call — nights, weekends, and the moments you're on another line or out on a job. Plans run $199 / $499 / $999 / $1,999 a month depending on minutes.\n\n" +
                 "Want to hear her work? Reply here and I'll set up a quick demo call.\n\n" +
                 "If it's not a fit, reply \"no thanks\" and I'll close the loop — no hard feelings.\n\n" +
@@ -20825,7 +20825,7 @@ function subscribeToPushNotifications(userId, userName) {
             body: JSON.stringify({ user_id: userId, user_name: userName, endpoint: subscription.endpoint, subscription: subscription.toJSON() })
         }).catch(function () {});
         // Also register through the server endpoint, which stamps the row with this sign-in's company
-        // and role — that stamp is what lets Əlevate call alerts reach only the owner's devices.
+        // and role — that stamp is what lets ƏLEVATE call alerts reach only the owner's devices.
         return direct.then(function () {
             try {
                 var tok = (typeof plTokenGet === "function") ? plTokenGet() : null;
@@ -24180,7 +24180,7 @@ function griffinNumbersAnswer(transcript) {
     try { USERS.forEach(function (u) { if (u.role === "driver" && names.indexOf(u.name) < 0) names.push(u.name); }); } catch (e) { }
     try { return plNumbersQuery(transcript, { jobs: loadJobs(), expenses: loadExpenses(), settlements: settlements, driverNames: names }, new Date()); } catch (e) { return null; }
 }
-// Griffin's face — the gold mouth (his counterpart to Əlevate's pink-diamond
+// Griffin's face — the gold mouth (his counterpart to ƏLEVATE's pink-diamond
 // mouth). One shared value so every Griffin surface shows the same face.
 // The image rides inline as a data URI on purpose: the GitHub push route is
 // UTF-8-text-only (it cannot carry binary files), and inline means the face

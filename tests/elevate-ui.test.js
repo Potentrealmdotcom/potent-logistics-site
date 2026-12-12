@@ -33,7 +33,7 @@ let n = 0; const ok = (c, m) => { assert(c, m); n++; };
   }
   // ── desktop, map home ──
   let { page, errs, db, calls, ctx } = await open();
-  ok(/Əlevate/.test(await page.textContent("header .logo")), "name stays Əlevate: " + await page.textContent("header"));
+  ok(/ƏLEVATE/.test(await page.textContent("header .logo")), "name stays ƏLEVATE: " + await page.textContent("header"));
   ok((await page.textContent(".mark")) === "Ə", "upside-down e mark is kept");
   ok(/YOUR WORLD. OFFLINE & ONLINE./.test(await page.textContent("header .logo small")), "tagline shown");
   await page.waitForFunction(() => document.querySelectorAll("#map path.c").length === 2);
@@ -79,7 +79,7 @@ let n = 0; const ok = (c, m) => { assert(c, m); n++; };
   ok(errs.length === 0, "no page errors: " + errs.join("|")); await ctx.close();
   // ── login screen offers sign in or subscribe ──
   { const c2 = await browser.newContext(); const pg = await c2.newPage(); const pe = []; pg.on("pageerror", e => pe.push(String(e))); await c2.route("**/.netlify/functions/**", rt => rt.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, enabled: false }) }));
-    await pg.goto(base + "/elevate/"); await pg.waitForSelector("#intent"); const opts = await pg.$$eval("#intent option", o => o.map(x => x.value)); ok(opts.join() === ",sub,pack:1000,pack:2500,pack:5000", "login lets you sign in, subscribe or buy a pack: " + opts); ok(/Əlevate/.test(await pg.textContent("#login h1")) && pe.length === 0, "login shows the name, no errors"); await c2.close(); }
+    await pg.goto(base + "/elevate/"); await pg.waitForSelector("#intent"); const opts = await pg.$$eval("#intent option", o => o.map(x => x.value)); ok(opts.join() === ",sub,pack:1000,pack:2500,pack:5000", "login lets you sign in, subscribe or buy a pack: " + opts); ok(/ƏLEVATE/.test(await pg.textContent("#login h1")) && pe.length === 0, "login shows the name, no errors"); await c2.close(); }
   // ── map data unavailable ──
   ({ page, errs, ctx } = await open({ noMap: true })); await page.waitForFunction(() => /unavailable/.test(document.querySelector("#mapstat").textContent));
   ok(await page.locator("#mapstat button").isVisible(), "unavailable map offers Retry"); ok(/No saved places/.test(await page.textContent("#plist")), "list still works without the map");

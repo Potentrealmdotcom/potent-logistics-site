@@ -1,6 +1,6 @@
 // Twilio webhooks for the caller safety net (see lib/callwatch.js). OWNER ONLY: every request must carry a valid Twilio signature,
 // the only number ever called or texted is Tony's from settings, and the words spoken come from the stored call, never from the request.
-//   a=twiml   Tony answered the alert call: Əlevate tells him who called and what they wanted
+//   a=twiml   Tony answered the alert call: ƏLEVATE tells him who called and what they wanted
 //   a=key     he pressed 1 (handled) or did not (she texts him everything)
 //   a=status  the alert call ended; if he never picked up, she texts him instead
 const B = require("./lib/beats");

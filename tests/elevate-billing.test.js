@@ -1,4 +1,4 @@
-// Run: node tests/elevate-billing.test.js  (no network; fake Stripe + fake Gemini). Əlevate AI: $50/month plan, 120 voice minutes, credit packs, metering.
+// Run: node tests/elevate-billing.test.js  (no network; fake Stripe + fake Gemini). ƏLEVATE AI: $50/month plan, 120 voice minutes, credit packs, metering.
 process.env.AUTH_SECRET = "t"; process.env.SUPABASE_SERVICE_ROLE_KEY = "k"; process.env.GOOGLE_CLIENT_ID = "cid.apps.googleusercontent.com";
 process.env.GEMINI_API_KEY = "sk-test"; process.env.ELEVATE_OWNER_EMAILS = "boss@gmail.com"; process.env.STRIPE_SECRET_KEY = "sk_test_x"; process.env.STRIPE_WEBHOOK_SECRET = "whsec_x";
 const assert = require("assert"); let n = 0; const ok = (c, m) => { assert(c, m); n++; };

@@ -1,4 +1,4 @@
-# Əlevate — your private assistant
+# ƏLEVATE — your private assistant
 
 Open `/elevate/` (installs to a phone home screen). Type or tap the mic and talk.
 
@@ -16,10 +16,10 @@ Those come later and will each need your tap to approve.
 | Variable | What |
 |---|---|
 | `ELEVATE_OWNER_EMAILS` | your Gmail(s), comma separated. Also sets which account the OS-owner sign-in maps to |
-| `GEMINI_API_KEY` | already set; Əlevate chat and voice use it |
+| `GEMINI_API_KEY` | already set; ƏLEVATE chat and voice use it |
 | `GOOGLE_CLIENT_ID` | optional, from Google Cloud; shared with Continue-with-Google everywhere |
 | `ELEVATE_OWNER_PHONES` | your cell number(s), like +14045550100 (phone line) |
-| `ELEVATE_PHONE_NUMBERS` | the Twilio number bought for Əlevate (not the logistics one) |
+| `ELEVATE_PHONE_NUMBERS` | the Twilio number bought for ƏLEVATE (not the logistics one) |
 | `ELEVATE_PIN_HASH` | output of `node server-kit/elevate-pin.js` |
 | `ELEVATE_CHAT_MODEL` | optional, default `gemini-3.5-flash-lite` |
 | `ELEVATE_VOICE_MODEL` / `ELEVATE_VOICE` | optional, default `gemini-3.8-live` / `Kore` |
@@ -33,7 +33,7 @@ Database: `elevate.sql` (already applied to the live POTENT project; table `elev
 - Rate limits: chat 40/hour, voice starts 6/hour.
 
 ## Phone line (built; needs real-world testing)
-A SECOND Twilio number calls Əlevate. Same audio-bridge server as logistics; separate webhook (`elevate-phone`), separate table (`elevate_calls`), separate rules.
+A SECOND Twilio number calls ƏLEVATE. Same audio-bridge server as logistics; separate webhook (`elevate-phone`), separate table (`elevate_calls`), separate rules.
 1. The call must arrive on a number in `ELEVATE_PHONE_NUMBERS`, from a phone in `ELEVATE_OWNER_PHONES` (E.164, comma separated).
 2. Twilio asks you to key a 6-digit PIN on the keypad; the server checks it against `ELEVATE_PIN_HASH` (make it with `node server-kit/elevate-pin.js`). The AI never hears or handles the PIN.
 3. 3 wrong PINs from a phone, or 10 from anyone, in an hour = locked out. Max 40 calls a day. Calls end at `ELEVATE_PHONE_MAX_MIN` (default 15).
@@ -68,13 +68,13 @@ Install `/elevate/` to the home screen (Android: browser menu > Install app; iPh
 - Files: `elevate/sw.js` (service worker, caches the app and the map file), outbox code in `elevate/index.html`. Tested in a real browser with the network cut: `node tests/elevate-ui.test.js`.
 
 ## Pricing (decided Oct 20, 2026; nothing in the app charges yet)
-- **Əlevate alone** (people who do not own POTENT OS): **$50 a month**. Covers the AI assistant, voice and offline app.
-- **With a POTENT OS license**: the Əlevate app (offline notes, tasks, map) is included at no extra charge. License prices are the v12 grid: $4,995 (1–10 trucks), $9,995 (11–50), $19,995 (51–150), $34,995 (151–300), custom above 300.
+- **ƏLEVATE alone** (people who do not own POTENT OS): **$50 a month**. Covers the AI assistant, voice and offline app.
+- **With a POTENT OS license**: the ƏLEVATE app (offline notes, tasks, map) is included at no extra charge. License prices are the v12 grid: $4,995 (1–10 trucks), $9,995 (11–50), $19,995 (51–150), $34,995 (151–300), custom above 300.
 - **AI assistant and voice for license holders**: part of the optional annual support (v12: $1,788 / $2,988 / $4,788 / $7,188 a year), or they use their own Gemini key.
 - Check the real Gemini cost per person after a week of use; $50 should leave a healthy margin over that.
-- **Not built**: billing. There is no checkout, no subscription, and no plan check inside Əlevate yet. Today the owner's allow-list (`ELEVATE_OWNER_EMAILS`) is the only gate.
+- **Not built**: billing. There is no checkout, no subscription, and no plan check inside ƏLEVATE yet. Today the owner's allow-list (`ELEVATE_OWNER_EMAILS`) is the only gate.
 
-## Billing: Əlevate AI $50/month + voice credits (built; NOT yet tried with a real Stripe payment)
+## Billing: ƏLEVATE AI $50/month + voice credits (built; NOT yet tried with a real Stripe payment)
 - **Plan**: $50 a month = 120 voice minutes per billing month, plus text chat, offline notes/tasks/map. **Credit packs** (always $0.25 a minute): $10 = 40 min, $25 = 100 min, $50 = 200 min; credits last 12 months. Constants are at the top of `netlify/functions/lib/elevate-billing.js`.
 - **Who is never blocked**: the emails in `ELEVATE_OWNER_EMAILS`, the POTENT OS owner, and anyone the owner marks "comped" (`o_account_set`). Their calls are still logged. Owner can also give free minutes (`o_credit_grant`, 1 to 600 minutes).
 - **How minutes are counted**: the server times each voice session itself (starts when the voice key is made; the page pings each minute; ends when the page says so; if the page vanishes it is charged up to the last ping plus one minute). One voice session at a time per person. A call can run at most 15 minutes and never longer than the minutes left. The phone line is logged too.

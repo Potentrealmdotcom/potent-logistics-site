@@ -270,7 +270,7 @@ select{color-scheme:dark;}
     <div id="enterpriseBox" style="display:none;" class="card">
       <div class="enterprise-box">
         <div style="font-size:14px;font-weight:800;color:#FFFF00;margin-bottom:6px;">Custom Enterprise Pricing</div>
-        <div style="font-size:12px;color:#a3a3a3;margin-bottom:14px;">300+ trucks needs a custom scope. Call or text POTENT and Əlevate will walk you through custom pricing and setup.</div>
+        <div style="font-size:12px;color:#a3a3a3;margin-bottom:14px;">300+ trucks needs a custom scope. Call or text POTENT and ƏLEVATE will walk you through custom pricing and setup.</div>
         <a href="tel:9129142166" style="display:inline-block;background:#FFFF00;color:#000;text-decoration:none;border-radius:8px;padding:12px 28px;font-weight:800;font-size:14px;">(912) 914-2166</a>
       </div>
     </div>
@@ -338,7 +338,7 @@ select{color-scheme:dark;}
     <div class="success-wrap">
       <div style="font-size:56px;margin-bottom:14px;">🎉</div>
       <h2>Welcome to POTENT OS</h2>
-      <p>Your license is confirmed — you're in. Əlevate has your order and will guide your setup from here.</p>
+      <p>Your license is confirmed — you're in. ƏLEVATE has your order and will guide your setup from here.</p>
       <div style="margin:16px 0;">
         <span class="badge">✓ License Confirmed</span>
         <span class="badge green">✓ Company Created Automatically</span>
@@ -350,7 +350,7 @@ select{color-scheme:dark;}
           <div>✅ Payment confirmed by Stripe — your receipt is emailed to you</div>
           <div>✅ Your company is created automatically in POTENT OS — no waiting on a call</div>
           <div>✅ Your sign-in link and temporary password are emailed to <strong id="sxEmail" style="color:#fff;">your email</strong></div>
-          <div>✅ Əlevate will guide your setup — just reply to your welcome email any time</div>
+          <div>✅ ƏLEVATE will guide your setup — just reply to your welcome email any time</div>
           <div>✅ Download your signed agreement below and keep it for your records</div>
           <div id="sxNote" style="display:none;color:#FFFF00;"></div>
         </div>
@@ -667,14 +667,14 @@ async function sendOwnerEmail(subject, message){
 async function notifyOwner(){
   await sendOwnerEmail(
     '🎉 LICENSE SOLD: '+S.company+' — '+fmt(S.price),
-    'NEW POTENT OS LICENSE PURCHASE\n\nCompany: '+S.company+'\nContact: '+S.name+'\nEmail: '+S.email+'\nPhone: '+S.phone+'\nTier: '+S.tier+'\nAmount: '+fmt(S.price)+'\nPayment: PAID IN FULL (Stripe Checkout)\nSigned By: '+S.sig+'\nDate: '+new Date().toLocaleString()+'\n\nProvisioning is automatic via the Stripe webhook — company, owner login and license unlock are created and the buyer is emailed their sign-in.\n\n— Əlevate, POTENT OS checkout'
+    'NEW POTENT OS LICENSE PURCHASE\n\nCompany: '+S.company+'\nContact: '+S.name+'\nEmail: '+S.email+'\nPhone: '+S.phone+'\nTier: '+S.tier+'\nAmount: '+fmt(S.price)+'\nPayment: PAID IN FULL (Stripe Checkout)\nSigned By: '+S.sig+'\nDate: '+new Date().toLocaleString()+'\n\nProvisioning is automatic via the Stripe webhook — company, owner login and license unlock are created and the buyer is emailed their sign-in.\n\n— ƏLEVATE, POTENT OS checkout'
   );
 }
 
 async function notifyOwnerFlex(terms){
   await sendOwnerEmail(
     '📅 FLEX PAY STARTED: '+S.company+' — '+fmt(terms.down)+' down / '+fmt(terms.monthly)+'/mo x'+terms.term,
-    'NEW FLEX PAY PLAN\n\nCompany: '+S.company+'\nContact: '+S.name+'\nEmail: '+S.email+'\nPhone: '+S.phone+'\nTier: '+S.tier+' (Total: '+fmt(S.price)+')\n\nDown payment collected: '+fmt(terms.down)+'\nMonthly payment (x'+terms.term+'): '+fmt(terms.monthly)+'\nRemaining balance: '+fmt(S.price-terms.down)+'\n\nSigned By: '+S.sig+'\nDate: '+new Date().toLocaleString()+'\n\nInstallments are charged automatically by Stripe — the payment webhook creates the 12-month subscription from the saved card. A 2nd missed payment triggers access suspension per the signed agreement.\n\n— Əlevate, POTENT OS checkout'
+    'NEW FLEX PAY PLAN\n\nCompany: '+S.company+'\nContact: '+S.name+'\nEmail: '+S.email+'\nPhone: '+S.phone+'\nTier: '+S.tier+' (Total: '+fmt(S.price)+')\n\nDown payment collected: '+fmt(terms.down)+'\nMonthly payment (x'+terms.term+'): '+fmt(terms.monthly)+'\nRemaining balance: '+fmt(S.price-terms.down)+'\n\nSigned By: '+S.sig+'\nDate: '+new Date().toLocaleString()+'\n\nInstallments are charged automatically by Stripe — the payment webhook creates the 12-month subscription from the saved card. A 2nd missed payment triggers access suspension per the signed agreement.\n\n— ƏLEVATE, POTENT OS checkout'
   );
 }
 

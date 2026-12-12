@@ -66,7 +66,7 @@
   });
 
   /* ================= THE ROOM =================
-     Built to Tony's locked frames (Dec 9): world/room3d.js draws the star-dusted space, the particle ring, the Keepers orbiting Əlevate
+     Built to Tony's locked frames (Dec 9): world/room3d.js draws the star-dusted space, the particle ring, the Keepers orbiting ƏLEVATE
      with their cards on thin lines, and her turning rings. Each Keeper's own working scene (Workers View) is the being you see. */
   var built = false, stage = null, r3 = null;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -77,7 +77,7 @@
     hosts.setAttribute("aria-hidden", "true"); hosts.style.cssText = "position:fixed;left:-9999px;top:0;width:120px;height:120px;overflow:hidden;pointer-events:none";
     document.body.appendChild(hosts);
     KEEPERS.forEach(function (K, idx) { var h = document.createElement("div"); hosts.appendChild(h); if (W) W.mount(idx, K[0], h); cvs.push(h); });   // the Workers View keeps running behind the scene
-    stage = document.createElement("canvas"); stage.id = "stage"; stage.setAttribute("role", "img"); stage.setAttribute("aria-label", "The Room: the Keepers orbiting Əlevate");
+    stage = document.createElement("canvas"); stage.id = "stage"; stage.setAttribute("role", "img"); stage.setAttribute("aria-label", "The Room: the Keepers orbiting ƏLEVATE");
     $("#scene").appendChild(stage);
     r3 = window.Room3D && window.Room3D.init({
       canvas: stage, keepers: KEEPERS, doors: DOORS,

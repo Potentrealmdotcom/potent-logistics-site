@@ -1,4 +1,4 @@
-// netlify/functions/elevate-api.js — Əlevate: the private assistant (text + voice).
+// netlify/functions/elevate-api.js — ƏLEVATE: the private assistant (text + voice).
 // Sign-in: Google (only emails listed in ELEVATE_OWNER_EMAILS) or the POTENT OS owner login.
 // Env: AUTH_SECRET, SUPABASE_SERVICE_ROLE_KEY, GEMINI_API_KEY, GOOGLE_CLIENT_ID (optional), ELEVATE_OWNER_EMAILS,
 //      GEMINI_API_KEY, ELEVATE_CHAT_MODEL (default gemini-3.5-flash-lite), ELEVATE_VOICE_MODEL (default gemini-3.8-live), ELEVATE_VOICE (default Kore)
@@ -82,7 +82,7 @@ exports.handler = async function (event) {
       if (intent === "sub" || /^pack:\d+$/.test(intent)) { // buying (the email is proven by Google, so the purchase can only land on the buyer's own account)
         const c = await Bill.checkout(gv.email, intent); return J(c.status, c);
       }
-      if (E.owners().indexOf(gv.email) < 0 && !(await Bill.canSignIn(gv.email))) { noteFail("eg:" + ip); return J(403, { ok: false, error: gv.email + " does not have an Əlevate assistant yet. Choose Subscribe to get one." }); }
+      if (E.owners().indexOf(gv.email) < 0 && !(await Bill.canSignIn(gv.email))) { noteFail("eg:" + ip); return J(403, { ok: false, error: gv.email + " does not have an ƏLEVATE assistant yet. Choose Subscribe to get one." }); }
       return J(200, { ok: true, token: E.mint(gv.email), name: gv.name || gv.email });
     }
     if (a === "from_os") { // you are already signed in to POTENT OS as the owner
@@ -91,7 +91,7 @@ exports.handler = async function (event) {
       return J(200, { ok: true, token: E.mint(E.osKey()), name: "Owner" });
     }
 
-    // ── everything else needs an Əlevate login ──
+    // ── everything else needs an ƏLEVATE login ──
     const t = E.verify(bearer(event)) || (a === "voice_end" ? E.verify(b.token) : null);; // (the page's last-gasp beacon cannot set headers, so voice_end also accepts the token in its body)
     if (!t) return J(401, { ok: false, error: "Sign in again", login: true });
     const k = t.k;

@@ -119,7 +119,7 @@
       }
     }
   }
-  // motes rising from each being: the "report up to Əlevate" stream
+  // motes rising from each being: the "report up to ƏLEVATE" stream
   function motes(g, t, c, i) {
     for (var k = 0; k < 4; k++) { var p = ph(t, 3.6 + k * .5, k * .27 + i * .13), x = 56 + Math.sin(p * 6 + k + i) * 8, y = 36 - p * 34; g.fillStyle = rgba(c, (1 - p) * .8); g.fillRect(x, y, 1.6, 1.6); }
   }

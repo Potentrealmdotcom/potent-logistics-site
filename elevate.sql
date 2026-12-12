@@ -1,4 +1,4 @@
--- Əlevate: private assistant data. One table. Server-only (RLS on, no policies = service role only).
+-- ƏLEVATE: private assistant data. One table. Server-only (RLS on, no policies = service role only).
 create table if not exists public.elevate_items (
   id uuid primary key default gen_random_uuid(),
   owner_key text not null,                                   -- the person's email (or the POTENT owner key)

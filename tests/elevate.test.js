@@ -1,4 +1,4 @@
-// Run: node tests/elevate.test.js  (no network). Əlevate: sign-in, isolation, tools, text + voice endpoints.
+// Run: node tests/elevate.test.js  (no network). ƏLEVATE: sign-in, isolation, tools, text + voice endpoints.
 process.env.AUTH_SECRET = "t"; process.env.SUPABASE_SERVICE_ROLE_KEY = "k"; process.env.GOOGLE_CLIENT_ID = "cid.apps.googleusercontent.com";
 process.env.GEMINI_API_KEY = "sk-test"; process.env.ELEVATE_OWNER_EMAILS = "Me@Gmail.com, second@gmail.com";
 const assert = require("assert"), crypto = require("crypto");
@@ -31,8 +31,8 @@ const say = t => ({ choices: [{ message: { role: "assistant", content: t } }] })
   const osTok = r.token;
   for (const bad of [{ role: "owner", orgId: "org1" }, { role: "dispatch", orgId: null }, { role: "customer" }]) { [s, r] = await call(null, { action: "from_os", os_token: staffTok(bad) }); ok(s === 401 && !r.token, "OS token refused for " + JSON.stringify(bad)); }
   [s, r] = await call(null, { action: "from_os", os_token: "junk.junk" }); ok(s === 401, "junk OS token refused");
-  ok(!E.verify(staffTok({ role: "owner", orgId: null })), "a staff token is NOT an Əlevate token");
-  ok(!E.verifyOsOwner(me), "an Əlevate token is NOT a staff token");
+  ok(!E.verify(staffTok({ role: "owner", orgId: null })), "a staff token is NOT an ƏLEVATE token");
+  ok(!E.verifyOsOwner(me), "an ƏLEVATE token is NOT a staff token");
   ok(E.osKey() === "me@gmail.com", "OS login maps to the same data as the first listed Gmail");
   [s, r] = await call(osTok, { action: "me" }); ok(r.owner === "me@gmail.com", "…so both sign-ins see one assistant");
 

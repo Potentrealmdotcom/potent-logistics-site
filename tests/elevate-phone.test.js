@@ -1,4 +1,4 @@
-// Run: node tests/elevate-phone.test.js  (no network). Əlevate phone line: caller-ID + keypad PIN, lockout, isolation from logistics.
+// Run: node tests/elevate-phone.test.js  (no network). ƏLEVATE phone line: caller-ID + keypad PIN, lockout, isolation from logistics.
 process.env.AUTH_SECRET = "t"; process.env.SUPABASE_SERVICE_ROLE_KEY = "k"; process.env.TWILIO_AUTH_TOKEN = "twtok";
 process.env.VOICE_BRIDGE_SECRET = "bridge-secret"; process.env.VOICE_BRIDGE_URL = "wss://voice.example.com/twilio";
 process.env.ELEVATE_OWNER_PHONES = "+14045550100, +19125550111"; process.env.ELEVATE_PHONE_NUMBERS = "+14045559999"; process.env.ELEVATE_OWNER_EMAILS = "me@gmail.com";
@@ -20,7 +20,7 @@ const call = (sid, from, to) => ({ CallSid: sid, From: from || "+14045550100", T
   // signature
   let r = await wh("inbound", call("CA1"), false); ok(r.s === 403 && !T.elevate_calls.length, "unsigned request refused, nothing recorded");
   // wrong number / unknown caller
-  r = await wh("inbound", call("CA2", "+14045550100", "+14045550000")); ok(/not in service/.test(r.x) && !/Gather/.test(r.x), "a number that is not the Əlevate line");
+  r = await wh("inbound", call("CA2", "+14045550100", "+14045550000")); ok(/not in service/.test(r.x) && !/Gather/.test(r.x), "a number that is not the ƏLEVATE line");
   r = await wh("inbound", call("CA3", "+16785550123")); ok(/private/.test(r.x) && !/Gather/.test(r.x) && T.elevate_calls[0].state === "denied", "unknown caller never reaches the PIN prompt");
   r = await wh("inbound", call("CA3b", "+16785550123")); const s3 = await wh("pin", Object.assign(call("CA3b", "+16785550123"), { Digits: "482915" })); ok(!/Stream/.test(s3.x), "unknown caller cannot skip to the PIN step even with the right PIN");
   r = await wh("inbound", Object.assign(call("CA3c"), { StirVerstat: "TN-Validation-Failed-A" })); ok(/private/.test(r.x) && !/Gather/.test(r.x), "caller ID that failed carrier validation is refused");
@@ -31,7 +31,7 @@ const call = (sid, from, to) => ({ CallSid: sid, From: from || "+14045550100", T
   const tokTxt = /name="token" value="([^"]+)"/.exec(r.x)[1];
   ok(T.elevate_calls.find(c => c.call_sid === "CA4").state === "ringing", "call marked ringing");
   // bridge asks for context
-  let [s, j] = await bridge({ action: "context", token: tokTxt }); ok(s === 200 && /^elv-/.test(j.session_id) && j.tools.length === E.toolsFor("me@gmail.com", "phone").length && j.max_seconds === 900 && /PHONE CALL/.test(j.instructions), "bridge gets Əlevate context (tools, 15 min cap)");
+  let [s, j] = await bridge({ action: "context", token: tokTxt }); ok(s === 200 && /^elv-/.test(j.session_id) && j.tools.length === E.toolsFor("me@gmail.com", "phone").length && j.max_seconds === 900 && /PHONE CALL/.test(j.instructions), "bridge gets ƏLEVATE context (tools, 15 min cap)");
   ok(!j.tools.some(t => /send|call|pay|book|transfer/i.test(t.name)), "phone tools are the safe set only");
   const sid = j.session_id;
   [s, j] = await bridge({ action: "context", token: tokTxt }); ok(s === 200, "bridge can reconnect while active");
@@ -45,9 +45,9 @@ const call = (sid, from, to) => ({ CallSid: sid, From: from || "+14045550100", T
   [s, j] = await bridge({ action: "tool", session_id: sid, name: "add_task", args: { title: "after hangup" } }); ok(s === 409, "no tool calls after the call ended");
   [s, j] = await bridge({ action: "context", token: tokTxt }); ok(s === 409, "an ended call cannot be reopened");
   // not a logistics session
-  [s, j] = await bridge({ action: "tool", session_id: "elv-" + "00000000-0000-4000-8000-000000000000", name: "list_items", args: { kind: "task" } }); ok(s === 404, "unknown Əlevate session");
+  [s, j] = await bridge({ action: "tool", session_id: "elv-" + "00000000-0000-4000-8000-000000000000", name: "list_items", args: { kind: "task" } }); ok(s === 404, "unknown ƏLEVATE session");
   const lg = TW.streamToken("bridge-secret", "CAX", "11111111-1111-4111-8111-111111111111", Date.now() + 1e5);
-  [s, j] = await bridge({ action: "context", token: lg }); ok(s === 404 && !j.tools, "a logistics token cannot open an Əlevate call (and reaches only logistics tables)");
+  [s, j] = await bridge({ action: "context", token: lg }); ok(s === 404 && !j.tools, "a logistics token cannot open an ƏLEVATE call (and reaches only logistics tables)");
   // lockout
   r = await wh("inbound", call("CA5")); for (let i = 0; i < 3; i++) r = await wh("pin", Object.assign(call("CA5"), { Digits: "000000" }));
   ok(/Goodbye/.test(r.x) && !/Gather/.test(r.x) && T.elevate_calls.find(c => c.call_sid === "CA5").state === "denied", "3 wrong PINs hang up");

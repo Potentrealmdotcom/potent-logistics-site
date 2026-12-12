@@ -1,5 +1,5 @@
 {
-  "note": "Tony's ADHD list. Three buckets only. Seeded Dec 8 from the open work Claude knows about; the full Master List (234) and Əlevate Checklist (134) get imported when Quill sends the current export. Plain words first, code after.",
+  "note": "Tony's ADHD list. Three buckets only. Seeded Dec 8 from the open work Claude knows about; the full Master List (234) and ƏLEVATE Checklist (134) get imported when Quill sends the current export. Plain words first, code after.",
   "updated": "2026-12-09",
   "items": [
     {
@@ -48,7 +48,7 @@
     {
       "id": "w-6",
       "bucket": "working",
-      "plain": "Tony's weekly schedule and list live in his owner profile so Əlevate knows his week.",
+      "plain": "Tony's weekly schedule and list live in his owner profile so ƏLEVATE knows his week.",
       "keeper": "MEMÓRIA",
       "ref": "Owner profile"
     },

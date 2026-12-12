@@ -13,7 +13,7 @@
 // and falls back to its own generic office).
 //
 // OWNER RULE (Tony, standing): ambience rides on CUSTOMER calls only. The owner's own calls
-// (the Əlevate owner line — elevate-phone.js context) carry ambience:"off" themselves, and a
+// (the ƏLEVATE owner line — elevate-phone.js context) carry ambience:"off" themselves, and a
 // company can switch its room off entirely with settings.ambience = "off".
 
 const BEDS = {

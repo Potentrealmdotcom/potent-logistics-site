@@ -1,5 +1,5 @@
-// Twilio webhook for the Əlevate phone line. Every request must carry a valid Twilio signature.
-//   ?a=inbound  call arrives: must be on an Əlevate number AND from one of your phones -> ask for the keypad PIN
+// Twilio webhook for the ƏLEVATE phone line. Every request must carry a valid Twilio signature.
+//   ?a=inbound  call arrives: must be on an ƏLEVATE number AND from one of your phones -> ask for the keypad PIN
 //   ?a=pin      keypad digits arrive: right -> connect to the audio bridge; wrong -> try again, then lock out
 //   ?a=status   call ended
 //   ?a=fallback the audio bridge could not be reached
@@ -32,7 +32,7 @@ exports.handler = async function (event) {
       if (!row || row.state !== "pin_pending") return xmlR(TW.twimlSay("This line is private. Goodbye."));
       if (await P.lockedOut(from)) { await E.sb("elevate_calls?id=eq." + row.id, { method: "PATCH", prefer: "return=minimal", body: { state: "denied", end_reason: "locked_out" } }); return xmlR(TW.twimlSay("Too many tries. Goodbye.")); }
       if ((await P.callsToday()) >= 40) { await E.sb("elevate_calls?id=eq." + row.id, { method: "PATCH", prefer: "return=minimal", body: { state: "denied", end_reason: "daily_cap" } }); return xmlR(TW.twimlSay("Daily limit reached. Goodbye.")); }
-      return xmlR(gather("Əlevate. Enter your six digit PIN."));
+      return xmlR(gather("ƏLEVATE. Enter your six digit PIN."));
     }
     if (a === "pin") {
       const row = await P.byCallSid(sid); if (!row || row.state !== "pin_pending" || !P.phoneOk(row.from_number)) return xmlR(TW.twimlSay("This line is private. Goodbye."));

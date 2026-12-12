@@ -25,7 +25,7 @@ const ev = (tok, m) => ({ httpMethod: m || "GET", headers: { authorization: "Bea
   ok((await WL.handler(ev("bad"))).statusCode === 401, "no pass refused");
   ok((await WL.handler(ev(owner, "POST"))).statusCode === 405, "GET only");
   ok(/TONY'S LIST/.test(EL.systemPrompt({ owner: true })) && !/TONY'S LIST/.test(EL.systemPrompt({ owner: false })), "owner prompt has the one next thing; others do not");
-  // moving items through Əlevate's owner tools
+  // moving items through ƏLEVATE's owner tools
   const R = (n, a) => L.run(n, a, fake);
   ok((await R("show_my_list")).next.id === "next-1", "show_my_list returns the one next thing");
   let m = await R("move_list_item", { ref: "w-1", to: "next" });

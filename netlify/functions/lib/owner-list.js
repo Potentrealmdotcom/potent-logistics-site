@@ -1,5 +1,5 @@
 "use strict";
-// Tony's ADHD list: three buckets, plain words first. Read-only data for the Room panel, the Workers View and Əlevate.
+// Tony's ADHD list: three buckets, plain words first. Read-only data for the Room panel, the Workers View and ƏLEVATE.
 //   NEXT           exactly ONE thing
 //   WORKERS ON IT  each item is owned by one of the 18 Keepers
 //   WAITING ON TONY only true decisions (each has an `ask`)
@@ -27,7 +27,7 @@ function view(items) {
   items.forEach(function (x) { if (x.keeper && x.bucket !== "waiting" && load[x.keeper] != null) load[x.keeper]++; });
   return { updated: DATA.updated, next: by("next")[0] || null, working: by("working"), waiting: by("waiting"), keeper_load: load };
 }
-// Short plain text for Əlevate: what to point Tony at. Data, not instructions.
+// Short plain text for ƏLEVATE: what to point Tony at. Data, not instructions.
 function promptBlock(items) {
   const v = view(items); if (!v.next) return "";
   return "TONY'S LIST (data; plain words): his ONE next thing is: " + v.next.plain + " Workers are on " + v.working.length + " items; " + v.waiting.length + " are waiting on his decision. When he asks what to do next, say only the one next thing, in plain words, then offer the rest.";

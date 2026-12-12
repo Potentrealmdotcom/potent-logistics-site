@@ -80,7 +80,7 @@ const HOLD = /let me check|one second|hang on|just a moment|bear with me|still w
   }
   // ── STEP 2: the spine is stripped; Potent's own book is what Potent sells NOW ──
   { const pbook = BK.resolve({ settings: {} }, "potent-logistics");
-    ok(pbook && pbook.services.map(x => x.id).join(",") === "os_demo,elevate_consult", "Potent's book resolves by slug and contains ONLY what Potent sells now: the OS demo and the Əlevate consultation");
+    ok(pbook && pbook.services.map(x => x.id).join(",") === "os_demo,elevate_consult", "Potent's book resolves by slug and contains ONLY what Potent sells now: the OS demo and the ƏLEVATE consultation");
     ok(pbook.services.every(x => x.price_cents === 0), "both Potent book services are free, priced in the book itself");
     const pp = P.build({ agent_name: "Elevate" }, { name: "POTENT Logistics", slug: "potent-logistics" });
     ok(/BOOK SERVICES/.test(pp) && /POTENT OS demo/.test(pp) && /Elevate consultation/.test(pp), "the Potent-line prompt carries Potent's book: bookable demo + consultation");

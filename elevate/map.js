@@ -1,4 +1,4 @@
-/* Əlevate world map maths: Equal Earth projection (Šavrič, Patterson, Jenny 2018) + a small TopoJSON reader.
+/* ƏLEVATE world map maths: Equal Earth projection (Šavrič, Patterson, Jenny 2018) + a small TopoJSON reader.
    Equal Earth is a real equal-area projection. Nothing here claims the Earth is flat: it is how a round Earth is drawn on a flat screen.
    Works in the browser (window.ElvMap) and in node tests (module.exports). */
 (function (root) {
