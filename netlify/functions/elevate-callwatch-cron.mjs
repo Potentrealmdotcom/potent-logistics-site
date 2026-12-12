@@ -1,4 +1,4 @@
-// Runs every minute. Looks at calls to the Elevate line that ended; for any with no response from Tony 10 minutes later, Elevate phones him.
+// Runs every minute. Looks at calls to the Əlevate line that ended; for any with no response from Tony 10 minutes later, Əlevate phones him.
 // When there is nothing to do it is one small database read.
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);

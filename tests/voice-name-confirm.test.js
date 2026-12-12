@@ -1,5 +1,5 @@
 // Run: node tests/voice-name-confirm.test.js
-// NAME CONFIRMATION GATE (Nov 10, 2026 — Fix 4): Tony's rule — if Elevate doesn't
+// NAME CONFIRMATION GATE (Nov 10, 2026 — Fix 4): Tony's rule — if Əlevate doesn't
 // know a name's spelling she must ASK and confirm it. On Demo Call #3 the caller's
 // last name (spelled M-E-N-D-E-S, pronounced "Mendies") risked being recorded as
 // "Mendis": the prompt had a NAMES rule but book_demo had NO tool-level gate — the

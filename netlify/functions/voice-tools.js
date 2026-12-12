@@ -76,7 +76,7 @@ async function unfinishedNet(ses, reason) {
     // NO separate "Unfinished call saved" email (fix round 2, Nov 7, 2026 — graded session a3289d81):
     // that alert was the email the owner actually received for the call, and the alert renderer has
     // no CALL SUMMARY card and no transcript — it broke Tony's Nov 1 rule that EVERY owner email is
-    // the full Elevate design. The callback above is saved; the owner hears about this call in the
+    // the full Əlevate design. The callback above is saved; the owner hears about this call in the
     // ONE full-design call report (owner-report.js: CALL SUMMARY card + word-for-word transcript +
     // dashboard button + session footer), which finish() sends via settleReport immediately after
     // this net runs, with the outcome now reading "Callback saved" and the saved callback as its

@@ -137,7 +137,7 @@ body.calm .orb *{animation:none!important;transition:none!important}body.calm .o
 <div class="orbst" id="sorbst" role="status">Ready</div><div class="orbnote" id="sorbnote"></div><div class="cap" id="scap" aria-live="polite"></div>
 <button class="end" id="send_voice" type="button">END</button><button class="type" id="stype" type="button">Back to typing</button></div>
 <div id="app" class="hide" style="display:flex;flex-direction:column;flex:1;min-height:0">
-<header><span class="mark" aria-hidden="true">Ə</span><span class="logo">ƏLEVATE<small>YOUR WORLD. OFFLINE &amp; ONLINE.</small></span><span class="sp"></span><span class="pill hide" id="syncst" aria-live="polite"></span><span class="pill" id="micst" aria-live="polite">Mic off</span><span class="pill" id="who"></span><button class="alt" id="out">Sign out</button></header>
+<header><span class="mark" aria-hidden="true">Ə</span><span class="logo">Əlevate<small>YOUR WORLD. OFFLINE &amp; ONLINE.</small></span><span class="sp"></span><span class="pill hide" id="syncst" aria-live="polite"></span><span class="pill" id="micst" aria-live="polite">Mic off</span><span class="pill" id="who"></span><button class="alt" id="out">Sign out</button></header>
 <nav id="tabs" aria-label="Sections"></nav>
 <main id="main"></main>
 <form class="bar" id="bar"><button type="button" class="mic" id="mic" title="Talk" aria-label="Talk to Əlevate">🎙</button><input id="msg" placeholder="Ask or tell Əlevate…" autocomplete="off" maxlength="2000" aria-label="Message"><button id="send">Send</button></form>
@@ -222,7 +222,7 @@ function draw(){var m=$("main");m.innerHTML="";m.className="";$("bar").classList
   if(tab==="home")return home(m);if(tab==="set")return settings(m);
   if(tab==="chat"){if(!chat.length)m.appendChild(el("div","card dim","Hi. Type or tap the mic and talk. I can save notes, add tasks and reminders, and remember things for you. I can't send messages, make calls or move money yet."));
     chat.forEach(function(c){if(c.role==="user"){m.appendChild(el("div","msg me",c.content));return}
-      var p=el("div","msg ai neural");var h=el("div","neural-h");h.appendChild(el("span","ndot"));h.appendChild(document.createTextNode("ƏLEVATE · PULLED UP FOR YOU"));p.appendChild(h);
+      var p=el("div","msg ai neural");var h=el("div","neural-h");h.appendChild(el("span","ndot"));h.appendChild(document.createTextNode("Əlevate · PULLED UP FOR YOU"));p.appendChild(h);
       var b=el("div","neural-b",c.content);if(c.did)c.did.forEach(function(x){b.appendChild(el("div","did","✓ "+(x.item&&x.item.title||"saved")))});p.appendChild(b);m.appendChild(p)});m.scrollTop=m.scrollHeight;return}
   var add=el("form","card"),inp=el("input");inp.placeholder=tab==="task"?"Add a task…":tab==="note"?"Add a note…":"Something to remember…";inp.maxLength=200;inp.setAttribute("aria-label",inp.placeholder);add.appendChild(inp);
   var due;if(tab==="task"){due=el("input");due.type="datetime-local";due.style.marginTop="8px";due.setAttribute("aria-label","Due date");add.appendChild(due)}

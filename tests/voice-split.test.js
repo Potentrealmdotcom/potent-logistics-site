@@ -67,7 +67,7 @@ const bookingsOf = (s) => T.voice_bookings.filter(b => b.session_id === s.id);
     ok(out2.ok && out2.already === true && out2.booking_id === out.booking_id, "worker_run a second time returns the stored outcome — it does not run again");
     ok(bookingsOf(s).length === 1, "still exactly ONE booking after the repeated worker_run");
     const rep = await OR.buildReport(s.org_id, sesOf(s));
-    ok(JSON.stringify(rep).includes(out.reference), "the owner report (full Elevate design path) carries the confirmed booking's reference");
+    ok(JSON.stringify(rep).includes(out.reference), "the owner report (full Əlevate design path) carries the confirmed booking's reference");
     const pay = await run(s, "take_card_payment", {});
     ok(pay.error !== "bad_booking", "take_card_payment resolves this session's confirmed booking with NO booking_id (split flow)");
     const conf = await run(s, "send_approved_confirmation", { channel: "email", email: "pat@example.com", email_confirmed: true });

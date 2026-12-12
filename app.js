@@ -20825,7 +20825,7 @@ function subscribeToPushNotifications(userId, userName) {
             body: JSON.stringify({ user_id: userId, user_name: userName, endpoint: subscription.endpoint, subscription: subscription.toJSON() })
         }).catch(function () {});
         // Also register through the server endpoint, which stamps the row with this sign-in's company
-        // and role — that stamp is what lets Elevate call alerts reach only the owner's devices.
+        // and role — that stamp is what lets Əlevate call alerts reach only the owner's devices.
         return direct.then(function () {
             try {
                 var tok = (typeof plTokenGet === "function") ? plTokenGet() : null;
@@ -24180,7 +24180,7 @@ function griffinNumbersAnswer(transcript) {
     try { USERS.forEach(function (u) { if (u.role === "driver" && names.indexOf(u.name) < 0) names.push(u.name); }); } catch (e) { }
     try { return plNumbersQuery(transcript, { jobs: loadJobs(), expenses: loadExpenses(), settlements: settlements, driverNames: names }, new Date()); } catch (e) { return null; }
 }
-// Griffin's face — the gold mouth (his counterpart to Elevate's pink-diamond
+// Griffin's face — the gold mouth (his counterpart to Əlevate's pink-diamond
 // mouth). One shared value so every Griffin surface shows the same face.
 // The image rides inline as a data URI on purpose: the GitHub push route is
 // UTF-8-text-only (it cannot carry binary files), and inline means the face

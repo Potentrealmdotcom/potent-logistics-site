@@ -211,7 +211,7 @@ exports.handler = async function (event) {
       const smd = sub.metadata || {};
       if (smd.kind === "elevate") { // Əlevate AI monthly plan
         const er = await require("./lib/elevate-billing").applySub(sub, false);
-        if (er && er.error) return { statusCode: 500, headers, body: JSON.stringify({ error: "Elevate billing failed, retry" }) };
+        if (er && er.error) return { statusCode: 500, headers, body: JSON.stringify({ error: "Əlevate billing failed, retry" }) };
         return { statusCode: 200, headers, body: JSON.stringify({ received: true, elevate: true }) };
       }
       if (smd.kind === "voice") { // POTENT VOICE add-on (separate from the license, support and Flex)
@@ -244,7 +244,7 @@ exports.handler = async function (event) {
     }
     if ((type === "customer.subscription.updated" || type === "customer.subscription.deleted") && (obj.metadata || {}).kind === "elevate") {
       const er2 = await require("./lib/elevate-billing").applySub(obj, type === "customer.subscription.deleted");
-      if (er2 && er2.error) return { statusCode: 500, headers, body: JSON.stringify({ error: "Elevate subscription sync failed, retry" }) };
+      if (er2 && er2.error) return { statusCode: 500, headers, body: JSON.stringify({ error: "Əlevate subscription sync failed, retry" }) };
       return { statusCode: 200, headers, body: JSON.stringify({ received: true, elevate: true }) };
     }
     if (type === "customer.subscription.updated" || (type === "customer.subscription.deleted" && (obj.metadata || {}).kind === "voice")) {
@@ -282,7 +282,7 @@ exports.handler = async function (event) {
     // ── Əlevate AI: monthly plan or voice credit pack ──
     if (type === "checkout.session.completed" && (obj.metadata || {}).product === "ELEVATE") {
       const er3 = await require("./lib/elevate-billing").onCheckout(obj);
-      if (er3 && er3.error) return { statusCode: 500, headers, body: JSON.stringify({ error: "Elevate activation failed, retry" }) };
+      if (er3 && er3.error) return { statusCode: 500, headers, body: JSON.stringify({ error: "Əlevate activation failed, retry" }) };
       return { statusCode: 200, headers, body: JSON.stringify({ received: true, elevate: !!(er3 && er3.ok) }) };
     }
 

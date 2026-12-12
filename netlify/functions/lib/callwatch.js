@@ -1,11 +1,11 @@
 "use strict";
-// CALLER SAFETY NET (Tony, Dec 10 2026): when someone calls Elevate (912-914-2166) and Tony has not responded
-// within 10 minutes of the call ending, Elevate phones Tony on his direct line (470-453-1616) and tells him who
+// CALLER SAFETY NET (Tony, Dec 10 2026): when someone calls Əlevate (912-914-2166) and Tony has not responded
+// within 10 minutes of the call ending, Əlevate phones Tony on his direct line (470-453-1616) and tells him who
 // called and what they wanted, in her warm voice. OWNER ONLY: the number it calls comes from settings, never from
 // a request; the webhook only answers Twilio's signed requests; nothing here is reachable by a customer.
 //
 // "Responded" means any one of:
-//   - the callback item this puts on Tony's list is marked done (deleted), by him or by Elevate when he asks
+//   - the callback item this puts on Tony's list is marked done (deleted), by him or by Əlevate when he asks
 //   - the callback saved on the call is marked done or cancelled in the dashboard
 //   - a call (or text, when the call had no booking) went from our Twilio numbers to the caller after the call ended
 //   - Tony pressed 1 on the alert call
@@ -56,7 +56,7 @@ function whoLine(d) { return d.name ? d.name + (d.company ? " from " + d.company
 // Her words on the phone. Warm, short, ends with a clear way out.
 function speech(d) {
   const num = phoneSay(d.number);
-  return "Hi Tony, it's Elevate. I'm sorry to ring you, I just don't want anyone waiting on you. " +
+  return "Hi Tony, it's Əlevate. I'm sorry to ring you, I just don't want anyone waiting on you. " +
     "At " + (d.at || "a little while ago") + ", " + whoLine(d) + " called the main line, and it's been about " + d.minutes + " minutes with no callback. " +
     (d.what ? "Here's what they wanted: " + d.what + ". " : "They didn't leave me any details. ") +
     (num ? "Their number is " + "[[N]]" + ". " : "Their number didn't come through. ") +
@@ -71,7 +71,7 @@ function twimlAlert(d, actionUrl) {
 }
 const twimlSay = function (t) { return '<?xml version="1.0" encoding="UTF-8"?><Response><Say voice="Polly.Joanna-Neural">' + TW.esc(t) + "</Say><Hangup/></Response>"; };
 function smsBody(d) {
-  return "Elevate: " + whoLine(d) + " called the main line at " + (d.at || "earlier") + " and nobody has called back (" + d.minutes + "+ min). " +
+  return "Əlevate: " + whoLine(d) + " called the main line at " + (d.at || "earlier") + " and nobody has called back (" + d.minutes + "+ min). " +
     (d.what ? "They wanted: " + d.what + ". " : "No details left. ") + (d.number ? "Number: " + phoneShow(d.number) + ". " : "") + "Delete the item on your list when it's handled.";
 }
 function listText(d) { return clip("Call back " + (d.name || phoneShow(d.number) || "the caller") + (d.name && d.number ? " " + phoneShow(d.number) : "") + (d.what ? ": " + d.what : ""), 220); }

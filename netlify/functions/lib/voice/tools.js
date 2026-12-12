@@ -6,7 +6,7 @@ const rows = S.rows;
 const PLAYBOOK = require("./playbook.js");
 const BK = require("./book");   // the tenant BOOK engine (Jarvis build, Nov 9, 2026): "complete" is the book's own question list, never a hard-coded field list
 const EC = require("./email-capture");   // spelled-letter assembly: collect treats its _email_candidate as ground truth (Nov 4, 2026)
-// POTENT'S APPROVED COMPANY LINE (Tony, Nov 3, 2026 — his words, verbatim): what Elevate says Potent
+// POTENT'S APPROVED COMPANY LINE (Tony, Nov 3, 2026 — his words, verbatim): what Əlevate says Potent
 // does now. Potent builds software; it no longer runs freight and its box truck is sold, so no Potent
 // surface may present that truck or a freight operation as the business. The stale-copy pattern is the
 // fingerprint of the retired pitch (the for-sale truck, "business supply deliveries"); it gates ONLY
@@ -14,7 +14,7 @@ const EC = require("./email-capture");   // spelled-letter assembly: collect tre
 // are their own facts and are never filtered.
 const POTENT_COMPANY_LINE = "Potent builds POTENT OS and Elevate — software that runs trucking companies: dispatch, drivers, the whole operation.";
 const POTENT_STALE_COPY = /16[-\s]?(ft|foot|feet)\b|box truck|supply deliveries/i;
-const ALERT_MAIL = require("./alert-mail");   // the full Elevate design for owner alert emails (standalone module: no require cycle with owner-report.js)
+const ALERT_MAIL = require("./alert-mail");   // the full Əlevate design for owner alert emails (standalone module: no require cycle with owner-report.js)
 const CALL_LANGS = { en: "English", es: "Spanish", pt: "Portuguese", kk: "Kazakh", ru: "Russian", fr: "French", zh: "Chinese (Mandarin)", ko: "Korean", vi: "Vietnamese", ar: "Arabic", hi: "Hindi", ht: "Haitian Creole", pl: "Polish", de: "German" };
 // The speech engine sometimes turns a stray English syllable into a foreign word ("Ja.", "bien", "anhelo"). Switching the whole call's language on that is how an English call ended in Spanish.
 // Switch only on real evidence in what the caller said: an explicit request, two or more words of that language, or that language's own script.
@@ -125,7 +125,7 @@ async function callerConfirmed(ctx) {
   return t.some(function (x) { return String(x.created_at) >= String(q.created_at) && AFFIRM.test(x.text) && !NEG.test(x.text); });
 }
 async function suppressed(orgId, phone) { return rows(await B.sb("voice_suppression_records?org_id=eq." + orgId + "&phone=eq." + encodeURIComponent(phone || "x") + "&select=id&limit=1")).length > 0; }
-// EVERY owner email carries the full Elevate design (Tony, Nov 1–2, 2026 — stated three times).
+// EVERY owner email carries the full Əlevate design (Tony, Nov 1–2, 2026 — stated three times).
 // Callers that already built design html (the end-of-call report in owner-report.js) pass it through
 // unchanged; every other sender — present and future — gets the alert design rendered HERE, at the
 // one choke point they all flow through, from its own subject + text. There is no text-only path.
@@ -717,7 +717,7 @@ const TOOLS = {
     let row = rows(ins)[0]; if (!row) row = rows(await B.sb("voice_bookings?org_id=eq." + ctx.orgId + "&idem_key=eq." + encodeURIComponent(idem) + "&select=*&limit=1"))[0];
     if (!row) return { ok: false, error: "save_failed" };
     await S.patchSession(ctx.orgId, ctx.session.id, { confirmed_by_caller: true, outcome: "booking_requested" });
-    // No owner email here (Tony, Nov 1, 2026: EVERY owner email is the full Elevate design or it
+    // No owner email here (Tony, Nov 1, 2026: EVERY owner email is the full Əlevate design or it
     // does not go out). The old plain "New voice booking request" stub is gone: this request's
     // facts ride in the ONE full-design owner call report sent at call end (owner-report.js).
     return { ok: true, booking_id: row.id, reference: row.reference, status: row.status, ready_to_confirm: !reason, say: reason ? "Saved as a REQUEST that a person will review. It is not confirmed." : "Saved. Next call confirm_eligible_booking." };
@@ -1026,11 +1026,11 @@ const TOOLS = {
       out = { ok: true, end_call: true, say: "Say ONE short, warm goodbye line now, then stop talking. The call ends right after." };
     } else if (a && a.kind === "do_not_contact") {
       await S.patchSession(ctx.orgId, ctx.session.id, { outcome: "ended_do_not_contact" });
-      await notifyOwner(ctx.orgId, "Call ended by Elevate (number on do-not-contact list)", "Caller " + (ctx.session.from_number || "unknown") + ". Reason: " + clip(a.reason, 200) + ". See the transcript in Calls.");
+      await notifyOwner(ctx.orgId, "Call ended by Əlevate (number on do-not-contact list)", "Caller " + (ctx.session.from_number || "unknown") + ". Reason: " + clip(a.reason, 200) + ". See the transcript in Calls.");
       out = { ok: true, end_call: true, say: "Say ONE short, calm goodbye line now (no lecture, no apology), then stop talking. The call ends right after." };
     } else {
       await S.patchSession(ctx.orgId, ctx.session.id, { outcome: "ended_abuse" });
-      await notifyOwner(ctx.orgId, "Call ended by Elevate (caller abusive)", "Caller " + (ctx.session.from_number || "unknown") + ". Reason: " + clip(a.reason, 200) + ". See the transcript in Calls.");
+      await notifyOwner(ctx.orgId, "Call ended by Əlevate (caller abusive)", "Caller " + (ctx.session.from_number || "unknown") + ". Reason: " + clip(a.reason, 200) + ". See the transcript in Calls.");
       out = { ok: true, end_call: true, say: "Say ONE short, calm goodbye line now (no lecture, no apology), then stop talking. The call ends right after." };
     }
     const itE1 = ctx.session.intake || {}; itE1._end_done = out; delete itE1._end_claim; ctx.session.intake = itE1;

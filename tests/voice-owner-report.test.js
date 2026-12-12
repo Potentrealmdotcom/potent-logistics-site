@@ -40,7 +40,7 @@ const newSes = (o) => { const s = Object.assign({ id: "5e5e5e5e-0000-4000-8000-"
 const say = (ses, lines) => { lines.forEach((l, ix) => T.voice_transcripts.push({ org_id: ses.org_id, session_id: ses.id, seq: l[2] != null ? l[2] : ix + 1, role: l[0], text: l[1] })); };
 const endViaBridge = async (ses, seconds) => VT.handler({ httpMethod: "POST", headers: { authorization: "Bearer bridgesecret" }, body: JSON.stringify({ action: "end", session_id: ses.id, reason: "hangup", seconds: seconds != null ? seconds : 95 }) });
 const ownerMail = () => EXT.mail.filter(m => (m.to || []).includes("owner@potent.test"));
-const reports = () => ownerMail().filter(m => /^Elevate call:/.test(m.subject || ""));
+const reports = () => ownerMail().filter(m => /^Əlevate call:/.test(m.subject || ""));
 const hook = async (a, params) => { const url = "https://hooks.test/voice?a=" + a; const sig = TW.signature("twtoken", url, params); const body = Object.keys(params).map(k => k + "=" + encodeURIComponent(params[k])).join("&"); return WH.handler({ httpMethod: "POST", headers: { "x-twilio-signature": sig }, body: body, queryStringParameters: { a: a }, rawQuery: "a=" + a }); };
 
 (async () => {
@@ -59,12 +59,12 @@ const hook = async (a, params) => { const url = "https://hooks.test/voice?a=" + 
   ok(JSON.parse(r.body).ok, "bridge end accepted");
   ok(reports().length === 1, "exactly one every-call report email for the booked call");
   const rep1 = reports()[0];
-  ok(rep1.subject === "Elevate call: Booked — Pat Lee", "report subject: outcome + caller, distinct from outcome notices");
+  ok(rep1.subject === "Əlevate call: Booked — Pat Lee", "report subject: outcome + caller, distinct from outcome notices");
   ok(rep1.text.includes("FULL TRANSCRIPT") && rep1.text.includes("PV-TEST1") && rep1.text.includes("$400.00"), "report carries the booking reference and the quote");
   ok(rep1.html.includes("PV-TEST1") && rep1.html.includes("PL-1"), "summary card carries the booking reference AND the job reference");
   ok(rep1.text.indexOf("I need tile moved") < rep1.text.indexOf("Thanks for calling") && rep1.text.indexOf("Thanks for calling") < rep1.text.indexOf("Yes, book it."), "transcript lines are in seq order, not insertion order");
   const hit1 = caps.slice(c0);
-  ok(hit1.length === 2 && hit1.every(h => h.payload.title === "Elevate just took a call" && h.payload.url === "/voice/"), "push went to exactly the owner's two devices");
+  ok(hit1.length === 2 && hit1.every(h => h.payload.title === "Əlevate just took a call" && h.payload.url === "/voice/"), "push went to exactly the owner's two devices");
   ok(hit1.every(h => ["https://push.test/owner", "https://push.test/legacy"].includes(h.endpoint)), "push targets: org owner row + platform-owner legacy row — not dispatch, not the other org, not other staff");
   ok(/Booked: Atlanta → Marietta/.test(hit1[0].payload.body) && hit1[0].payload.body.includes("$400.00"), "push body is the one-line outcome");
   r = await endViaBridge(s1, 125);
@@ -88,9 +88,9 @@ const hook = async (a, params) => { const url = "https://hooks.test/voice?a=" + 
   await endViaBridge(s3, 30);
   const newMail = ownerMail().slice(m0);
   ok(newMail.filter(m => /^Unfinished call saved/.test(m.subject)).length === 1, "safety net still sends its own email, once");
-  ok(newMail.filter(m => /^Elevate call:/.test(m.subject)).length === 1, "report email also sent, once — and it is not a copy of the net's email");
+  ok(newMail.filter(m => /^Əlevate call:/.test(m.subject)).length === 1, "report email also sent, once — and it is not a copy of the net's email");
   ok(T.voice_callbacks.some(c => c.session_id === s3.id), "safety net saved the callback");
-  ok(/Callback saved/.test(newMail.find(m => /^Elevate call:/.test(m.subject)).subject), "the report sees the final outcome the net set (callback)");
+  ok(/Callback saved/.test(newMail.find(m => /^Əlevate call:/.test(m.subject)).subject), "the report sees the final outcome the net set (callback)");
 
   // ── 4. Blocked + declined: 'could not take' email + report, and NO callback was forced ──
   m0 = ownerMail().length;
@@ -99,7 +99,7 @@ const hook = async (a, params) => { const url = "https://hooks.test/voice?a=" + 
   await endViaBridge(s4, 60);
   const nm4 = ownerMail().slice(m0);
   ok(nm4.filter(m => /^Job we could not take/.test(m.subject)).length === 1, "blocked+declined outcome email fired once");
-  ok(nm4.filter(m => /^Elevate call: Could not take it/.test(m.subject)).length === 1, "report email fired once with the declined outcome");
+  ok(nm4.filter(m => /^Əlevate call: Could not take it/.test(m.subject)).length === 1, "report email fired once with the declined outcome");
   ok(!T.voice_callbacks.some(c => c.session_id === s4.id), "no callback saved for a caller who declined");
 
   // ── 5. Bridge died: the Twilio status callback is the backstop and reports exactly once ──
@@ -107,10 +107,10 @@ const hook = async (a, params) => { const url = "https://hooks.test/voice?a=" + 
   const s5 = newSes({ provider_call_id: "CA9551", intake: { customer_name: "Sam Poe" } });
   say(s5, [["caller", "Need a pickup tomorrow"], ["agent", "I can help with that."]]);
   await hook("status", { CallSid: "CA9551", CallStatus: "completed", CallDuration: "80" });
-  ok(ownerMail().slice(m0).filter(m => /^Elevate call:/.test(m.subject)).length === 1, "status callback reported the orphaned session");
+  ok(ownerMail().slice(m0).filter(m => /^Əlevate call:/.test(m.subject)).length === 1, "status callback reported the orphaned session");
   ok(ownerMail().slice(m0)[0].text.includes("Need a pickup tomorrow"), "backstop report still carries the full transcript");
   await hook("status", { CallSid: "CA9551", CallStatus: "completed", CallDuration: "80" });
-  ok(ownerMail().slice(m0).filter(m => /^Elevate call:/.test(m.subject)).length === 1 && caps.length === c0 + 2, "duplicate status delivery: no second email, no second push");
+  ok(ownerMail().slice(m0).filter(m => /^Əlevate call:/.test(m.subject)).length === 1 && caps.length === c0 + 2, "duplicate status delivery: no second email, no second push");
 
   // ── 6. Never connected (rang out): NO report — an email per robocall ring would bury the real ones ──
   m0 = ownerMail().length; c0 = caps.length;
@@ -146,22 +146,22 @@ const hook = async (a, params) => { const url = "https://hooks.test/voice?a=" + 
 
   // ── 9. Callback call: the name lives on the callback record, not the session intake — the report
   // must resolve it from there (it used to print "name not given"), and the email must be multipart:
-  // the plain-text part unchanged, plus the approved ƏLEVATE HTML design with hosted image URLs ──
+  // the plain-text part unchanged, plus the approved Əlevate HTML design with hosted image URLs ──
   const s9 = newSes({ outcome: "callback", intake: {}, seconds: 69, started_at: "2026-10-29T17:17:00.000Z", from_number: "+14704531616" });
   T.voice_callbacks.push({ id: "cb9", org_id: OA, session_id: s9.id, name: "Anthony Mendes", phone: "+14704531616", reason: "Caller requested to speak to a real person.", status: "open" });
   T.voice_handoffs.push({ id: "ho9", org_id: OA, session_id: s9.id, status: "callback", reason: "transfer not answered" });
   say(s9, [["caller", "Can I talk to a person?"], ["agent", "I can definitely help with that. What were you hoping to discuss?"], ["caller", "Yes, it's Anthony Mendes."]]);
   const rep9 = await OR.buildReport(OA, s9);
-  ok(rep9.subject === "Elevate call: Callback saved — Anthony Mendes", "callback report names the caller from the callback record, not 'name not given'");
+  ok(rep9.subject === "Əlevate call: Callback saved — Anthony Mendes", "callback report names the caller from the callback record, not 'name not given'");
   ok(!/name not given/.test(rep9.text) && rep9.text.includes("Anthony Mendes"), "text part carries the resolved name too");
-  ok(rep9.html.includes("ƏLEVATE") && rep9.html.includes("She answers. She books. She follows up."), "html part carries the Elevate header with the upside-down e");
+  ok(rep9.html.includes("Əlevate") && rep9.html.includes("She answers. She books. She follows up."), "html part carries the Əlevate header with the upside-down e");
   ok(rep9.html.includes("https://potentoperations.netlify.app/voice/img/elevate-mail/coin-banner.png"), "html hero is the hosted coin-editions banner URL");
   ok(rep9.html.includes("https://potentoperations.netlify.app/voice/img/elevate-mail/mouth.png") && rep9.html.includes("Here&rsquo;s what she said"), "html transcript section carries the hosted pink-diamond mouth");
   ok(rep9.html.includes("https://potentoperations.netlify.app/voice/img/elevate-mail/globe.png") && rep9.html.includes("no marketing, just the call"), "html footer carries the hosted gold globe and the no-marketing line");
   ok(rep9.html.includes("Callback saved") && rep9.html.includes("(470) 453-1616") && rep9.html.includes("1 min 9 sec"), "summary card: outcome badge, formatted number, length");
   ok(rep9.html.includes("Thu, Oct 29, 2026") && rep9.html.includes("1:17 PM"), "summary card: the call's date and time");
   ok(rep9.html.includes("Callback saved — someone will call back on the number they confirmed."), "summary card: next step derived from the saved callback");
-  ok(rep9.html.includes("Can I talk to a person?") && rep9.html.includes("VIEW IN YOUR ELEVATE DASHBOARD") && rep9.html.includes('href="https://potentoperations.netlify.app/voice/"'), "html carries the transcript lines and the dashboard button");
+  ok(rep9.html.includes("Can I talk to a person?") && rep9.html.includes("VIEW IN YOUR Əlevate DASHBOARD") && rep9.html.includes('href="https://potentoperations.netlify.app/voice/"'), "html carries the transcript lines and the dashboard button");
   ok(rep9.html.includes("Session " + s9.id.slice(0, 8)) && rep9.html.includes("POTENT Logistics"), "footer session line uses the real session id and the org's own name");
   const s10 = newSes({ outcome: "callback", intake: {} });
   T.voice_callbacks.push({ id: "cb10", org_id: OA, session_id: s10.id, name: "Anthony Mendes", phone: "+14704531616", reason: "Asked for a person.", status: "open" });
@@ -179,7 +179,7 @@ const hook = async (a, params) => { const url = "https://hooks.test/voice?a=" + 
   T.voice_callbacks.push({ id: "cb11", org_id: OA, session_id: s11.id, name: "Tony", phone: "+14704531616", reason: "Take payment for PV-261101-YSGA", status: "open" });
   say(s11, [["agent", "Your booking is confirmed! To lock it in, I can take your card right now, over the phone keypad."], ["caller", "I'll take care of the payment after"]]);
   const rep11 = await OR.buildReport(OA, s11);
-  ok(rep11.subject === "Elevate call: Booked — Tony", "deferred booking: the report subject outcome is Booked");
+  ok(rep11.subject === "Əlevate call: Booked — Tony", "deferred booking: the report subject outcome is Booked");
   ok(rep11.html.includes("PV-261101-YSGA") && rep11.html.includes("PL-261101-SKKL"), "summary card carries the booking reference AND the job reference (they were nowhere in the email before)");
   ok(rep11.html.includes("1200 Peachtree Street, Atlanta") && rep11.html.includes("500 Roswell Street, Marietta") && rep11.html.includes("2026-11-01") && rep11.html.includes("evening") && rep11.html.includes("$400.00"), "summary card carries the route, the job date/window and the total");
   ok(/Payment deferred on the call/.test(rep11.html) && /Take payment for PV-261101-YSGA/.test(rep11.html), "NEXT STEP tells the payment truth: deferred on the call, owner to take payment");

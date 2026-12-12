@@ -1,6 +1,6 @@
 // Run: node tests/voice-name-spell.test.js
 // NAME-SPELLING FIX (Nov 10, 2026 — Fix 4) — Tony's rule (Oct 29 2026, re-raised
-// Nov 10): Elevate must ASK and CONFIRM a name's spelling when she doesn't know
+// Nov 10): Əlevate must ASK and CONFIRM a name's spelling when she doesn't know
 // it, and confirm spellings generally instead of guessing — a caller's name was
 // captured as "Mendis" when it is MENDES (M-E-N-D-E-S). Code facts on the Fix 3
 // base (HEAD 71c7f962): the prompt's STYLE line said "Spell back phone numbers,

@@ -33,7 +33,7 @@ let n = 0; const ok = (c, m) => { assert(c, m); n++; };
   }
   // ── desktop, map home ──
   let { page, errs, db, calls, ctx } = await open();
-  ok(/ƏLEVATE/.test(await page.textContent("header .logo")), "name stays Əlevate: " + await page.textContent("header"));
+  ok(/Əlevate/.test(await page.textContent("header .logo")), "name stays Əlevate: " + await page.textContent("header"));
   ok((await page.textContent(".mark")) === "Ə", "upside-down e mark is kept");
   ok(/YOUR WORLD. OFFLINE & ONLINE./.test(await page.textContent("header .logo small")), "tagline shown");
   await page.waitForFunction(() => document.querySelectorAll("#map path.c").length === 2);

@@ -1,6 +1,6 @@
 "use strict";
 // Run: node tests/voice-owner-alert-mail.test.js
-// EVERY owner email carries the full Elevate design (Tony, Nov 1–2, 2026 — the Nov 1 push designed only
+// EVERY owner email carries the full Əlevate design (Tony, Nov 1–2, 2026 — the Nov 1 push designed only
 // the end-of-call report; the safety-net "Unfinished call saved" alert still arrived as bare text on
 // Nov 2, session 86ac437e). The fix lives at the choke point: notifyOwner renders lib/voice/alert-mail.js
 // whenever a caller did not supply html. This suite proves the design, the facts, the passthrough for
@@ -19,15 +19,15 @@ const { EXT } = M;
 (async () => {
   const T = require("../netlify/functions/lib/voice/tools.js");
   const AM = require("../netlify/functions/lib/voice/alert-mail.js");
-  const DESIGN = [/ƏLEVATE/, /coin-banner-email\.gif/, /mouth\.png/, /globe\.png/, /VIEW IN YOUR ELEVATE DASHBOARD/, /#FFFF00/, /POTENT/];
+  const DESIGN = [/Əlevate/, /coin-banner-email\.gif/, /mouth\.png/, /globe\.png/, /VIEW IN YOUR Əlevate DASHBOARD/, /#FFFF00/, /POTENT/];
   const hasDesign = function (html) { return DESIGN.every(function (re) { return re.test(html || ""); }); };
 
   // (a) notifyOwner WITHOUT html: the mail that leaves carries the full design, addressed to the owner
   EXT.mail.length = 0;
-  await T.notifyOwner("org1", "Job we could not take", "A job came in that Elevate could not take.\nCaller: Sam (+15551234567).\nReason: over the weight limit.");
+  await T.notifyOwner("org1", "Job we could not take", "A job came in that Əlevate could not take.\nCaller: Sam (+15551234567).\nReason: over the weight limit.");
   let m = EXT.mail[EXT.mail.length - 1];
   ok(m && (m.to || []).includes("owner@acme.test") && m.subject === "Job we could not take", "the alert still goes to the org's owner with its subject");
-  ok(hasDesign(m.html), "notifyOwner without html: the html part carries the full Elevate design (header, coin banner, mouth, globe, dashboard button, palette, POTENT footer)");
+  ok(hasDesign(m.html), "notifyOwner without html: the html part carries the full Əlevate design (header, coin banner, mouth, globe, dashboard button, palette, POTENT footer)");
   ok(/Acme Trucking LLC/.test(m.html), "the footer carries the org name from the org record (tenant-generic, not hard-coded)");
   ok(m.text && /could not take/.test(m.text), "the plain-text part is unchanged for clients that show text");
 
@@ -46,11 +46,11 @@ const { EXT } = M;
   ok(m.html === "<html>THE REPORT'S OWN DESIGN</html>", "notifyOwner with explicit html passes it through unchanged (owner-report behavior untouched)");
 
   // (d) Tony's Nov 2 unfinished call, rebuilt exactly as the safety net sent it — now in the full design
-  const fixture = "A call ended before Elevate finished collecting the details, so nothing was booked. What she had: Caller: Tony (+14704531616). Pickup: 1200 Peachtree Street, Atlanta, GA. Drop-off: 500 Roswell Street, Marietta, GA. 5 pieces. Total weight: 500 lb. Freight: cloting. Still missing: service date. Session 86ac437e-e38a-4ddc-8da2-f6adce33268e. Saved on the dashboard under Calls so you can follow up — she never throws a partial call away.";
+  const fixture = "A call ended before Əlevate finished collecting the details, so nothing was booked. What she had: Caller: Tony (+14704531616). Pickup: 1200 Peachtree Street, Atlanta, GA. Drop-off: 500 Roswell Street, Marietta, GA. 5 pieces. Total weight: 500 lb. Freight: cloting. Still missing: service date. Session 86ac437e-e38a-4ddc-8da2-f6adce33268e. Saved on the dashboard under Calls so you can follow up — she never throws a partial call away.";
   EXT.mail.length = 0;
   await T.notifyOwner("org1", "Unfinished call saved", fixture);
   m = EXT.mail[EXT.mail.length - 1];
-  ok(hasDesign(m.html), "the Nov 2 'Unfinished call saved' alert now renders in the full Elevate design");
+  ok(hasDesign(m.html), "the Nov 2 'Unfinished call saved' alert now renders in the full Əlevate design");
   ["Tony (+14704531616)", "1200 Peachtree Street, Atlanta, GA", "500 Roswell Street, Marietta, GA", "5 pieces", "500 lb", "cloting", "Still missing: service date"].forEach(function (fact) { ok(m.html.indexOf(fact) >= 0, "the design carries the fact: " + fact); });
   ok(/Session 86ac437e/.test(m.html), "the footer carries the session prefix lifted from the alert text, like the call report's footer");
 

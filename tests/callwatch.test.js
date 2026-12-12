@@ -1,5 +1,5 @@
 // Run: node tests/callwatch.test.js
-// CALLER SAFETY NET (Dec 10 2026): 10 minutes after a call to the Elevate line ends with no response from Tony, Elevate phones him.
+// CALLER SAFETY NET (Dec 10 2026): 10 minutes after a call to the Əlevate line ends with no response from Tony, Əlevate phones him.
 process.env.TWILIO_ACCOUNT_SID = "ACtest"; process.env.TWILIO_AUTH_TOKEN = "tok"; process.env.CALLWATCH_WEBHOOK_URL = "https://hooks.test/cw";
 const assert = require("assert"); let n = 0; const ok = (c, m) => { assert(c, m); console.log("ok -", m); n++; };
 const W = require("../netlify/functions/lib/callwatch.js");
@@ -14,7 +14,7 @@ ok(d1.name === "Dana Ortiz" && d1.what.indexOf("40 pallets") > 0 && d1.number ==
 ok(W.describe(sess({ intake: {} }), []).what === "the call ended as: callback", "describe: falls back to the outcome, never invents");
 ok(W.describe(sess({ intake: {}, outcome: "info_only" }), []).what === "", "describe: nothing known = empty, said as missing");
 const sp = W.speech(d1);
-ok(/Hi Tony, it's Elevate/.test(sp) && /Dana Ortiz from Ortiz Tile/.test(sp) && /10 minutes/.test(sp) && /press 1/.test(sp), "her words: warm, names the caller, says 10 minutes, offers press 1");
+ok(/Hi Tony, it's Əlevate/.test(sp) && /Dana Ortiz from Ortiz Tile/.test(sp) && /10 minutes/.test(sp) && /press 1/.test(sp), "her words: warm, names the caller, says 10 minutes, offers press 1");
 ok(/didn't leave me any details/.test(W.speech(W.describe(sess({ intake: {}, outcome: "info_only" }), []))), "her words: says plainly when there were no details");
 const tw = W.twimlAlert(Object.assign({}, d1, { what: "<script>x</script> & more" }), "https://hooks.test/cw?a=key&s=1");
 ok(tw.indexOf("<script>") < 0 && /&lt;script&gt;/.test(tw) && /say-as interpret-as="telephone">770 555 0100/.test(tw) && /<Gather input="dtmf" numDigits="1"/.test(tw) && /<Redirect/.test(tw), "twiml: caller words are escaped, number is read as a phone number, Gather then Redirect");
@@ -22,7 +22,7 @@ ok(/Dana Ortiz/.test(W.smsBody(d1)) && /\(770\) 555-0100/.test(W.smsBody(d1)) &&
 
 // which calls are watched
 const own = W.last10; const OWN = ["4704531616", "9129142166"];
-ok(W.watchable(sess(), "+19129142166", OWN), "a normal inbound call to the Elevate line is watched");
+ok(W.watchable(sess(), "+19129142166", OWN), "a normal inbound call to the Əlevate line is watched");
 ok(!W.watchable(sess({ from_number: "+14704531616" }), "+19129142166", OWN), "Tony calling his own line is not a waiting caller");
 ok(!W.watchable(sess({ to_number: "+17705550999" }), "+19129142166", OWN), "calls to any other number are not watched");
 ok(!W.watchable(sess({ direction: "outbound" }), "+19129142166", OWN) && !W.watchable(sess({ state: "rejected" }), "+19129142166", OWN) && !W.watchable(sess({ seconds: 0 }), "+19129142166", OWN) && !W.watchable(sess({ ended_at: null }), "+19129142166", OWN), "outbound, rejected, zero-second and unfinished calls are not watched");
@@ -44,7 +44,7 @@ function world(o) {
   let w = world(); w.now = T0 + 90000 + 5 * MIN; let r = await W.sweep(w.d);
   ok(r.listed === 1 && w.items["call-11111111"] && /^Call back Dana Ortiz/.test(w.items["call-11111111"].text) && w.calls.length === 0, "5 minutes in: a callback item is on Tony's list, no call yet");
   w.now = T0 + 90000 + 10 * MIN; r = await W.sweep(w.d);
-  ok(r.called === 1 && w.calls.length === 1, "10 minutes after the call ended with no response: Elevate calls Tony");
+  ok(r.called === 1 && w.calls.length === 1, "10 minutes after the call ended with no response: Əlevate calls Tony");
   r = await W.sweep(w.d); await W.sweep(w.d);
   ok(w.calls.length === 1, "once per call: later sweeps never call again");
 
@@ -82,7 +82,7 @@ function world(o) {
   let sbCalls = []; const sb = async (p, o) => { sbCalls.push(p + (o && o.method ? " " + o.method : "")); if (/^voice_sessions/.test(p)) return { ok: true, data: [sess()] }; if (/^voice_callbacks/.test(p)) return { ok: true, data: [] }; return { ok: true, data: [] }; };
   let claims = [], texts = []; const deps = { sb, claim: async (s, k) => { if (claims.indexOf(k) >= 0) return false; claims.push(k); return true; }, text: async (to, b) => { texts.push([to, b]); } };
   let res = await H.handler(mk({ a: "twiml", s: sid }, {}), {}, deps);
-  ok(res.statusCode === 200 && /Hi Tony, it(&apos;|')s Elevate/.test(res.body) && /action="https:\/\/hooks.test\/cw\?a=key&amp;s=/.test(res.body), "answered: she tells him who called and what they wanted");
+  ok(res.statusCode === 200 && /Hi Tony, it(&apos;|')s Əlevate/.test(res.body) && /action="https:\/\/hooks.test\/cw\?a=key&amp;s=/.test(res.body), "answered: she tells him who called and what they wanted");
   res = await H.handler({ httpMethod: "POST", queryStringParameters: { a: "twiml", s: sid }, body: "", headers: { "x-twilio-signature": "forged" } }, {}, deps);
   ok(res.statusCode === 403, "a request without a real Twilio signature is refused");
   res = await H.handler(mk({ a: "twiml", s: "not-a-uuid" }, {}), {}, deps); ok(res.body === "<Response/>", "a bad call id gets nothing");
@@ -98,6 +98,6 @@ function world(o) {
   await H.handler(mk({ a: "status", s: sid }, { CallStatus: "completed" }), {}, deps);
   ok(texts.length === 1, "he picked up and the call completed: no extra text");
   const sbOther = async (p) => ({ ok: true, data: [] });
-  res = await H.handler(mk({ a: "twiml", s: sid }, {}), {}, Object.assign({}, deps, { sb: sbOther })); ok(res.body === "<Response/>", "a session that is not on the Elevate line is never read out");
+  res = await H.handler(mk({ a: "twiml", s: sid }, {}), {}, Object.assign({}, deps, { sb: sbOther })); ok(res.body === "<Response/>", "a session that is not on the Əlevate line is never read out");
   console.log("\nPASS: " + n + " assertions");
 })().catch((e) => { console.log("FAIL:", e.message); process.exit(1); });

@@ -21,7 +21,7 @@ insert into public.owner_list_items(id,owner_key,bucket,plain,why,keeper,ask,ref
 ('w-3','owner','working','Keep the Room and door healthy after each deploy.',null,'BASTIDOR',null,'Deploys',3),
 ('w-4','owner','working','Hold the Georgia gold map and research as the seed for the scanning tech.',null,'VÉU',null,'Gold + charity vision',4),
 ('w-5','owner','working','Keep the GODMODE money wall reading today''s Stripe total.',null,'COFRE',null,'Money wall',5),
-('w-6','owner','working','Tony''s weekly schedule and list live in his owner profile so Elevate knows his week.',null,'MEMÓRIA',null,'Owner profile',6),
+('w-6','owner','working','Tony''s weekly schedule and list live in his owner profile so Əlevate knows his week.',null,'MEMÓRIA',null,'Owner profile',6),
 ('w-7','owner','working','Plan the Master World (Voice, Mind, Ghost); building waits for your answers.',null,'SOMBRA',null,'Master World',7),
 ('w-8','owner','working','After the 3 test calls: clean the old physical-service wording out of the voice files and four pages.',null,'CIFRA',null,'Business-model cleanup',8),
 ('w-9','owner','working','Bodega step 3: size reader plus the model-pick pictures (held for your OK).',null,'ELO',null,'Bodega',9),

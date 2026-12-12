@@ -1,7 +1,7 @@
 "use strict";
 // WORKER v1 — GRIFFIN, the legworker (master list §2I.2 / §2I.4, Nov 8, 2026).
 //
-// THE SPLIT: Elevate is the TALKER — she captures conversationally and never waits on a check.
+// THE SPLIT: Əlevate is the TALKER — she captures conversationally and never waits on a check.
 // Griffin is the WORKER behind her: when she hands over a confirmed job (confirm_job_packet),
 // the bridge fires ONE worker_run and the pipeline below finishes the booking server-side —
 // verification, availability, the single booking save — while she keeps talking. The outcome
