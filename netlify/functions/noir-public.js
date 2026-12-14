@@ -16,11 +16,13 @@ async function loadFleet(sb) {
   try { const r = await sb("noir_vehicles?select=*&order=sort.asc"); if (r.ok && Array.isArray(r.data) && r.data.length) return { fleet: r.data, live: true }; } catch (e) { }
   return { fleet: N.FLEET_SEED, live: false };
 }
+// Tony's package numbers (full-day price, mileage cap, overage rate, date-night price) live in his open decisions; only what he has answered is ever shown.
+async function loadSettings(sb) { try { const r = await sb("noir_open_decisions?select=key,answer"); return N.packageSettings(r.ok && Array.isArray(r.data) ? r.data : []); } catch (e) { return N.packageSettings([]); } }
 exports.handler = async function (event, ctx, deps) {
   deps = deps || {}; const sb = deps.sb || B.sb, now = deps.now || new Date().toISOString();
   if (event.httpMethod === "GET") {
     const f = await loadFleet(sb);
-    return B.J(200, { ok: true, brand: N.BRAND, fleet: f.fleet.map(pub), bookingsOpen: f.live, limits: { maxAdvanceDays: N.LIMITS.maxAdvanceDays, minLeadMin: N.LIMITS.minLeadMin, maxPassengers: N.LIMITS.maxPassengers }, tz: N.TZ_DEFAULT });
+    return B.J(200, { ok: true, brand: N.BRAND, fleet: f.fleet.map(pub), bookingsOpen: f.live, packages: await (async function () { const st = await loadSettings(sb); return { dateNightPrice: st.dateNightPrice, dayPrice: st.dayPrice, dayMiles: st.dayMiles, dayOverPerMile: st.dayOverPerMile, dayMaxHours: st.dayMaxHours, dayTerms: N.dayTerms(st) }; })(), limits: { maxAdvanceDays: N.LIMITS.maxAdvanceDays, minLeadMin: N.LIMITS.minLeadMin, maxPassengers: N.LIMITS.maxPassengers }, tz: N.TZ_DEFAULT });
   }
   if (event.httpMethod !== "POST") return B.J(405, { ok: false });
   const ip = String((event.headers || {})["x-nf-client-connection-ip"] || (event.headers || {})["x-forwarded-for"] || "x").split(",")[0].trim();
@@ -62,6 +64,22 @@ exports.handler = async function (event, ctx, deps) {
     const bid = Array.isArray(r.data) && r.data[0] ? r.data[0].id : null;
     await BM.send(BM.noirRide(bk, { id: bid, status: st.status, note: st.note, vehicle: f.fleet.find(function (v) { return v.id === st.vehicle_id; }) }), deps);
     return B.J(200, { ok: true, id: bid, status: st.status, note: st.note, message: note(st.note) });
+  }
+
+  if (b.action === "datenight" || b.action === "fullday") {      // the two package types: one booking each, held on the calendar like any other request
+    const st = await loadSettings(sb), v = b.action === "datenight" ? N.validateDateNight(b, { now }) : N.validateFullDay(b, { now, settings: st });
+    if (!v.ok) return B.J(422, { ok: false, errors: v.errors });
+    if (!f.live) return closed();
+    const bk = v.booking, ex = await sb("noir_bookings?select=*&status=in.(requested,confirmed,assigned,in_progress)&starts_at=lt." + encodeURIComponent(new Date(new Date(bk.endsAt).getTime() + 3600000).toISOString()) + "&ends_at=gt." + encodeURIComponent(new Date(new Date(bk.startsAt).getTime() - 3600000).toISOString()));
+    const existing = ex.ok && Array.isArray(ex.data) ? ex.data : [];
+    if (N.findRiderConflicts(existing, bk.contact.key, bk.startsAt, bk.endsAt).length) return B.J(409, { ok: false, errors: ["You already have a trip at that time."] });
+    const stt = N.initialStatus(bk.klass, f.fleet, existing, bk.startsAt, bk.endsAt);
+    if (stt.note === "time_taken") return B.J(409, { ok: false, errors: ["That time is taken. Pick another."] });
+    const r = await sb("noir_bookings", { method: "POST", prefer: "return=representation", body: { kind: "single", status: stt.status, hold_note: stt.note, vehicle_id: stt.vehicle_id, klass: bk.klass, pickup: bk.pickup, dropoff: bk.dropoff, starts_at: bk.startsAt, ends_at: bk.endsAt, passengers: bk.passengers, contact: bk.contact, contact_key: bk.contact.key, notes: bk.notes } });
+    if (!r.ok) return closed();
+    const bid = Array.isArray(r.data) && r.data[0] ? r.data[0].id : null;
+    await BM.send((b.action === "datenight" ? BM.noirDateNight : BM.noirFullDay)(bk, { id: bid, status: stt.status, note: stt.note, settings: st, vehicle: f.fleet.find(function (x) { return x.id === stt.vehicle_id; }) }), deps);
+    return B.J(200, { ok: true, id: bid, status: stt.status, note: stt.note, message: note(stt.note) + (b.action === "fullday" ? " " + N.dayTerms(st) : "") });
   }
 
   if (b.action === "route") {

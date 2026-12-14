@@ -109,4 +109,29 @@ function noirInterest(c, ctx) {
     next: "Reach out first, as promised on the signup page.", footer: "NOIR waitlist", link: "/noir/admin.html", linkLabel: "OPEN NOIR BOOKINGS"
   };
 }
-module.exports = { ownerEmail, render, send, noirRide, noirRoute, noirInterest, scheduleText, when };
+function priceRow(st, which) {
+  st = st || {};
+  if (which === "date") return st.dateNightPrice ? "$" + st.dateNightPrice + " (package price you set)" : "Not set yet. Set it in your NOIR open decisions (Date night price).";
+  return st.dayPrice ? "$" + st.dayPrice + " per day" : "Not set yet. Set it in your NOIR open decisions (Full day price). The owner calculator suggests one.";
+}
+function noirDateNight(bk, ctx) {
+  ctx = ctx || {}; const c = bk.contact || {}, veh = ctx.vehicle, p = bk.package || {};
+  return {
+    badge: "NOIR · Date night package", subject: "NOIR DATE NIGHT: " + (c.name || "new rider") + " — " + (when(bk.startsAt) || "date TBD"),
+    title: "New NOIR date night package", headline: (bk.pickup || "?") + "  →  " + (p.restaurant || bk.dropoff || "?"), sub: (when(bk.startsAt) || "") + " · dinner " + clock12(p.dinnerFrom) + " to " + clock12(p.dinnerTo) + " · pickup after " + clock12(p.pickupAfter),
+    details: contactLines(c).concat([["Pickup time", clock12(p.pickupTime) + " ET on " + (when(bk.startsAt) || "").split(" ").slice(0, 3).join(" ")], ["Pickup address", bk.pickup], ["Drop-off (restaurant)", bk.dropoff], ["Dinner window", clock12(p.dinnerFrom) + " to " + clock12(p.dinnerTo)], ["Pickup after dinner", clock12(p.pickupAfter) + " from the restaurant"], ["Then home to", p.returnTo], ["Occasion", p.occasion], ["Car class", klassLabel(bk.klass, veh)], ["Guests", bk.passengers], ["Rider notes", p.extra],
+      ["Total", priceRow(ctx.settings, "date")], ["Payment", "None taken. Requests only until every release gate passes."], ["Status", String(ctx.status || "requested") + (ctx.note ? " (" + String(ctx.note).replace(/_/g, " ") + ")" : "")], ["Calendar block", when(bk.startsAt) + " to " + when(bk.endsAt)], ["Reference", ctx.id || null]]),
+    next: "A date package holds the car and driver for the whole evening. Reach out to confirm the restaurant time and pickup-after plan. No payment was taken and no driver was promised.", footer: "NOIR date night" + (ctx.id ? " · " + String(ctx.id).slice(0, 8) : ""), link: "/noir/admin.html", linkLabel: "OPEN NOIR BOOKINGS"
+  };
+}
+function noirFullDay(bk, ctx) {
+  ctx = ctx || {}; const c = bk.contact || {}, veh = ctx.vehicle, p = bk.package || {}, st = ctx.settings || {};
+  return {
+    badge: "NOIR · Full day booking", subject: "NOIR FULL DAY: " + (c.name || "new rider") + " — " + (when(bk.startsAt) || "date TBD"),
+    title: "New NOIR full-day booking", headline: p.hours + " hours · " + (when(bk.startsAt) || ""), sub: (p.occasion ? p.occasion + " · " : "") + "Starts at " + (bk.pickup || "?") + " · " + klassLabel(bk.klass, veh),
+    details: contactLines(c).concat([["Start", when(bk.startsAt)], ["Day length", p.hours + " hours (ends about " + when(bk.endsAt) + ")"], ["Start location", bk.pickup], ["The plan", p.itinerary], ["Ends at", p.endAt], ["Occasion", p.occasion], ["Car class", klassLabel(bk.klass, veh)], ["Passengers", bk.passengers], ["Rider notes", p.extra],
+      ["Daily price", priceRow(st, "day")], ["Included miles", st.dayMiles ? st.dayMiles + " miles" : "Not set yet"], ["Past the cap", st.dayOverPerMile ? "$" + st.dayOverPerMile + " per mile" : "Not set yet"], ["Payment", "None taken. Requests only until every release gate passes."], ["Status", String(ctx.status || "requested") + (ctx.note ? " (" + String(ctx.note).replace(/_/g, " ") + ")" : "")], ["Reference", ctx.id || null]]),
+    next: "A full day holds the car and driver for the whole window. Confirm the plan, the daily price and the mileage cap with the rider. Overage is charged by the mile past the cap. No payment was taken and no driver was promised.", footer: "NOIR full day" + (ctx.id ? " · " + String(ctx.id).slice(0, 8) : ""), link: "/noir/admin.html", linkLabel: "OPEN NOIR BOOKINGS"
+  };
+}
+module.exports = { noirDateNight, noirFullDay, ownerEmail, render, send, noirRide, noirRoute, noirInterest, scheduleText, when };

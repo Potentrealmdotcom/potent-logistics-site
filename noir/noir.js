@@ -3,8 +3,8 @@
   "use strict";
   var API = "/.netlify/functions/noir-public", $ = function (s) { return document.querySelector(s); };
   var TZ = "America/New_York", MONTHS = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"], DOW = ["S","M","T","W","T","F","S"];
-  var cfg = { limits: { maxAdvanceDays: 365, minLeadMin: 60, maxPassengers: 6 }, bookingsOpen: true, luxuryArrives: null }, picked = { book: null, route: null };
-  function minDate(key) { var t = todayET(), a = cfg.luxuryArrives; if (key === "book" && $("#bClass").value === "luxury" && a && a > t) return a; if (key === "route" && $("#rClass").value === "luxury" && a && a > t) return a; return t; }
+  var cfg = { limits: { maxAdvanceDays: 365, minLeadMin: 60, maxPassengers: 6 }, bookingsOpen: true, luxuryArrives: null }, picked = { book: null, route: null, dn: null, fd: null }, CLS = { book: "#bClass", route: "#rClass", dn: "#dClass", fd: "#fClass" };
+  function minDate(key) { var t = todayET(), a = cfg.luxuryArrives; if (CLS[key] && $(CLS[key]).value === "luxury" && a && a > t) return a; return t; }
   function nice(d) { var p = d.split("-"); return MONTHS[+p[1] - 1].charAt(0) + MONTHS[+p[1] - 1].slice(1).toLowerCase() + " " + (+p[2]) + ", " + p[0]; }
 
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -36,7 +36,7 @@
 
   /* ---- tabs ---- */
   function tab(name) {
-    ["book", "route", "fleet", "join"].forEach(function (n) { var on = n === name; $("#p-" + n).hidden = !on; $("#t-" + n).setAttribute("aria-selected", on ? "true" : "false"); });
+    ["book", "route", "dn", "fd", "fleet", "join"].forEach(function (n) { var on = n === name; $("#p-" + n).hidden = !on; $("#t-" + n).setAttribute("aria-selected", on ? "true" : "false"); });
     $("#commuteBanner").hidden = name === "route";   // the banner points at the route tab, so it steps aside once you are there
     try { history.replaceState(null, "", "#" + name); } catch (e) { }
   }
@@ -77,7 +77,7 @@
       post({ action: "preview", klass: $("#rClass").value, rule: rule() }).then(function (j) {
         var el = $("#rPreview"); if (!j.ok) { el.innerHTML = ""; return; }
         var fmt = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-        el.innerHTML = '<li><b>' + j.count + " trips in the next " + j.horizonDays + " days. First ones:</b></li>" + j.occurrences.map(function (o) { return "<li>" + esc(fmt.format(new Date(o.startsAt))) + "</li>"; }).join("");
+        el.innerHTML = '<li><b>' + j.count + " trips in the next " + j.horizonDays + " days. First ones:</b></li>" + (j.occurrences || []).map(function (o) { return "<li>" + esc(fmt.format(new Date(o.startsAt))) + "</li>"; }).join("");
       });
     }, 250);
   }
@@ -87,6 +87,35 @@
     var b = $("#rGo"), out = $("#rMsg"); b.disabled = true; out.innerHTML = "";
     post({ action: "route", website: $("#rHp").value, klass: $("#rClass").value, rule: rule(), pickup: $("#rFrom").value, dropoff: $("#rTo").value, contact: contactOf($("#rName").value, $("#rContact").value) }).then(function (j) {
       b.disabled = false; if (j.ok) show(out, "good", j.message); else show(out, "bad", j.errors || [j.error || "Could not save that. Try again."]);
+    });
+  });
+
+  /* ---- DATE NIGHT ---- */
+  var dp = ""; for (var di = 1; di <= 4; di++) dp += "<option>" + di + "</option>"; $("#dPax").innerHTML = dp; $("#dPax").value = "2";
+  times($("#dTime"), 12, 22); $("#dTime").value = "18:00"; times($("#dDinFrom"), 12, 23); $("#dDinFrom").value = "19:00"; times($("#dDinTo"), 12, 26.5); $("#dDinTo").value = "21:00";
+  $("#dAfter").innerHTML = '<option value="">When dinner ends</option>' + $("#dDinTo").innerHTML; $("#dAfter").value = "";
+  var calDn = calendar($("#calDn"), "dn");
+  $("#dClass").addEventListener("change", function () { var m = minDate("dn"); if (picked.dn && picked.dn < m) picked.dn = null; calDn.redraw(); });
+  $("#dGo").addEventListener("click", function () {
+    var b = $("#dGo"), out = $("#dMsg"); if (!picked.dn) return show(out, "bad", "Pick your date on the calendar first.");
+    b.disabled = true; out.innerHTML = "";
+    post({ action: "datenight", website: $("#dHp").value, date: picked.dn, time: $("#dTime").value, pickup: $("#dFrom").value, restaurant: $("#dRest").value, restaurantAddress: $("#dRestAddr").value, dinnerFrom: $("#dDinFrom").value, dinnerTo: $("#dDinTo").value, pickupAfter: $("#dAfter").value || undefined, returnTo: $("#dRet").value, occasion: $("#dOcc").value, klass: $("#dClass").value, passengers: +$("#dPax").value, notes: $("#dNotes").value, contact: contactOf($("#dName").value, $("#dContact").value) }).then(function (j) {
+      b.disabled = false; if (j.ok) show(out, "good", j.message || "Request received."); else show(out, "bad", j.errors || [j.error || "Could not send that. Try again."]);
+    });
+  });
+
+  /* ---- FULL DAY ---- */
+  var fp = ""; for (var fi = 1; fi <= 6; fi++) fp += "<option>" + fi + "</option>"; $("#fPax").innerHTML = fp;
+  times($("#fTime"), 5, 14); $("#fTime").value = "09:00";
+  function hoursList(max) { var h = ""; for (var n = 4; n <= max; n++) h += '<option value="' + n + '">' + n + " hours</option>"; $("#fHours").innerHTML = h; $("#fHours").value = String(Math.min(8, max)); }
+  hoursList(12);
+  var calFd = calendar($("#calFd"), "fd");
+  $("#fClass").addEventListener("change", function () { var m = minDate("fd"); if (picked.fd && picked.fd < m) picked.fd = null; calFd.redraw(); });
+  $("#fGo").addEventListener("click", function () {
+    var b = $("#fGo"), out = $("#fMsg"); if (!picked.fd) return show(out, "bad", "Pick your day on the calendar first.");
+    b.disabled = true; out.innerHTML = "";
+    post({ action: "fullday", website: $("#fHp").value, date: picked.fd, time: $("#fTime").value, hours: +$("#fHours").value, pickup: $("#fFrom").value, itinerary: $("#fPlan").value, endAt: $("#fEnd").value, occasion: $("#fOcc").value, klass: $("#fClass").value, passengers: +$("#fPax").value, notes: $("#fNotes").value, contact: contactOf($("#fName").value, $("#fContact").value) }).then(function (j) {
+      b.disabled = false; if (j.ok) show(out, "good", j.message || "Request received."); else show(out, "bad", j.errors || [j.error || "Could not send that. Try again."]);
     });
   });
 
@@ -100,6 +129,10 @@
 
   fetch(API).then(function (r) { return r.json(); }).then(function (j) {
     if (!j || !j.ok) return; cfg.limits = j.limits || cfg.limits; cfg.bookingsOpen = j.bookingsOpen;
+    var pk = j.packages || {};   // Tony's package numbers, shown only once he has set them
+    if (pk.dateNightPrice) $("#dPrice").textContent = "Date night package: $" + pk.dateNightPrice + ".";
+    if (pk.dayTerms) $("#fTerms").textContent = pk.dayTerms;
+    if (pk.dayMaxHours) { hoursList(pk.dayMaxHours); }
     if (j.brand) { $("#brandName").textContent = j.brand.name; $("#brandCredit").textContent = j.brand.credit; }
     $("#fleetList").innerHTML = j.fleet.map(function (v) {
       return '<div class="car">' + (v.hero ? '<img class="hero" src="' + esc(v.hero) + '" alt="' + esc(v.name) + (v.color ? ", " + esc(v.color) : "") + '" loading="lazy" />' : "") + '<h3>' + esc(v.name) + (v.year ? " · " + v.year : "") + (v.color ? " · " + esc(v.color) : "") + "</h3><p>" + esc(v.blurb) + '</p><span class="badge' + (v.comingSoon ? " soon" : "") + '">' + (v.comingSoon ? "Coming soon" + (v.arrives ? " · arrives " + nice(v.arrives) : "") : (v.klass === "luxury" ? "Luxury" : "Standard")) + '</span> <a class="vlink" href="car.html?car=' + esc(v.id) + '">WALK AROUND &rsaquo;</a></div>';
@@ -107,6 +140,6 @@
     var lux = j.fleet.filter(function (v) { return v.klass === "luxury" && v.arrives; })[0]; if (lux) { cfg.luxuryArrives = lux.arrives; calBook.redraw(); }
     var soon = j.fleet.filter(function (v) { return v.comingSoon; })[0]; if (soon) { $("#fleetInterest").hidden = false; $("#iGo").dataset.v = soon.id; }
   }).catch(function () { });
-  var h = (location.hash || "").slice(1); if (["book", "route", "fleet", "join"].indexOf(h) >= 0) tab(h);
+  var h = (location.hash || "").slice(1); if (["book", "route", "dn", "fd", "fleet", "join"].indexOf(h) >= 0) tab(h);
   preview();
 })();

@@ -71,7 +71,7 @@ const j = (r) => JSON.parse(r.body);
   const owner = await tk("OWNER-TEST-1", "7.7.7.1"), prev = await tk("PREVIEW-TEST-1", "7.7.7.2");
   const ad = (tok, method, body) => A.handler({ httpMethod: method, headers: tok ? { authorization: "Bearer " + tok } : {}, body: body ? JSON.stringify(body) : undefined }, {}, { sb: db.sb });
   ok((await ad(null, "GET")).statusCode === 403 && (await ad(prev, "GET")).statusCode === 403, "admin: no pass or a preview pass is refused (403)");
-  let a = j(await ad(owner, "GET")); ok(a.ok && a.schemaApplied && a.fleet.length === 2 && a.decisions.length === 8 && a.decisions.every(d => d.answer === null) && a.interestTotal === 1, "admin: Tony sees fleet, bookings, routes, interest, and his 8 open decisions (all unanswered)");
+  let a = j(await ad(owner, "GET")); ok(a.ok && a.schemaApplied && a.fleet.length === 2 && a.decisions.length === N.OPEN_DECISIONS.length && a.decisions.every(d => d.answer === null) && a.interestTotal === 1, "admin: Tony sees fleet, bookings, routes, interest, and his open decisions (the 8 originals plus the 5 package prices) (all unanswered)");
   ok(j(await ad(owner, "POST", { action: "gate", vehicleId: "envista-2024", gate: "insured", value: false })).gates.insured === false, "admin: Tony can untick a gate");
   ok((await ad(owner, "POST", { action: "gate", vehicleId: "envista-2024", gate: "banana", value: true })).statusCode === 422, "admin: unknown gate refused");
   const rid = db.t.noir_bookings[0].id; r = await ad(owner, "POST", { action: "booking", id: rid, to: "confirm" }); ok(r.statusCode === 409 && /no car is cleared/.test(j(r).error), "admin: cannot confirm a trip while no car is cleared and free");

@@ -20,7 +20,9 @@ exports.handler = async function (event, ctx, deps) {
     const bookings = (await q("noir_bookings?select=*&status=neq.cancelled&order=starts_at.asc&limit=200")) || [];
     const routes = (await q("noir_routes?select=id,contact,pickup,dropoff,klass,rule,status,created_at&order=created_at.desc&limit=100")) || [];
     const interest = (await q("noir_interest?select=vehicle_id,kind,created_at&limit=1000")) || [];
-    const dec = (await q("noir_open_decisions?select=*&order=key.asc")) || N.OPEN_DECISIONS.map(function (d) { return Object.assign({ answer: null, answered_at: null }, d); });
+    const decRows = (await q("noir_open_decisions?select=*&order=key.asc")) || [];
+    // any decision the database does not have a row for yet (the new package prices) is still shown, blank, so Tony can answer it
+    const dec = N.OPEN_DECISIONS.map(function (d) { return decRows.find(function (r) { return r.key === d.key; }) || Object.assign({ answer: null, answered_at: null }, d); });
     return B.J(200, { ok: true, schemaApplied: live, brand: N.BRAND, fleet: fleet, bookings: bookings, routes: routes, interestTotal: interest.length, interestByVehicle: interest.reduce(function (m, i) { const k = i.vehicle_id || "launch"; m[k] = (m[k] || 0) + 1; return m; }, {}), decisions: dec });
   }
   if (event.httpMethod !== "POST") return B.J(405, { ok: false });
@@ -39,9 +41,13 @@ exports.handler = async function (event, ctx, deps) {
   }
   if (b.action === "decision") {
     if (!N.OPEN_DECISIONS.some(function (d) { return d.key === b.key; })) return B.J(422, { ok: false });
-    const u = await sb("noir_open_decisions?key=eq." + encodeURIComponent(b.key), { method: "PATCH", prefer: "return=minimal", body: { answer: N.clean(b.answer, 500) || null, answered_at: new Date().toISOString() } });
+    const dd = N.OPEN_DECISIONS.find(function (d) { return d.key === b.key; }), ans = N.clean(b.answer, 500) || null, at = new Date().toISOString();
+    let u = await sb("noir_open_decisions?key=eq." + encodeURIComponent(b.key), { method: "PATCH", prefer: "return=representation", body: { answer: ans, answered_at: at } });
+    // a decision added after the table was first filled has no row yet: create it with Tony's answer (a data row, not a schema change)
+    if (u.ok && Array.isArray(u.data) && u.data.length === 0 && ans) u = await sb("noir_open_decisions", { method: "POST", prefer: "return=minimal", body: { key: b.key, label: dd.label, answer: ans, answered_at: at } });
     return u.ok ? B.J(200, { ok: true }) : B.J(502, { ok: false });
   }
+  if (b.action === "daycalc") return B.J(200, N.dayCalc(b));   // owner calculator: suggests a full-day price and overage rate; saves nothing
   if (b.action === "booking") {
     if (["confirm", "cancel"].indexOf(b.to) < 0) return B.J(422, { ok: false });
     const r = await sb("noir_bookings?id=eq." + encodeURIComponent(b.id) + "&select=*"), bk = r.ok && Array.isArray(r.data) && r.data[0]; if (!bk) return B.J(404, { ok: false });

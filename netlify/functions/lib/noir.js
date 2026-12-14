@@ -32,7 +32,13 @@ const OPEN_DECISIONS = [
   { key: "driver_insurance", label: "Driver insurance verification standard" },
   { key: "payment_provider", label: "Payment provider" },
   { key: "launch_date", label: "Launch date" },
-  { key: "recurring_horizon", label: "How far ahead recurring occurrences are created" }
+  { key: "recurring_horizon", label: "How far ahead recurring occurrences are created" },
+  // the two package types (Tony, Dec 14): the structure is built, the numbers are his. Dollar amounts as plain numbers, e.g. 400.
+  { key: "day_price", label: "FULL DAY: daily price in dollars (from the driver's daily earnings goal + gas + your margin; the owner calculator suggests one)" },
+  { key: "day_included_miles", label: "FULL DAY: miles included in the daily price (the cap)" },
+  { key: "day_overage_per_mile", label: "FULL DAY: charge per mile past the cap, in dollars (e.g. 1.75)" },
+  { key: "day_max_hours", label: "FULL DAY: longest day you will sell, in hours (4 to 12)" },
+  { key: "date_night_price", label: "DATE NIGHT: package price in dollars (pickup, drop-off, wait or return, pickup after)" }
 ];
 
 function dispatchable(v) {
@@ -164,4 +170,83 @@ function initialStatus(klass, fleet, existing, startsAt, endsAt) {
   return { status: "requested", vehicle_id: null, note: any ? "time_taken" : "not_in_service_yet" };
 }
 
-module.exports = { HEROES, ARRIVES, arrivesOn, MARK, BRAND, GATES, FLEET_SEED, OPEN_DECISIONS, LIMITS, TZ_DEFAULT, dispatchable, missingGates, localToUtc, weekday, addDays, validateRule, expandOccurrences, overlaps, findConflicts, findRiderConflicts, availableVehicles, clean, phoneE164, emailOk, contactOf, validateBooking, initialStatus };
+
+// ---- the two package types (Tony, Dec 14, 2026) -------------------------------------------------------------
+// DATE NIGHT: pickup time, drop-off at the restaurant, a dinner window, pickup after. FULL DAY: the car and driver for the day,
+// a daily price built from the driver's earnings goal + gas, a mileage cap, and an overage rate past the cap.
+// Both are stored as ordinary bookings (kind "single") so the calendar, conflict checks, admin and emails all work with no schema change;
+// the structured details are written, readable, into the booking's notes behind a tag. The NUMBERS are Tony's: they live in his open
+// decisions (day_price, day_included_miles, day_overage_per_mile, day_max_hours, date_night_price) and nothing here invents one.
+const PKG_TAG = { date_night: "[DATE NIGHT]", full_day: "[FULL DAY]" };
+function packageOf(notes) { const t = String(notes || ""); if (t.indexOf(PKG_TAG.date_night) === 0) return "date_night"; if (t.indexOf(PKG_TAG.full_day) === 0) return "full_day"; return null; }
+function money0(x) { return "$" + (Math.round(x * 100) / 100).toFixed(2).replace(/\.00$/, ""); }
+function num(v) { const n = parseFloat(String(v == null ? "" : v).replace(/[^0-9.]/g, "")); return isFinite(n) && n > 0 ? n : null; }
+// rows: the noir_open_decisions rows; returns only what Tony has actually set
+function packageSettings(rows) {
+  const a = {}; (rows || []).forEach(function (r) { if (r && r.key && r.answer) a[r.key] = r.answer; });
+  const day = num(a.day_price), miles = num(a.day_included_miles), over = num(a.day_overage_per_mile), hrs = parseInt(a.day_max_hours, 10), dn = num(a.date_night_price);
+  return { dayPrice: day, dayMiles: miles, dayOverPerMile: over, dayMaxHours: Number.isInteger(hrs) && hrs >= 4 && hrs <= 12 ? hrs : null, dateNightPrice: dn };
+}
+function dayTerms(st) {
+  st = st || {};
+  if (st.dayPrice && st.dayMiles && st.dayOverPerMile) return "Your day: " + money0(st.dayPrice) + ", includes " + st.dayMiles + " miles. Past that, " + money0(st.dayOverPerMile) + " per mile.";
+  return "Your day price, the miles it includes, and the per-mile rate past that are confirmed with you before the day is booked.";
+}
+// Owner calculator: suggests the daily price so the day stays profitable. Suggestions only; Tony sets the real numbers.
+// goal = what the driver should earn for the day; gas = included miles / mpg x gas price; wear = per-mile running cost; cutPct = share of the price NOIR keeps.
+function dayCalc(i) {
+  i = i || {}; const goal = num(i.goal), miles = num(i.miles), mpg = num(i.mpg), gas = num(i.gasPrice), wear = i.wearPerMile === undefined || i.wearPerMile === "" ? 0 : parseFloat(i.wearPerMile), cut = i.platformPct === undefined || i.platformPct === "" ? 0 : parseFloat(i.platformPct);
+  if (!goal || !miles || !mpg || !gas || !(wear >= 0) || !(cut >= 0 && cut < 90)) return { ok: false, error: "Fill in: driver daily goal, included miles, miles per gallon, gas price per gallon. Wear per mile and NOIR's percent are optional (0 if blank)." };
+  const perMileCost = gas / mpg + wear, base = goal + perMileCost * miles, k = 1 - cut / 100;
+  return { ok: true, gasForIncludedMiles: Math.round(gas / mpg * miles * 100) / 100, costPerMile: Math.round(perMileCost * 100) / 100, suggestedDayPrice: Math.ceil(base / k), suggestedOveragePerMile: Math.ceil(perMileCost / k * 100) / 100, note: "Price = (driver goal + gas and wear for the included miles) / (1 - NOIR's share). Overage per mile covers gas and wear at the same share. Suggestions only." };
+}
+function dayHmToUtc(date, hhmm, after) { let d = localToUtc(date, hhmm, TZ_DEFAULT); if (!d) return null; if (after && d.getTime() <= after.getTime()) { d = localToUtc(addDays(date, 1), hhmm, TZ_DEFAULT); } return d; }
+function twelve(hhmm) { const m = /^(\d{2}):(\d{2})$/.exec(hhmm || ""); if (!m) return hhmm || ""; let h = +m[1]; const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return h + ":" + m[2] + " " + ap; }
+function common(b, opts, errs) {
+  const nowMs = opts.now ? new Date(opts.now).getTime() : Date.now(), contact = contactOf(b.contact), klass = b.klass === undefined || b.klass === "" ? "standard" : b.klass;
+  if (!contact) errs.push("Add your name and a phone or email so we can confirm.");
+  if (["standard", "luxury"].indexOf(klass) < 0) errs.push("Pick standard or luxury.");
+  const pax = b.passengers === undefined ? 1 : b.passengers; if (!Number.isInteger(pax) || pax < 1 || pax > LIMITS.maxPassengers) errs.push("Passengers: 1 to " + LIMITS.maxPassengers + ".");
+  const start = /^\d{4}-\d{2}-\d{2}$/.test(b.date || "") && /^([01]\d|2[0-3]):[0-5]\d$/.test(b.time || "") ? localToUtc(b.date, b.time, TZ_DEFAULT) : null;
+  if (!start || isNaN(start)) errs.push("Pick a date and a pickup time.");
+  else {
+    if (start.getTime() < nowMs + LIMITS.minLeadMin * 60000) errs.push("Pick a time at least an hour from now.");
+    if (start.getTime() > nowMs + LIMITS.maxAdvanceDays * 86400000) errs.push("Bookings open up to a year ahead.");
+    const arr = arrivesOn(klass); if (arr && start.getTime() < localToUtc(arr, "00:00", TZ_DEFAULT).getTime()) errs.push("Our luxury line arrives February 1, 2027. Pick a date on or after it.");
+  }
+  return { contact: contact, klass: klass, pax: pax, start: start };
+}
+// b: { date, time (pickup), pickup (home), restaurant, restaurantAddress?, dinnerFrom, dinnerTo, pickupAfter?, returnTo?, occasion?, passengers?, klass?, notes?, contact }
+function validateDateNight(b, opts) {
+  opts = opts || {}; b = b || {}; const errs = [], c = common(b, opts, errs), pickup = clean(b.pickup), rest = clean(b.restaurant, 120), restAddr = clean(b.restaurantAddress), ret = clean(b.returnTo) || pickup;
+  if (!pickup) errs.push("Where should we pick you up?"); if (!rest) errs.push("Which restaurant?");
+  const hm = /^([01]\d|2[0-3]):[0-5]\d$/; if (!hm.test(b.dinnerFrom || "") || !hm.test(b.dinnerTo || "")) errs.push("Pick when dinner starts and ends.");
+  if (errs.length) return { ok: false, errors: errs };
+  const pa = hm.test(b.pickupAfter || "") ? b.pickupAfter : b.dinnerTo;
+  const dFrom = dayHmToUtc(b.date, b.dinnerFrom, null), dTo = dayHmToUtc(b.date, b.dinnerTo, dFrom), after = dayHmToUtc(b.date, pa, dFrom);
+  if (!dFrom || !dTo || !after) return { ok: false, errors: ["Check your times."] };
+  if (dFrom.getTime() < c.start.getTime() + 10 * 60000) errs.push("Dinner should start at least 10 minutes after your pickup.");
+  if (dFrom.getTime() - c.start.getTime() > 3 * 3600000) errs.push("Pickup is more than 3 hours before dinner. Pick a closer time.");
+  const dur = (dTo.getTime() - dFrom.getTime()) / 60000; if (dur < 30 || dur > 300) errs.push("Dinner window: 30 minutes to 5 hours.");
+  if (after.getTime() < dFrom.getTime() + 30 * 60000) errs.push("Pickup after dinner must be later than the dinner start.");
+  if (errs.length) return { ok: false, errors: errs };
+  const occ = clean(b.occasion, 60), extra = clean(b.notes, 300), end = new Date(after.getTime() + 60 * 60000);
+  if ((end.getTime() - c.start.getTime()) / 60000 > LIMITS.maxDurationMin) return { ok: false, errors: ["A date package can run up to 12 hours in all. Shorten the evening."] };
+  const pkg = { type: "date_night", pickupTime: b.time, restaurant: rest, restaurantAddress: restAddr, dinnerFrom: b.dinnerFrom, dinnerTo: b.dinnerTo, pickupAfter: pa, returnTo: ret, occasion: occ, extra: extra };
+  const notes = PKG_TAG.date_night + " Pickup " + twelve(b.time) + " from " + pickup + ". Drop-off at " + rest + (restAddr ? " (" + restAddr + ")" : "") + ". Dinner " + twelve(b.dinnerFrom) + " to " + twelve(b.dinnerTo) + ". Pickup after at " + twelve(pa) + " from " + rest + ", home to " + ret + "." + (occ ? " Occasion: " + occ + "." : "") + (extra ? " Rider notes: " + extra : "");
+  return { ok: true, errors: [], booking: { pickup: pickup, dropoff: rest + (restAddr ? ", " + restAddr : ""), contact: c.contact, startsAt: c.start.toISOString(), endsAt: end.toISOString(), durationMin: Math.round((end.getTime() - c.start.getTime()) / 60000), passengers: b.passengers === undefined ? 2 : c.pax, klass: c.klass, notes: notes, package: pkg } };
+}
+// b: { date, time (start), hours, pickup (start place), itinerary, endAt?, occasion?, passengers?, klass?, notes?, contact }
+function validateFullDay(b, opts) {
+  opts = opts || {}; b = b || {}; const errs = [], c = common(b, opts, errs), pickup = clean(b.pickup), itin = clean(b.itinerary, 400), endAt = clean(b.endAt) || pickup, st = opts.settings || {};
+  if (!pickup) errs.push("Where does the day start?"); if (!itin) errs.push("Tell us the plan for the day (places, in order if you know it).");
+  const hours = b.hours === undefined ? 8 : b.hours, maxH = st.dayMaxHours || 12;
+  if (!Number.isInteger(hours) || hours < 4 || hours > maxH) errs.push("Choose a day of 4 to " + maxH + " hours.");
+  if (errs.length) return { ok: false, errors: errs };
+  const occ = clean(b.occasion, 60), extra = clean(b.notes, 300), end = new Date(c.start.getTime() + hours * 3600000);
+  const pkg = { type: "full_day", hours: hours, itinerary: itin, endAt: endAt, occasion: occ, extra: extra };
+  const notes = PKG_TAG.full_day + " " + hours + " hours from " + twelve(b.time) + ". Start: " + pickup + ". Plan: " + itin + ". Ends at: " + endAt + "." + (occ ? " Occasion: " + occ + "." : "") + " " + dayTerms(st) + (extra ? " Rider notes: " + extra : "");
+  return { ok: true, errors: [], booking: { pickup: pickup, dropoff: itin.slice(0, 200), contact: c.contact, startsAt: c.start.toISOString(), endsAt: end.toISOString(), durationMin: hours * 60, passengers: c.pax, klass: c.klass, notes: notes, package: pkg } };
+}
+
+module.exports = { PKG_TAG, packageOf, packageSettings, dayTerms, dayCalc, validateDateNight, validateFullDay, HEROES, ARRIVES, arrivesOn, MARK, BRAND, GATES, FLEET_SEED, OPEN_DECISIONS, LIMITS, TZ_DEFAULT, dispatchable, missingGates, localToUtc, weekday, addDays, validateRule, expandOccurrences, overlaps, findConflicts, findRiderConflicts, availableVehicles, clean, phoneE164, emailOk, contactOf, validateBooking, initialStatus };

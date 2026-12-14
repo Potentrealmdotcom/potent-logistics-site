@@ -22,6 +22,8 @@
   <nav class="tabs" role="tablist" aria-label="NOIR">
     <button class="tab" role="tab" id="t-route" aria-selected="true" data-tab="route">STANDING ROUTE</button>
     <button class="tab" role="tab" id="t-book" aria-selected="false" data-tab="book">ONE-TIME RIDE</button>
+    <button class="tab" role="tab" id="t-dn" aria-selected="false" data-tab="dn">DATE NIGHT</button>
+    <button class="tab" role="tab" id="t-fd" aria-selected="false" data-tab="fd">FULL DAY</button>
     <button class="tab" role="tab" id="t-fleet" aria-selected="false" data-tab="fleet">FLEET</button>
     <button class="tab" role="tab" id="t-join" aria-selected="false" data-tab="join">JOIN</button>
   </nav>
@@ -85,6 +87,69 @@
   </section>
 
   <!-- FLEET -->
+  <!-- DATE NIGHT: one package: pickup, drop-off at the restaurant, a dinner window, pickup after -->
+  <section class="panel" id="p-dn" role="tabpanel" aria-labelledby="t-dn" hidden>
+    <h2>Date night</h2>
+    <p class="sub">We pick you up, take you to dinner, and pick you up after. One package, one booking.</p>
+    <div class="cal" id="calDn"></div>
+    <div class="row">
+      <div><label for="dTime">Pickup time (Eastern)</label><select id="dTime"></select></div>
+      <div><label for="dPax">Guests</label><select id="dPax"></select></div>
+    </div>
+    <label for="dFrom">Pickup address</label><input id="dFrom" autocomplete="street-address" maxlength="200" placeholder="Address or place" />
+    <label for="dRest">Restaurant</label><input id="dRest" maxlength="120" placeholder="Restaurant name" />
+    <label for="dRestAddr">Restaurant address (optional)</label><input id="dRestAddr" maxlength="200" />
+    <div class="row">
+      <div><label for="dDinFrom">Dinner starts</label><select id="dDinFrom"></select></div>
+      <div><label for="dDinTo">Dinner ends</label><select id="dDinTo"></select></div>
+    </div>
+    <div class="row">
+      <div><label for="dAfter">Pick us up after dinner at</label><select id="dAfter"></select></div>
+      <div><label for="dOcc">Occasion (optional)</label><select id="dOcc"><option value="">None</option><option>Anniversary</option><option>Birthday</option><option>First date</option><option>Proposal</option><option>Just because</option></select></div>
+    </div>
+    <label for="dRet">Take us home to (leave blank: same as pickup)</label><input id="dRet" maxlength="200" />
+    <label for="dClass">Ride</label><select id="dClass"><option value="standard">Standard</option><option value="luxury">Luxury: arrives Feb 1, 2027 (pre-book)</option></select>
+    <div class="row">
+      <div><label for="dName">Your name</label><input id="dName" autocomplete="name" maxlength="80" /></div>
+      <div><label for="dContact">Phone or email</label><input id="dContact" autocomplete="tel" maxlength="200" inputmode="email" /></div>
+    </div>
+    <label for="dNotes">Anything we should know (optional)</label><input id="dNotes" maxlength="300" />
+    <input class="hp" id="dHp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <button class="btn" id="dGo" type="button">REQUEST THIS DATE NIGHT</button>
+    <p class="note" id="dPrice"></p>
+    <div id="dMsg" aria-live="polite"></div>
+    <p class="note">Your car and driver are held for the whole evening. Confirmed by a person. No payment is taken here.</p>
+  </section>
+
+  <!-- FULL DAY: the car and driver for the day -->
+  <section class="panel" id="p-fd" role="tabpanel" aria-labelledby="t-fd" hidden>
+    <h2>Book the whole day</h2>
+    <p class="sub">Six Flags. Dinner. A night out. Family around town. One car and driver for the day.</p>
+    <div class="cal" id="calFd"></div>
+    <div class="row">
+      <div><label for="fTime">Start time (Eastern)</label><select id="fTime"></select></div>
+      <div><label for="fHours">How long</label><select id="fHours"></select></div>
+    </div>
+    <label for="fFrom">Where does the day start?</label><input id="fFrom" autocomplete="street-address" maxlength="200" placeholder="Address or place" />
+    <label for="fPlan">The plan (places, in order if you know)</label><input id="fPlan" maxlength="400" placeholder="Six Flags, then dinner, then home" />
+    <label for="fEnd">Where does it end? (blank: same as start)</label><input id="fEnd" maxlength="200" />
+    <div class="row">
+      <div><label for="fOcc">What kind of day</label><select id="fOcc"><option value="">Pick one</option><option>Excursion (theme park, trip)</option><option>Family around town</option><option>Night out</option><option>Events and errands</option><option>Other</option></select></div>
+      <div><label for="fPax">Passengers</label><select id="fPax"></select></div>
+    </div>
+    <label for="fClass">Ride</label><select id="fClass"><option value="standard">Standard</option><option value="luxury">Luxury: arrives Feb 1, 2027 (pre-book)</option></select>
+    <div class="row">
+      <div><label for="fName">Your name</label><input id="fName" autocomplete="name" maxlength="80" /></div>
+      <div><label for="fContact">Phone or email</label><input id="fContact" autocomplete="tel" maxlength="200" inputmode="email" /></div>
+    </div>
+    <label for="fNotes">Anything we should know (optional)</label><input id="fNotes" maxlength="300" />
+    <input class="hp" id="fHp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <button class="btn" id="fGo" type="button">REQUEST THIS DAY</button>
+    <p class="note" id="fTerms">Your day price, the miles it includes, and the per-mile rate past that are confirmed with you before the day is booked.</p>
+    <div id="fMsg" aria-live="polite"></div>
+    <p class="note">Your car and driver are held for the whole day. Confirmed by a person. No payment is taken here.</p>
+  </section>
+
   <section class="panel" id="p-fleet" role="tabpanel" aria-labelledby="t-fleet" hidden>
     <h2>The fleet</h2>
     <div id="fleetList"></div>
