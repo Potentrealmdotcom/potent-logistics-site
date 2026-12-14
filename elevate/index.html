@@ -407,4 +407,5 @@ function onEvt(ws,raw){var e;try{e=JSON.parse(raw)}catch(x){return}if(pc!==ws)re
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/elevate/sw.js",{scope:"/elevate/"}).catch(function(){})})}
 window.addEventListener("pagehide",function(){if(VREF&&navigator.sendBeacon){try{navigator.sendBeacon(API,new Blob([JSON.stringify({action:"voice_end",ref:VREF,token:TOK})],{type:"application/json"}))}catch(e){}}});
 if(TOK)start();else showLogin();
-</script></body></html>
+</script><script src="/world/back.js" defer></script>
+</body></html>

@@ -48,4 +48,5 @@ PM.wire();
 PM.loadMe().then(function(m){if(m)$("acc").textContent="My library";return load()});
 var u=new URLSearchParams(location.search);
 if(u.get("paid")&&u.get("session_id")){try{localStorage.removeItem("pm_cart")}catch(e){}var tries=0;(function go(){PM.api("music-api",{action:"delivery",session_id:u.get("session_id")},"").then(function(j){var d=j.downloads||[];$("thanks").innerHTML='<div class="card"><b>Payment received. Thank you!</b>'+d.map(function(x){return '<div class="row" style="margin-top:8px"><span>'+PM.esc(x.title)+'</span>'+(x.url?'<a class="btn" href="'+PM.esc(x.url)+'" target="_blank" rel="noopener">Download</a>':'<span class="muted">Unlocks '+PM.esc(new Date(x.releases).toDateString())+' (find it in your library then)</span>')+'</div>'}).join("")+'<br><small class="muted">Signed-in buyers can always re-download from their library.</small></div>'}).catch(function(e){if(tries++<6&&/prepared|moment/i.test(e.message||"")){setTimeout(go,2500);return}$("thanks").innerHTML='<div class="card">'+PM.esc(e.message||"We are confirming your payment. Refresh in a minute.")+'</div>'})})()}
-</script></body></html>
+</script><script src="/world/back.js" defer></script>
+</body></html>
