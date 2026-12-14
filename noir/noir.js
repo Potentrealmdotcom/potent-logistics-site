@@ -51,11 +51,11 @@
     { key: "errands", title: "ERRANDS & FULL DAY", line: "A driver who waits: pharmacy, clinic, shops. Or the whole day. Date night too.", tab: "fd" }
   ];
   function setLane(l) {
-    $("#bLane").value = l === "airport" || l === "help" ? l : ""; $("#laneAirport").hidden = $("#bLane").value !== "airport"; $("#laneHelp").hidden = $("#bLane").value !== "help";
+    $("#bLane").value = l === "airport" || l === "help" || l === "sanctuary" ? l : ""; $("#laneAirport").hidden = $("#bLane").value !== "airport"; $("#laneHelp").hidden = $("#bLane").value !== "help"; $("#laneSanct").hidden = $("#bLane").value !== "sanctuary";
   }
   $("#laneGrid").innerHTML = LANES.map(function (l, i) { return '<a class="lane" href="#' + l.tab + '" data-lane="' + l.key + '" data-tab="' + l.tab + '"><i>' + (i + 1) + "</i><b>" + esc(l.title) + "</b><span>" + esc(l.line) + "</span></a>"; }).join("");
   $("#laneGrid").addEventListener("click", function (e) { var a = e.target.closest("a[data-lane]"); if (a) setLane(a.dataset.lane); });   // the delegated tab handler below does the switch
-  $("#bundleLine").textContent = "Also here: airport run, daily needs ride, care ride for older riders.";
+  $("#bundleLine").textContent = "Also here: airport run, daily needs ride, care ride for older riders, sanctuary ride (the calm ride home).";
   $("#bLane").addEventListener("change", function () { setLane($("#bLane").value); });
   var HELP = [["door", "Help in and out at the door"], ["bags", "Carry bags or groceries"], ["wait", "Wait at the stop"], ["arm", "An arm to hold"], ["lowvision", "Low vision"]];
   $("#hOpts").innerHTML = HELP.map(function (h) { return '<button type="button" class="chip" aria-pressed="false" data-k="' + h[0] + '">' + esc(h[1]) + "</button>"; }).join("");
@@ -63,6 +63,7 @@
   function laneFields() {
     var l = $("#bLane").value; if (!l) return {};
     if (l === "airport") return { lane: "airport", direction: $("#bDir").value, bags: +$("#bBags").value, flight: $("#bFlight").value, airline: $("#bAirline").value };
+    if (l === "sanctuary") return { lane: "sanctuary", talk: $("#sTalk").value, music: $("#sMusic").value, temp: $("#sTemp").value, stop: $("#sStop").value };
     return { lane: "help", help: [].slice.call(document.querySelectorAll("#hOpts .chip[aria-pressed=true]")).map(function (c) { return c.dataset.k; }), forContact: { name: $("#hName").value, phone: $("#hPhone").value } };
   }
 

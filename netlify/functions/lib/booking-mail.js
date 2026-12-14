@@ -82,7 +82,7 @@ function contactLines(c) { c = c || {}; return [["Booked by", c.name], ["Phone",
 function noirRide(bk, ctx) {
   ctx = ctx || {}; const c = bk.contact || {}, veh = ctx.vehicle;
   return {
-    badge: "NOIR · " + (/^\[AIRPORT RUN\]/.test(bk.notes || "") ? "Airport run" : (/^\[HELP AT THE DOOR\]/.test(bk.notes || "") ? "Help at the door" : "One-time ride")), subject: "NOIR booking: " + (c.name || "new rider") + " — " + (when(bk.startsAt) || "date TBD"),
+    badge: "NOIR · " + (/^\[AIRPORT RUN\]/.test(bk.notes || "") ? "Airport run" : (/^\[HELP AT THE DOOR\]/.test(bk.notes || "") ? "Help at the door" : (/^\[SANCTUARY RIDE\]/.test(bk.notes || "") ? "Sanctuary ride" : "One-time ride"))), subject: "NOIR booking: " + (c.name || "new rider") + " — " + (when(bk.startsAt) || "date TBD"),
     title: "New NOIR ride booking", headline: (bk.pickup || "?") + "  →  " + (bk.dropoff || "?"), sub: (when(bk.startsAt) || "") + " · " + klassLabel(bk.klass, veh),
     details: contactLines(c).concat([["Pickup", bk.pickup], ["Destination", bk.dropoff], ["Date and time", when(bk.startsAt)], ["Trip ends (est.)", when(bk.endsAt)], ["Car class", klassLabel(bk.klass, veh)], ["Passengers", bk.passengers], ["Rider notes", bk.notes],
       ["Total", "Not priced yet (NOIR pricing is still an open decision)"], ["Payment", "None taken. Requests only until every release gate passes."], ["Status", String(ctx.status || "requested") + (ctx.note ? " (" + String(ctx.note).replace(/_/g, " ") + ")" : "")], ["Reference", ctx.id || null]]),

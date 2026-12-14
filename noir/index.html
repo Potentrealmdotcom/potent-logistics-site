@@ -40,7 +40,7 @@
     <p class="note"><a href="#route" data-tab="route" class="swap">Same trip every week? Make it a standing route instead.</a></p>
     <p class="sub">Airport. Events. Nights out. Business trips. Pick the day first.</p>
     <label for="bLane">What kind of ride</label>
-    <select id="bLane"><option value="">A regular ride</option><option value="airport">Airport run</option><option value="help">Help at the door (older riders, low vision)</option></select>
+    <select id="bLane"><option value="">A regular ride</option><option value="airport">Airport run</option><option value="help">Help at the door (older riders, low vision)</option><option value="sanctuary">Sanctuary ride (calm after-work ride home)</option></select>
     <div id="laneAirport" hidden>
       <div class="row">
         <div><label for="bDir">Which way</label><select id="bDir"><option value="to">To the airport</option><option value="from">From the airport (meet me at arrivals)</option></select></div>
@@ -49,6 +49,17 @@
       <div class="row">
         <div><label for="bFlight">Flight number</label><input id="bFlight" maxlength="12" placeholder="DL 123" /></div>
         <div><label for="bAirline">Airline (optional)</label><input id="bAirline" maxlength="40" /></div>
+      </div>
+    </div>
+    <div id="laneSanct" hidden>
+      <p class="note">A quiet cabin, low light, no talking unless you start it. The wind-down ride home.</p>
+      <div class="row">
+        <div><label for="sTalk">Conversation</label><select id="sTalk"><option value="quiet">Quiet please</option><option value="chat">Happy to chat</option></select></div>
+        <div><label for="sMusic">Music</label><select id="sMusic"><option value="none">None</option><option value="soft">Soft</option></select></div>
+      </div>
+      <div class="row">
+        <div><label for="sTemp">Cabin</label><select id="sTemp"><option value="">No preference</option><option value="cool">Cool</option><option value="warm">Warm</option></select></div>
+        <div><label for="sStop">One stop on the way (optional)</label><input id="sStop" maxlength="80" placeholder="Pharmacy, takeout" /></div>
       </div>
     </div>
     <div id="laneHelp" hidden>

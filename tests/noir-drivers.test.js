@@ -8,7 +8,9 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; con
 const NOW = "2026-12-14T17:00:00Z";
 // ---- lanes
 ok(D.LANES.length === 4 && D.LANES.map(l => l.rank).join() === "1,2,3,4" && D.LANES[0].key === "airport" && D.LANES[1].key === "standing", "four ranked lanes, airport first, standing route second");
-ok(D.BUNDLE.some(x => x.key === "sanctuary" && x.stub), "sanctuary ride stays a named stub (no spec exists)");
+ok(D.BUNDLE.some(x => x.key === "sanctuary" && x.lane === "sanctuary" && !x.stub), "sanctuary ride is a real booking type now");
+const sn = D.laneNotes({ lane: "sanctuary" }); ok(/^\[SANCTUARY RIDE\]/.test(sn) && /Quiet cabin/.test(sn) && /Low light/.test(sn) && /No music/.test(sn) && D.laneOfNotes(sn) === "sanctuary", "sanctuary defaults: quiet, low light, no music: " + sn);
+const sc = D.laneNotes({ lane: "sanctuary", talk: "chat", music: "soft", temp: "warm", stop: "pharmacy" }); ok(/Conversation welcome/.test(sc) && /Soft music/.test(sc) && /warm/.test(sc) && /pharmacy/.test(sc), "sanctuary options: " + sc);
 const an = D.laneNotes({ lane: "airport", flight: "dl 123", bags: 3, direction: "from", notes: "child seat" });
 ok(/^\[AIRPORT RUN\]/.test(an) && /Flight DL 123/.test(an) && /3 bags/.test(an) && /arrivals/.test(an) && /child seat/.test(an) && D.laneOfNotes(an) === "airport", "airport lane notes: " + an);
 const hn = D.laneNotes({ lane: "help", help: ["door", "bags", "evil"], forContact: { name: "Mom", phone: "404-555-0100" }, notes: "" });
@@ -75,6 +77,8 @@ ok(N.OPEN_DECISIONS.length === 18 && ["take_rate_pct", "licence_path", "dps_lice
   let r = await post(db, { action: "book", lane: "airport", flight: "DL 88", bags: 2, direction: "to", date: "2026-12-20", time: "05:00", pickup: "5 Elm St, Conyers", dropoff: "ATL airport", contact: { name: "Pat", phone: "404-555-0111" }, passengers: 1 });
   ok(r.statusCode === 200 && /^\[AIRPORT RUN\]/.test(db.t.noir_bookings[0].notes) && /Flight DL 88/.test(db.t.noir_bookings[0].notes), "airport lane booking saves the lane notes: " + r.body.slice(0, 120));
   ok(sent.length === 1 && /Airport run/.test(sent[0].html) && /FLIGHT DL 88|Flight DL 88/i.test(sent[0].html) && /ƏLEVATE/.test(sent[0].html), "airport booking emails Tony in the locked design with the lane badge");
+  sent.length = 0; r = await post(db, { action: "book", lane: "sanctuary", date: "2026-12-21", time: "18:30", pickup: "Office, Midtown", dropoff: "Home, Conyers", contact: { name: "Alex", email: "alex@example.com" } });
+  ok(r.statusCode === 200 && /^\[SANCTUARY RIDE\]/.test(db.t.noir_bookings[db.t.noir_bookings.length - 1].notes) && /Sanctuary ride/.test(sent[0].html) && /Quiet cabin/.test(sent[0].html), "sanctuary booking saves, and emails Tony with its own badge and the quiet-cabin details");
   r = await P.handler({ httpMethod: "GET", headers: {} }, {}, { sb: db.sb }); ok(jj(r).lanes.length === 4 && jj(r).bundle.length === 4, "GET exposes the lanes and the bundle");
   sent.length = 0;
   r = await post(db, Object.assign({ action: "driverapply" }, app)); ok(r.statusCode === 200 && db.t.noir_drivers.length === 1 && db.t.noir_drivers[0].status === "applied", "application stored as APPLIED only: " + r.body.slice(0, 120));

@@ -17,15 +17,16 @@ const LANES = [
   { key: "help", rank: 3, title: "HELP AT THE DOOR", line: "Door to door for older riders and riders with low vision. A family member can book it for them.", tab: "book" },
   { key: "errands", rank: 4, title: "ERRANDS & FULL DAY", line: "A driver who waits: pharmacy, clinic, shops. Or the whole day. Date night too.", tab: "fd" }
 ];
-const BUNDLE = [   // already approved by Tony. Only what is specified is built; "sanctuary ride" has no spec in the build workspace, so it stays a named stub.
+const BUNDLE = [   // already approved by Tony. Sanctuary ride spec (Tony, Dec 14): a calm after-work cabin ride: quiet, low light, no-talk by default, the wind-down ride home.
   { key: "airport_run", title: "Airport run", lane: "airport" }, { key: "daily_needs", title: "Daily needs ride", lane: "errands" },
-  { key: "care_ride", title: "Care ride for older riders", lane: "help" }, { key: "sanctuary", title: "Sanctuary ride", lane: null, stub: true }
+  { key: "care_ride", title: "Care ride for older riders", lane: "help" }, { key: "sanctuary", title: "Sanctuary ride", lane: "sanctuary" }
 ];
-const LANE_KEYS = ["airport", "help"];   // lanes that ride on the one-time ride form and carry extra detail in its notes
+const LANE_KEYS = ["airport", "help", "sanctuary"];   // lanes that ride on the one-time ride form and carry extra detail in its notes
 const HELP_OPTS = { door: "Driver comes to the door and helps in and out", bags: "Help carrying bags or groceries", wait: "Driver waits at the stop", arm: "Arm to hold (no lifting, no transfers)", lowvision: "Rider has low vision" };
 
 function cl(t, max) { return String(t == null ? "" : t).replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max || 300); }
 // Extra rider details become readable lines in the booking notes behind a lane tag, so no schema change is needed and the owner email and admin show them as-is.
+const SANCT_TEMP = { cool: "cool", warm: "warm" };
 function laneNotes(b) {
   b = b || {}; const lane = LANE_KEYS.indexOf(b.lane) >= 0 ? b.lane : null, out = [];
   if (lane === "airport") {
@@ -42,10 +43,18 @@ function laneNotes(b) {
     const fc = b.forContact || {};
     if (cl(fc.name, 80)) out.push("BOOKED FOR (the rider): " + cl(fc.name, 80) + (cl(fc.phone, 30) ? ", " + cl(fc.phone, 30) : "") + ". Booked by the contact above (family / helper).");
   }
+  if (lane === "sanctuary") {       // quiet by default: a rider only has to ask for the opposite
+    out.push("[SANCTUARY RIDE]");
+    out.push(b.talk === "chat" ? "Conversation welcome" : "Quiet cabin: no talking unless the rider speaks first");
+    out.push("Low light");
+    out.push(b.music === "soft" ? "Soft music" : "No music");
+    if (SANCT_TEMP[b.temp]) out.push("Cabin " + SANCT_TEMP[b.temp]);
+    if (cl(b.stop, 80)) out.push("One stop on the way: " + cl(b.stop, 80));
+  }
   const free = cl(b.notes, 300); if (free) out.push(free);
   return out.length ? out.join(" | ").slice(0, 600) : "";
 }
-function laneOfNotes(notes) { const m = /^\[(AIRPORT RUN|HELP AT THE DOOR)\]/.exec(String(notes || "")); return m ? (m[1] === "AIRPORT RUN" ? "airport" : "help") : null; }
+function laneOfNotes(notes) { const m = /^\[(AIRPORT RUN|HELP AT THE DOOR|SANCTUARY RIDE)\]/.exec(String(notes || "")); return m ? (m[1] === "AIRPORT RUN" ? "airport" : (m[1] === "SANCTUARY RIDE" ? "sanctuary" : "help")) : null; }
 
 // ---- driver application (the APPLIED gate). Collects now. No SSN, bank numbers, passwords, or licence images here: the checks run through a vendor flow Tony chooses later. ----
 function phoneOk(p) { const d = String(p || "").replace(/\D/g, ""); return d.length === 10 ? "+1" + d : (d.length === 11 && d[0] === "1" ? "+" + d : ""); }
