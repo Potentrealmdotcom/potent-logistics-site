@@ -69,3 +69,10 @@ select option{background:#000}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.panel{transform:none}}
 
 .vlink{display:inline-block;margin:10px 0 0 10px;font-size:10px;letter-spacing:.3em;color:var(--gold-hot);text-decoration:none;border-bottom:1px solid var(--gold-dim);padding-bottom:2px}.vlink:hover{border-color:var(--gold-hot)}
+
+/* the commute banner: standing routes are the main booking path, so they lead */
+.commute{display:block;text-decoration:none;border:1px solid var(--gold-hot);margin:22px 0 0;padding:14px 16px;color:var(--gold-hot);text-align:left;background:rgba(217,177,59,.08);box-shadow:0 0 24px rgba(255,226,122,.18)}
+.commute b{display:block;letter-spacing:.2em;font-size:12px}
+.commute span{display:block;margin-top:6px;font-size:15px;line-height:1.4;color:var(--ink)}
+.commute em{display:inline-block;margin-top:10px;font-style:normal;letter-spacing:.15em;font-size:12px;border-bottom:1px solid var(--gold-hot)}
+.swap{color:var(--gold-hot)}

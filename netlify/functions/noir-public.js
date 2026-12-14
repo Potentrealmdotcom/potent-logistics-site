@@ -7,6 +7,7 @@
 // (Georgia authority, insurance, driver qualifications verified). If the NOIR tables are not applied yet, it says so plainly and stores nothing.
 const B = require("./lib/bodega");
 const N = require("./lib/noir");
+const BM = require("./lib/booking-mail");   // every booking and signup is emailed to Tony in the locked ƏLEVATE design (best effort, never blocks the rider)
 const hits = {};
 function limited(ip) { const k = ip + ":" + Math.floor(Date.now() / 600000); hits[k] = (hits[k] || 0) + 1; return hits[k] > 20; }
 const pub = (v) => ({ id: v.id, name: v.name, year: v.year || null, color: v.color || null, arrives: N.ARRIVES[v.id] || null, hero: N.HEROES[v.id] || null, klass: v.klass, status: v.status, comingSoon: v.status !== "active", blurb: v.blurb || "" });
@@ -44,6 +45,7 @@ exports.handler = async function (event, ctx, deps) {
     if (!f.live) return closed();
     const veh = f.fleet.find(function (v) { return v.id === b.vehicleId; });
     const r = await sb("noir_interest", { method: "POST", prefer: "return=minimal", body: { vehicle_id: veh ? veh.id : null, kind: veh ? "vehicle" : (b.kind === "driver" ? "driver" : "launch"), name: c.name, phone: c.phone, email: c.email, consent_at: now } });
+    if (r.ok) await BM.send(BM.noirInterest(c, { vehicle: veh, kind: veh ? "vehicle" : (b.kind === "driver" ? "driver" : "launch"), consentAt: now }), deps);
     return r.ok ? B.J(200, { ok: true, message: "You're on the list. We'll reach out first." }) : closed();
   }
 
@@ -57,7 +59,9 @@ exports.handler = async function (event, ctx, deps) {
     if (st.note === "time_taken") return B.J(409, { ok: false, errors: ["That time is taken. Pick another."] });
     const r = await sb("noir_bookings", { method: "POST", prefer: "return=representation", body: { kind: "single", status: st.status, hold_note: st.note, vehicle_id: st.vehicle_id, klass: bk.klass, pickup: bk.pickup, dropoff: bk.dropoff, starts_at: bk.startsAt, ends_at: bk.endsAt, passengers: bk.passengers, contact: bk.contact, contact_key: bk.contact.key, notes: bk.notes } });
     if (!r.ok) return closed();
-    return B.J(200, { ok: true, id: Array.isArray(r.data) && r.data[0] ? r.data[0].id : null, status: st.status, note: st.note, message: note(st.note) });
+    const bid = Array.isArray(r.data) && r.data[0] ? r.data[0].id : null;
+    await BM.send(BM.noirRide(bk, { id: bid, status: st.status, note: st.note, vehicle: f.fleet.find(function (v) { return v.id === st.vehicle_id; }) }), deps);
+    return B.J(200, { ok: true, id: bid, status: st.status, note: st.note, message: note(st.note) });
   }
 
   if (b.action === "route") {
@@ -83,6 +87,7 @@ exports.handler = async function (event, ctx, deps) {
     if (!rows.length) { await sb("noir_routes?id=eq." + route.id, { method: "DELETE", prefer: "return=minimal" }); return B.J(409, { ok: false, errors: ["Every trip on that schedule clashes with something already booked."] }); }
     const ins = await sb("noir_bookings", { method: "POST", prefer: "return=minimal", body: rows });
     if (!ins.ok) { await sb("noir_routes?id=eq." + route.id, { method: "DELETE", prefer: "return=minimal" }); return closed(); }
+    await BM.send(BM.noirRoute({ contact: c, pickup: pickup, dropoff: dropoff, klass: klass, rule: rule }, { routeId: route.id, occurrences: rows.length, skipped: skipped, first: rows[0].starts_at, passengers: rows[0].passengers }), deps);
     return B.J(200, { ok: true, routeId: route.id, occurrences: rows.length, skipped: skipped, first: rows[0].starts_at, message: "Your standing route is on the calendar: " + rows.length + " trips so far, more added as the weeks come." + (skipped.length ? " " + skipped.length + " clashed with something already booked and were left off." : "") });
   }
   return B.J(400, { ok: false, error: "Unknown request." });

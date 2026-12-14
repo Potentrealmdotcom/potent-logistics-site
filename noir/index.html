@@ -17,16 +17,19 @@
     <p class="tag">Planned rides. Booked ahead. On your calendar.</p>
   </header>
 
+  <a class="commute" href="#route" id="commuteBanner" data-tab="route"><b>COMMUTE EVERY DAY?</b><span>Book your work run once. Every weekday trip lands on your calendar.</span><em>SET MY STANDING ROUTE</em></a>
+
   <nav class="tabs" role="tablist" aria-label="NOIR">
-    <button class="tab" role="tab" id="t-book" aria-selected="true" data-tab="book">BOOK</button>
-    <button class="tab" role="tab" id="t-route" aria-selected="false" data-tab="route">STANDING ROUTE</button>
+    <button class="tab" role="tab" id="t-route" aria-selected="true" data-tab="route">STANDING ROUTE</button>
+    <button class="tab" role="tab" id="t-book" aria-selected="false" data-tab="book">ONE-TIME RIDE</button>
     <button class="tab" role="tab" id="t-fleet" aria-selected="false" data-tab="fleet">FLEET</button>
     <button class="tab" role="tab" id="t-join" aria-selected="false" data-tab="join">JOIN</button>
   </nav>
 
   <!-- BOOK: one trip, booked ahead -->
-  <section class="panel" id="p-book" role="tabpanel" aria-labelledby="t-book">
+  <section class="panel" id="p-book" role="tabpanel" aria-labelledby="t-book" hidden>
     <h2>Book a ride ahead</h2>
+    <p class="note"><a href="#route" data-tab="route" class="swap">Same trip every week? Make it a standing route instead.</a></p>
     <p class="sub">Airport. Events. Nights out. Business trips. Pick the day first.</p>
     <div class="cal" id="calBook"></div>
     <div class="row">
@@ -52,7 +55,7 @@
   </section>
 
   <!-- STANDING ROUTE: the same trip on a repeating schedule -->
-  <section class="panel" id="p-route" role="tabpanel" aria-labelledby="t-route" hidden>
+  <section class="panel" id="p-route" role="tabpanel" aria-labelledby="t-route">
     <h2>Standing route</h2>
     <p class="sub">The weekday work run. The standing weekly trip. Set it once; every trip lands on your calendar.</p>
     <label for="rClass">Ride</label><select id="rClass"><option value="standard">Standard</option><option value="luxury">Luxury: arrives Feb 1, 2027 (pre-book)</option></select>

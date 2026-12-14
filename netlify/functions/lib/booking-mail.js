@@ -1,0 +1,111 @@
+// OWNER BOOKING EMAILS: every booking made anywhere in the World that does not already have its own owner
+// email (NOIR one-time rides, NOIR standing routes, NOIR waitlist/pre-booking interest) is sent to Tony here,
+// in the SAME locked ƏLEVATE HTML design as the call report and the owner alerts (black header, yellow rule,
+// coin banner, summary card, full details, next step, dashboard button, footer). Tony, Nov 1-2 and Dec 14, 2026:
+// never a plain one-line stub.
+// Voice bookings are NOT sent from here: the end-of-call report (voice/owner-report.js) is already their owner
+// email, and the OS-demo alert (voice/tools.js notifyOwner) covers demo requests. Sending them here too would
+// double up.
+// The design assets and helpers are copied from voice/alert-mail.js on purpose (same reason that file gives:
+// no require cycle with the voice tools). If the design assets move, move them in all three places.
+// Recipient: OWNER_ALERT_EMAIL, else the owner address already on file in this site (onboarding-submit.js uses
+// the same fallback). Never throws; a failed email must never break a rider's booking.
+const SITE = function () { return process.env.URL || "https://potentoperations.netlify.app"; };
+const IMG = function (f) { return SITE() + "/voice/img/elevate-mail/" + f; };
+const TZ = "America/New_York";
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function ownerEmail() { return process.env.OWNER_ALERT_EMAIL || "potentlogistics@" + "proton.me"; }
+
+const DAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+function when(iso) {
+  if (!iso) return null; const d = new Date(iso); if (isNaN(d)) return null;
+  return new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(d).replace(",", "") + " ET";
+}
+function clock12(hhmm) { const m = /^(\d{2}):(\d{2})$/.exec(hhmm || ""); if (!m) return hhmm || ""; let h = +m[1]; const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return h + ":" + m[2] + " " + ap; }
+function dateLong(ymd) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd || ""); if (!m) return ymd || ""; return new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric" }).format(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]))); }
+function scheduleText(rule) {
+  rule = rule || {}; let f;
+  if (rule.frequency === "daily") f = "Every day";
+  else if (rule.frequency === "weekdays") f = "Every weekday (Mon to Fri)";
+  else if (rule.frequency === "weekly") f = "Every " + (DAY[(rule.days || [])[0]] || "week");
+  else f = "Every " + (rule.days || []).slice().sort().map(function (d) { return DAY[d]; }).join(", ");
+  return f + " at " + clock12(rule.time) + " ET, starting " + dateLong(rule.startDate) + (rule.endDate ? ", until " + dateLong(rule.endDate) : ", until cancelled");
+}
+function phoneShow(p) { const d = String(p || "").replace(/\D/g, ""); return d.length === 11 && d[0] === "1" ? "(" + d.slice(1, 4) + ") " + d.slice(4, 7) + "-" + d.slice(7) : (p || null); }
+
+// model: { badge, title, headline, sub, details:[[label,value],...], next, footer, link, linkLabel }
+function render(m) {
+  const rows = (m.details || []).filter(function (r) { return r && r[1] != null && r[1] !== ""; });
+  const text = [m.title, "", m.headline].concat(m.sub ? [m.sub] : []).concat([""]).concat(rows.map(function (r) { return r[0] + ": " + r[1]; })).concat(["", "NEXT STEP: " + m.next, "", m.footer || ""]).join("\n");
+  const trs = rows.map(function (r, i) { return '<tr><td style="padding:9px 16px;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:#555555;width:34%;vertical-align:top;' + (i ? "border-top:1px solid #dddddd;" : "") + '">' + esc(r[0]) + '</td><td style="padding:9px 16px;font-size:15.5px;color:#161616;line-height:1.45;' + (i ? "border-top:1px solid #dddddd;" : "") + '">' + esc(r[1]).replace(/\n/g, "<br>") + "</td></tr>"; }).join("");
+  const html = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"></head>"
+    + '<body style="margin:0;padding:0;background:#e8e8e8;font-family:Arial,Helvetica,sans-serif;">'
+    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e8e8e8;"><tr><td align="center">'
+    + '<table role="presentation" width="640" cellpadding="0" cellspacing="0" style="width:640px;max-width:100%;background:#ffffff;">'
+    + '<tr><td align="center" style="background:#000000;padding:30px 40px 24px;"><div style="color:#ffffff;font-size:40px;font-weight:bold;letter-spacing:8px;">ƏLEVATE</div><div style="color:#FFFF00;font-size:12.5px;letter-spacing:3.5px;margin-top:8px;text-transform:uppercase;">She answers. She books. She follows up.</div></td></tr>'
+    + '<tr><td style="background:#FFFF00;height:5px;font-size:0;line-height:0;">&nbsp;</td></tr>'
+    + '<tr><td><img src="' + IMG("coin-banner-email.gif") + '" width="640" height="250" alt="Potent Coin" style="display:block;width:100%;max-width:640px;height:auto;"></td></tr>'
+    + '<tr><td style="padding:30px 42px 8px;">'
+    + '<div style="font-size:13px;letter-spacing:3px;text-transform:uppercase;color:#777777;font-weight:bold;">' + esc(m.badge) + "</div>"
+    + '<div style="font-size:25px;font-weight:bold;color:#000000;line-height:1.3;margin-top:6px;">' + esc(m.title) + "</div>"
+    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:2px solid #000000;margin-top:24px;">'
+    + '<tr><td style="background:#000000;color:#FFFF00;font-size:13px;font-weight:bold;letter-spacing:2.5px;padding:10px 16px;text-transform:uppercase;">Summary</td></tr>'
+    + '<tr><td style="padding:16px;font-size:19px;font-weight:bold;line-height:1.4;color:#000000;">' + esc(m.headline) + (m.sub ? '<div style="font-size:15px;font-weight:normal;color:#333333;margin-top:6px;">' + esc(m.sub) + "</div>" : "") + "</td></tr></table>"
+    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:2px solid #000000;margin-top:18px;">'
+    + '<tr><td colspan="2" style="background:#000000;color:#FFFF00;font-size:13px;font-weight:bold;letter-spacing:2.5px;padding:10px 16px;text-transform:uppercase;">Full details</td></tr>' + trs + "</table>"
+    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFF00;border:2px solid #000000;margin-top:18px;"><tr><td style="padding:14px 16px;font-size:15.5px;line-height:1.5;color:#000000;"><b style="letter-spacing:2px;text-transform:uppercase;font-size:13px;">Next step</b><br>' + esc(m.next) + "</td></tr></table>"
+    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:30px 0 6px;"><a href="' + esc(SITE() + (m.link || "/noir/admin.html")) + '" style="display:inline-block;background:#000000;color:#FFFF00;font-size:16.5px;font-weight:bold;letter-spacing:1px;text-decoration:none;padding:15px 38px;border:2px solid #000000;">' + esc(m.linkLabel || "OPEN YOUR BOOKINGS") + "</a></td></tr></table>"
+    + "</td></tr>"
+    + '<tr><td align="center" style="background:#000000;padding:24px 40px 28px;"><img src="' + IMG("globe.png") + '" width="64" height="61" alt="" style="display:block;width:64px;height:61px;margin:0 auto;"><div style="color:#ffffff;font-size:13px;letter-spacing:3px;margin-top:9px;">POTENT</div><div style="color:#999999;font-size:11.5px;margin-top:7px;line-height:1.6;">ƏLEVATE by POTENT &middot; Owner booking alert &mdash; no marketing, just the booking.<br>' + esc(m.footer || "") + "</div></td></tr>"
+    + "</table></td></tr></table></body></html>";
+  return { subject: String(m.subject || m.title).slice(0, 150), text: text, html: html };
+}
+
+// Send one. deps.send(to, subject, text, link, from, html) is injectable for tests. Never throws.
+async function send(m, deps) {
+  try {
+    const r = render(m), fn = (deps && deps.send) || require("./mail").send;
+    return await fn(ownerEmail(), r.subject, r.text, m.link || "/noir/admin.html", undefined, r.html);
+  } catch (e) { return { error: true }; }
+}
+
+// ---- NOIR models -------------------------------------------------------------------------------------------
+const NEXT = {
+  luxury_coming_soon: "Luxury line is not in service yet. Reach out to the rider first as promised, and keep the request on the calendar for the arrival date.",
+  vehicle_held: "Held on the calendar. Reach out to the rider to confirm. No driver is promised until the release gates pass.",
+  default: "Held on the calendar. Reach out to the rider to confirm once the date is in service. No payment was taken and no driver was promised."
+};
+function klassLabel(klass, veh) { return (klass === "luxury" ? "Luxury" : "Standard") + (veh && veh.name ? " (" + veh.name + ")" : ""); }
+function contactLines(c) { c = c || {}; return [["Booked by", c.name], ["Phone", phoneShow(c.phone)], ["Email", c.email]]; }
+
+function noirRide(bk, ctx) {
+  ctx = ctx || {}; const c = bk.contact || {}, veh = ctx.vehicle;
+  return {
+    badge: "NOIR · One-time ride", subject: "NOIR booking: " + (c.name || "new rider") + " — " + (when(bk.startsAt) || "date TBD"),
+    title: "New NOIR ride booking", headline: (bk.pickup || "?") + "  →  " + (bk.dropoff || "?"), sub: (when(bk.startsAt) || "") + " · " + klassLabel(bk.klass, veh),
+    details: contactLines(c).concat([["Pickup", bk.pickup], ["Destination", bk.dropoff], ["Date and time", when(bk.startsAt)], ["Trip ends (est.)", when(bk.endsAt)], ["Car class", klassLabel(bk.klass, veh)], ["Passengers", bk.passengers], ["Rider notes", bk.notes],
+      ["Total", "Not priced yet (NOIR pricing is still an open decision)"], ["Payment", "None taken. Requests only until every release gate passes."], ["Status", String(ctx.status || "requested") + (ctx.note ? " (" + String(ctx.note).replace(/_/g, " ") + ")" : "")], ["Reference", ctx.id || null]]),
+    next: NEXT[ctx.note] || NEXT.default, footer: "NOIR booking" + (ctx.id ? " · " + String(ctx.id).slice(0, 8) : ""), link: "/noir/admin.html", linkLabel: "OPEN NOIR BOOKINGS"
+  };
+}
+function noirRoute(rt, ctx) {
+  ctx = ctx || {}; const c = rt.contact || {}, veh = null;
+  return {
+    badge: "NOIR · Standing route (recurring)", subject: "NOIR STANDING ROUTE: " + (c.name || "new rider") + " — " + (rt.rule && rt.rule.frequency === "weekdays" ? "weekdays" : (rt.rule && rt.rule.frequency) || "recurring"),
+    title: "New NOIR standing route", headline: (rt.pickup || "?") + "  →  " + (rt.dropoff || "?"), sub: scheduleText(rt.rule) + " · " + klassLabel(rt.klass, veh),
+    details: contactLines(c).concat([["Pickup", rt.pickup], ["Destination", rt.dropoff], ["Schedule", scheduleText(rt.rule)], ["Pickup time", clock12(rt.rule && rt.rule.time) + " ET"], ["Car class", klassLabel(rt.klass, veh)], ["Passengers", ctx.passengers],
+      ["Trips on the calendar now", ctx.occurrences != null ? ctx.occurrences + " (more are added as the weeks come)" : null], ["First trip", when(ctx.first)], ["Left off (clashes)", ctx.skipped && ctx.skipped.length ? ctx.skipped.length + ": " + ctx.skipped.slice(0, 6).join(", ") : null],
+      ["Total", "Not priced yet (NOIR pricing is still an open decision)"], ["Payment", "None taken. Requests only until every release gate passes."], ["Route reference", ctx.routeId || null]]),
+    next: "Standing route saved: every trip is its own booking on the calendar. Reach out to the rider to confirm the schedule and pin a driver. No payment was taken and no driver was promised.", footer: "NOIR standing route" + (ctx.routeId ? " · " + String(ctx.routeId).slice(0, 8) : ""), link: "/noir/admin.html", linkLabel: "OPEN NOIR BOOKINGS"
+  };
+}
+function noirInterest(c, ctx) {
+  ctx = ctx || {}; const what = ctx.vehicle ? "pre-booking interest in the " + ctx.vehicle.name : (ctx.kind === "driver" ? "wants to drive for NOIR" : "NOIR launch list");
+  return {
+    badge: "NOIR · Waitlist", subject: "NOIR " + (ctx.kind === "driver" ? "driver" : "waitlist") + ": " + (c.name || "new signup"),
+    title: "New NOIR signup", headline: (c.name || "Someone") + " — " + what, sub: ctx.consentAt ? "Consent recorded " + when(ctx.consentAt) : null,
+    details: contactLines(c).concat([["Interested in", what], ["Consent to be contacted", ctx.consentAt ? "Yes, " + when(ctx.consentAt) : null]]),
+    next: "Reach out first, as promised on the signup page.", footer: "NOIR waitlist", link: "/noir/admin.html", linkLabel: "OPEN NOIR BOOKINGS"
+  };
+}
+module.exports = { ownerEmail, render, send, noirRide, noirRoute, noirInterest, scheduleText, when };

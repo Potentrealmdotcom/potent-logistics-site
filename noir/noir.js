@@ -37,9 +37,11 @@
   /* ---- tabs ---- */
   function tab(name) {
     ["book", "route", "fleet", "join"].forEach(function (n) { var on = n === name; $("#p-" + n).hidden = !on; $("#t-" + n).setAttribute("aria-selected", on ? "true" : "false"); });
+    $("#commuteBanner").hidden = name === "route";   // the banner points at the route tab, so it steps aside once you are there
     try { history.replaceState(null, "", "#" + name); } catch (e) { }
   }
   document.querySelector(".tabs").addEventListener("click", function (e) { var b = e.target.closest(".tab"); if (b) tab(b.dataset.tab); });
+  document.addEventListener("click", function (e) { var a = e.target.closest("a[data-tab]"); if (a) { e.preventDefault(); tab(a.dataset.tab); window.scrollTo(0, 0); } });   // the commute banner and the "make it a standing route" link
 
   /* ---- BOOK ---- */
   var pax = ""; for (var i = 1; i <= 6; i++) pax += "<option>" + i + "</option>"; $("#bPax").innerHTML = pax;
