@@ -12,7 +12,7 @@ function mk() {
   return { t, sb };
 }
 (async () => {
-  process.env.OWNER_ALERT_EMAIL = "tony@example.test"; process.env.URL = "https://example.test";
+  process.env.OWNER_ALERT_EMAIL = "someone-else@example.test"; delete process.env.BOOKING_ALERT_EMAIL; process.env.URL = "https://example.test";
   const sent = [], send = async (to, subject, text, link, from, html) => { sent.push({ to, subject, text, link, html }); return { ok: true }; };
   const db = mk(), call = (body) => P.handler({ httpMethod: "POST", headers: {}, body: JSON.stringify(body) }, {}, { sb: db.sb, now: NOW, noLimit: true, send });
   const rider = { name: "Sam Rider", phone: "(404) 555-0101", email: "sam@example.test" };
@@ -20,7 +20,7 @@ function mk() {
   let r = await call({ action: "book", pickup: "ATL airport", dropoff: "Midtown", contact: rider, startsAt: "2026-12-20T14:00:00Z", passengers: 2, notes: "2 bags" });
   ok(r.statusCode === 200 && sent.length === 1, "a one-time ride emails Tony exactly once");
   let m = sent[0] || {};
-  ok(m.to === "tony@example.test", "goes to the owner address");
+  ok(m.to === "potentlogistics@proton.me", "goes to Tony's Proton Mail, even if OWNER_ALERT_EMAIL points elsewhere");
   ok(/ƏLEVATE/.test(m.html) && /coin-banner-email\.gif/.test(m.html) && /Summary/.test(m.html) && /Full details/.test(m.html) && /Next step/i.test(m.html), "locked design: ƏLEVATE header, coin banner, summary card, full details, next step");
   ok(/Sam Rider/.test(m.html) && /\(404\) 555-0101/.test(m.html) && /ATL airport/.test(m.html) && /Midtown/.test(m.html) && /Dec 20/.test(m.html) && /Standard/.test(m.html) && /Passengers/.test(m.html) && /None taken/.test(m.html) && /Not priced yet/.test(m.html), "who, number, pickup, destination, date/time, car class, passengers, total + payment status all present");
   ok(!/<p>[^<]*<\/p>\s*$/.test(m.html) && m.html.length > 3000, "never a one-line stub");

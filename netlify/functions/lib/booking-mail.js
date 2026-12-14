@@ -8,13 +8,14 @@
 // double up.
 // The design assets and helpers are copied from voice/alert-mail.js on purpose (same reason that file gives:
 // no require cycle with the voice tools). If the design assets move, move them in all three places.
-// Recipient: OWNER_ALERT_EMAIL, else the owner address already on file in this site (onboarding-submit.js uses
-// the same fallback). Never throws; a failed email must never break a rider's booking.
+// Recipient: Tony's Proton Mail, potentlogistics@proton.me (the same address on the owner record that the voice
+// reports already use). Never throws; a failed email must never break a rider's booking.
 const SITE = function () { return process.env.URL || "https://potentoperations.netlify.app"; };
 const IMG = function (f) { return SITE() + "/voice/img/elevate-mail/" + f; };
 const TZ = "America/New_York";
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-function ownerEmail() { return process.env.OWNER_ALERT_EMAIL || "potentlogistics@" + "proton.me"; }
+// Tony, Dec 14, 2026: booking notifications go to his Proton Mail. Pinned here; only a deliberate BOOKING_ALERT_EMAIL can change it.
+function ownerEmail() { return process.env.BOOKING_ALERT_EMAIL || "potentlogistics@" + "proton.me"; }
 
 const DAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 function when(iso) {
