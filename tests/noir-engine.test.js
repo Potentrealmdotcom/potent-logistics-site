@@ -12,7 +12,7 @@ ok(N.dispatchable(env) === false && N.missingGates(env).join() === "insured,veri
 env.gates = { purchased: true, insured: true, verified: true, approved: true }; ok(N.dispatchable(env) === true, "all four gates passed -> dispatchable");
 stel.gates = { purchased: true, insured: true, verified: true, approved: true }; ok(N.dispatchable(stel) === false, "a COMING SOON car is never dispatchable, even if every gate were ticked");
 ok(!N.dispatchable(null) && !N.dispatchable({ status: "retired", gates: env.gates }), "unknown or retired cars are never dispatched");
-ok(N.OPEN_DECISIONS.length === 13 && ["day_price","day_included_miles","day_overage_per_mile","day_max_hours","date_night_price"].every(k => N.OPEN_DECISIONS.some(d => d.key === k)) && N.OPEN_DECISIONS.every(d => d.key && d.label), "Tony's open decisions are stubs, none answered");
+ok(N.OPEN_DECISIONS.length === 18 && ["day_price","day_included_miles","day_overage_per_mile","day_max_hours","date_night_price"].every(k => N.OPEN_DECISIONS.some(d => d.key === k)) && N.OPEN_DECISIONS.every(d => d.key && d.label), "Tony's open decisions are stubs, none answered");
 // time: DST-safe
 ok(N.localToUtc("2026-12-09", "07:30", "America/New_York").toISOString() === "2026-12-09T12:30:00.000Z", "7:30 AM ET in winter = 12:30 UTC");
 ok(N.localToUtc("2026-07-09", "07:30", "America/New_York").toISOString() === "2026-07-09T11:30:00.000Z", "7:30 AM ET in summer = 11:30 UTC");

@@ -19,6 +19,12 @@
 
   <a class="commute" href="#route" id="commuteBanner" data-tab="route"><b>COMMUTE EVERY DAY?</b><span>Book your work run once. Every weekday trip lands on your calendar.</span><em>SET MY STANDING ROUTE</em></a>
 
+  <section class="lanes" id="lanes" aria-label="What do you need?">
+    <h2 class="lanes-h">WHAT DO YOU NEED?</h2>
+    <div class="lane-grid" id="laneGrid"></div>
+    <p class="note" id="bundleLine"></p>
+  </section>
+
   <nav class="tabs" role="tablist" aria-label="NOIR">
     <button class="tab" role="tab" id="t-route" aria-selected="true" data-tab="route">STANDING ROUTE</button>
     <button class="tab" role="tab" id="t-book" aria-selected="false" data-tab="book">ONE-TIME RIDE</button>
@@ -33,6 +39,26 @@
     <h2>Book a ride ahead</h2>
     <p class="note"><a href="#route" data-tab="route" class="swap">Same trip every week? Make it a standing route instead.</a></p>
     <p class="sub">Airport. Events. Nights out. Business trips. Pick the day first.</p>
+    <label for="bLane">What kind of ride</label>
+    <select id="bLane"><option value="">A regular ride</option><option value="airport">Airport run</option><option value="help">Help at the door (older riders, low vision)</option></select>
+    <div id="laneAirport" hidden>
+      <div class="row">
+        <div><label for="bDir">Which way</label><select id="bDir"><option value="to">To the airport</option><option value="from">From the airport (meet me at arrivals)</option></select></div>
+        <div><label for="bBags">Bags</label><select id="bBags"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+      </div>
+      <div class="row">
+        <div><label for="bFlight">Flight number</label><input id="bFlight" maxlength="12" placeholder="DL 123" /></div>
+        <div><label for="bAirline">Airline (optional)</label><input id="bAirline" maxlength="40" /></div>
+      </div>
+    </div>
+    <div id="laneHelp" hidden>
+      <label>What help does the rider need?</label>
+      <div class="chips" id="hOpts"></div>
+      <p class="note">Drivers help with doors, bags and an arm to hold. They do not lift or transfer a person, and they do not give medical care.</p>
+      <label for="hName">Is this ride for someone else? Their name (leave blank if it is for you)</label><input id="hName" maxlength="80" />
+      <label for="hPhone">Their phone (optional)</label><input id="hPhone" maxlength="30" inputmode="tel" />
+      <p class="note">You are the contact below. We confirm with you, and we will call the rider at pickup.</p>
+    </div>
     <div class="cal" id="calBook"></div>
     <div class="row">
       <div><label for="bTime">Pickup time (Eastern)</label><select id="bTime"></select></div>
@@ -167,6 +193,7 @@
   <section class="panel" id="p-join" role="tabpanel" aria-labelledby="t-join" hidden>
     <h2>Drive with NOIR</h2>
     <p class="sub">Professional drivers. Your own insured car. Planned work, booked ahead.</p>
+    <a class="commute" href="/noir/drive.html"><b>APPLY TO DRIVE</b><span>See what a NOIR day pays before you accept it, and apply in a few minutes.</span><em>START MY APPLICATION</em></a>
     <p class="note" style="opacity:.85;font-size:12px">Driver sign-up is opening in stages. Every driver and every car is verified before a single trip. Leave your details and we'll reach out when your step opens.</p>
     <label for="jName">Your name</label><input id="jName" maxlength="80" />
     <label for="jContact">Phone or email</label><input id="jContact" maxlength="200" inputmode="email" />

@@ -43,6 +43,29 @@
   document.querySelector(".tabs").addEventListener("click", function (e) { var b = e.target.closest(".tab"); if (b) tab(b.dataset.tab); });
   document.addEventListener("click", function (e) { var a = e.target.closest("a[data-tab]"); if (a) { e.preventDefault(); tab(a.dataset.tab); window.scrollTo(0, 0); } });   // the commute banner and the "make it a standing route" link
 
+  /* ---- LANES (ranked by the rider research) ---- */
+  var LANES = [
+    { key: "airport", title: "AIRPORT & EARLY MORNING", line: "A named driver rostered for your flight. Meets you, helps with bags. No lot, no gamble at 4am.", tab: "book" },
+    { key: "standing", title: "STANDING ROUTE", line: "Commute, dialysis, school, church. Same driver, a named backup told to you in advance, one price kept.", tab: "route" },
+    { key: "help", title: "HELP AT THE DOOR", line: "Door to door for older riders and riders with low vision. A family member can book it for them.", tab: "book" },
+    { key: "errands", title: "ERRANDS & FULL DAY", line: "A driver who waits: pharmacy, clinic, shops. Or the whole day. Date night too.", tab: "fd" }
+  ];
+  function setLane(l) {
+    $("#bLane").value = l === "airport" || l === "help" ? l : ""; $("#laneAirport").hidden = $("#bLane").value !== "airport"; $("#laneHelp").hidden = $("#bLane").value !== "help";
+  }
+  $("#laneGrid").innerHTML = LANES.map(function (l, i) { return '<a class="lane" href="#' + l.tab + '" data-lane="' + l.key + '" data-tab="' + l.tab + '"><i>' + (i + 1) + "</i><b>" + esc(l.title) + "</b><span>" + esc(l.line) + "</span></a>"; }).join("");
+  $("#laneGrid").addEventListener("click", function (e) { var a = e.target.closest("a[data-lane]"); if (a) setLane(a.dataset.lane); });   // the delegated tab handler below does the switch
+  $("#bundleLine").textContent = "Also here: airport run, daily needs ride, care ride for older riders.";
+  $("#bLane").addEventListener("change", function () { setLane($("#bLane").value); });
+  var HELP = [["door", "Help in and out at the door"], ["bags", "Carry bags or groceries"], ["wait", "Wait at the stop"], ["arm", "An arm to hold"], ["lowvision", "Low vision"]];
+  $("#hOpts").innerHTML = HELP.map(function (h) { return '<button type="button" class="chip" aria-pressed="false" data-k="' + h[0] + '">' + esc(h[1]) + "</button>"; }).join("");
+  $("#hOpts").addEventListener("click", function (e) { var c = e.target.closest(".chip"); if (c) c.setAttribute("aria-pressed", c.getAttribute("aria-pressed") === "true" ? "false" : "true"); });
+  function laneFields() {
+    var l = $("#bLane").value; if (!l) return {};
+    if (l === "airport") return { lane: "airport", direction: $("#bDir").value, bags: +$("#bBags").value, flight: $("#bFlight").value, airline: $("#bAirline").value };
+    return { lane: "help", help: [].slice.call(document.querySelectorAll("#hOpts .chip[aria-pressed=true]")).map(function (c) { return c.dataset.k; }), forContact: { name: $("#hName").value, phone: $("#hPhone").value } };
+  }
+
   /* ---- BOOK ---- */
   var pax = ""; for (var i = 1; i <= 6; i++) pax += "<option>" + i + "</option>"; $("#bPax").innerHTML = pax;
   times($("#bTime"), 0, 23.75); $("#bTime").value = "09:00";
@@ -54,7 +77,7 @@
   $("#bGo").addEventListener("click", function () {
     var b = $("#bGo"), out = $("#bMsg"); if (!picked.book) return show(out, "bad", "Pick a day on the calendar first.");
     b.disabled = true; out.innerHTML = "";
-    post({ action: "book", website: $("#bHp").value, date: picked.book, time: $("#bTime").value, durationMin: +$("#bLen").value, pickup: $("#bFrom").value, dropoff: $("#bTo").value, klass: $("#bClass").value, passengers: +$("#bPax").value, notes: $("#bNotes").value, contact: contactOf($("#bName").value, $("#bContact").value) }).then(function (j) {
+    post(Object.assign(laneFields(), { action: "book", website: $("#bHp").value, date: picked.book, time: $("#bTime").value, durationMin: +$("#bLen").value, pickup: $("#bFrom").value, dropoff: $("#bTo").value, klass: $("#bClass").value, passengers: +$("#bPax").value, notes: $("#bNotes").value, contact: contactOf($("#bName").value, $("#bContact").value) })).then(function (j) {
       b.disabled = false;
       if (j.ok) show(out, "good", j.message || "Request received."); else show(out, "bad", j.errors || [j.error || "Could not send that. Try again."]);
     });

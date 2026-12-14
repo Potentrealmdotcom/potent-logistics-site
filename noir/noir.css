@@ -76,3 +76,18 @@ select option{background:#000}
 .commute span{display:block;margin-top:6px;font-size:15px;line-height:1.4;color:var(--ink)}
 .commute em{display:inline-block;margin-top:10px;font-style:normal;letter-spacing:.15em;font-size:12px;border-bottom:1px solid var(--gold-hot)}
 .swap{color:var(--gold-hot)}
+
+/* the four ranked lanes */
+.lanes{margin:22px 0 0}.lanes-h{font-size:12px;letter-spacing:.3em;color:var(--gold-hot);font-weight:800}
+.lane-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.lane{position:relative;display:block;text-decoration:none;border:1px solid var(--gold-dim);padding:14px 12px 14px 12px;background:rgba(0,0,0,.5);color:var(--ink)}
+.lane:hover,.lane:focus{border-color:var(--gold-hot);box-shadow:0 0 18px rgba(255,226,122,.35)}
+.lane i{position:absolute;top:8px;right:10px;font-style:normal;font-size:11px;color:var(--gold);opacity:.6}
+.lane b{display:block;font-size:11px;letter-spacing:.16em;color:var(--gold-hot);padding-right:14px}
+.lane span{display:block;margin-top:8px;font-size:12px;line-height:1.5;opacity:.88}
+@media(max-width:560px){.lane-grid{grid-template-columns:1fr}}
+/* driver page */
+.drv li{list-style:none;padding:9px 0;border-bottom:1px dashed var(--gold-faint);line-height:1.55;font-size:13px;color:var(--ink)}
+.drv b{color:var(--gold-hot)}
+.sec{margin-top:22px;font-size:12px;letter-spacing:.25em;color:var(--gold-hot)}
+.ck{display:block;margin-top:12px;font-size:13px;line-height:1.5;color:var(--ink)}.ck input{width:auto;margin-right:8px}

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Drive with NOIR</title>
+<meta name="description" content="Drive with NOIR. Planned work, booked ahead. See what a job pays before you accept it." />
+<meta name="theme-color" content="#000000" />
+<meta name="robots" content="noindex" />
+<link rel="stylesheet" href="noir.css" />
+</head>
+<body>
+<div class="wrap">
+  <header class="lock">
+    <div class="name">NOIR</div>
+    <div class="credit">by ['PRÄDƏKT]®</div>
+    <p class="tag">Drive with NOIR.</p>
+  </header>
+
+  <section class="panel" style="display:block">
+    <h2>A day you can plan</h2>
+    <p class="sub">Every NOIR ride is booked ahead. So your day is built the night before, not ping by ping.</p>
+    <ul class="pv drv">
+      <li><b>See the full job before you accept.</b> Pickup, every stop, wait time, bags, riders, notes. The same for everyone, no tiers.</li>
+      <li><b>See the pay before you accept.</b> The rider's price, NOIR's one fixed cut, what you earn, the total miles, and your pay per hour. Tips are 100% yours.</li>
+      <li><b>Saying no costs you nothing.</b> No penalty, no lost status, no fewer offers.</li>
+      <li><b>Your day, stacked.</b> Your jobs for the day laid out in order with drive time, gaps flagged, and the day's earnings at the top.</li>
+      <li><b>Regular riders.</b> Standing routes mean the same riders, the same days. Your backup is named in advance.</li>
+      <li><b>Your miles and taxes, built in.</b> A mileage log with the miles between rides included, and a tax summary. No extra app to pay for.</li>
+      <li><b>A real appeal.</b> If anything is ever wrong, you hear why and you can answer back to a person.</li>
+    </ul>
+  </section>
+
+  <section class="panel" style="display:block">
+    <h2>Three separate steps</h2>
+    <ol class="pv drv">
+      <li><b>1. APPLIED.</b> You apply here, now. Nothing is promised yet.</li>
+      <li><b>2. APPROVED.</b> NOIR's owner approves each driver and each car personally.</li>
+      <li><b>3. AUTHORIZED TO DRIVE.</b> You are cleared for paid trips only after your documents and background checks are verified, and Georgia licensing and for-hire insurance are in place. Until then, no paid trips.</li>
+    </ol>
+    <p class="note">Cars: luxury, exotic or foreign, 2018 or newer (Porsche, BMW, Alfa Romeo, Lucid, Tesla, Escalade class and similar). Each car is approved by the owner. You drive as an independent contractor in your own car.</p>
+  </section>
+
+  <section class="panel" id="p-apply" style="display:block">
+    <h2>Apply</h2>
+    <p class="sub">A few minutes. We never ask for your Social Security number, bank details or passwords here.</p>
+    <label for="aName">Full name (as on your licence)</label><input id="aName" autocomplete="name" maxlength="80" />
+    <div class="row">
+      <div><label for="aPhone">Mobile phone</label><input id="aPhone" autocomplete="tel" inputmode="tel" maxlength="30" /></div>
+      <div><label for="aEmail">Email</label><input id="aEmail" autocomplete="email" inputmode="email" maxlength="200" /></div>
+    </div>
+    <div class="row">
+      <div><label for="aCity">City</label><input id="aCity" autocomplete="address-level2" maxlength="80" /></div>
+      <div><label for="aZip">ZIP</label><input id="aZip" autocomplete="postal-code" inputmode="numeric" maxlength="5" /></div>
+    </div>
+    <div class="row">
+      <div><label for="aState">Licence state</label><input id="aState" maxlength="2" value="GA" /></div>
+      <div><label for="aYears">Years driving</label><input id="aYears" inputmode="numeric" maxlength="2" /></div>
+    </div>
+    <label for="aPro">Years driving professionally (Uber, Lyft, limo, taxi; optional)</label><input id="aPro" inputmode="numeric" maxlength="2" />
+    <h3 class="sec">Your car</h3>
+    <div class="row">
+      <div><label for="cYear">Year (2018 or newer)</label><input id="cYear" inputmode="numeric" maxlength="4" /></div>
+      <div><label for="cMake">Make</label><input id="cMake" maxlength="40" /></div>
+    </div>
+    <div class="row">
+      <div><label for="cModel">Model</label><input id="cModel" maxlength="40" /></div>
+      <div><label for="cColor">Colour</label><input id="cColor" maxlength="30" /></div>
+    </div>
+    <h3 class="sec">When and what</h3>
+    <label>Days you can drive</label><div class="chips" id="aDays"></div>
+    <label for="aHours">Usual hours (for example 5am to 2pm)</label><input id="aHours" maxlength="120" />
+    <label>Work you want</label>
+    <div class="chips" id="aWork"></div>
+    <label for="aRef">How did you hear about NOIR? (optional)</label><input id="aRef" maxlength="120" />
+    <h3 class="sec">Please confirm</h3>
+    <label class="ck"><input type="checkbox" id="k1" /> I am 18 or older.</label>
+    <label class="ck"><input type="checkbox" id="k2" /> You may contact me about this application by phone, text and email.</label>
+    <label class="ck"><input type="checkbox" id="k3" /> Everything here is true. I understand false information means removal.</label>
+    <label class="ck"><input type="checkbox" id="k4" /> I understand I would drive as an independent contractor, in my own car, and that nothing is promised until I am approved and authorized.</label>
+    <input class="hp" id="aHp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <button class="btn" id="aGo" type="button">SUBMIT MY APPLICATION</button>
+    <div id="aMsg" aria-live="polite"></div>
+    <p class="note"><a class="swap" href="/noir/">Back to NOIR</a></p>
+  </section>
+  <div class="foot">NOIR</div>
+</div>
+<script src="drive.js"></script>
+<script src="/world/back.js" defer></script>
+</body>
+</html>

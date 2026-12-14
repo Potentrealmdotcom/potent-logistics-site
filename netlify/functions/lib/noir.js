@@ -38,7 +38,13 @@ const OPEN_DECISIONS = [
   { key: "day_included_miles", label: "FULL DAY: miles included in the daily price (the cap)" },
   { key: "day_overage_per_mile", label: "FULL DAY: charge per mile past the cap, in dollars (e.g. 1.75)" },
   { key: "day_max_hours", label: "FULL DAY: longest day you will sell, in hours (4 to 12)" },
-  { key: "date_night_price", label: "DATE NIGHT: package price in dollars (pickup, drop-off, wait or return, pickup after)" }
+  { key: "date_night_price", label: "DATE NIGHT: package price in dollars (pickup, drop-off, wait or return, pickup after)" },
+  // driver side (Dec 14): the structure is built, the numbers and licensing answers are his
+  { key: "take_rate_pct", label: "NOIR fixed cut of every fare, in percent (one flat number, never varies by trip; shown to drivers before they accept)" },
+  { key: "licence_path", label: "Georgia licence path: limousine carrier or TNC (decide after talking to DPS or a lawyer)" },
+  { key: "dps_licence_received", label: "Georgia DPS licence/certificate received? (answer yes received when you hold it)" },
+  { key: "carrier_insurance_in_place", label: "For-hire carrier insurance bound? (answer yes in place when it is)" },
+  { key: "mileage_rate", label: "Mileage deduction rate per mile in dollars for the driver tax summary (the current IRS business rate; confirm with a tax professional)" }
 ];
 
 function dispatchable(v) {

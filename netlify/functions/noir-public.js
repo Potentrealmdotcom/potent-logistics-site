@@ -7,6 +7,7 @@
 // (Georgia authority, insurance, driver qualifications verified). If the NOIR tables are not applied yet, it says so plainly and stores nothing.
 const B = require("./lib/bodega");
 const N = require("./lib/noir");
+const D = require("./lib/noir-driver");
 const BM = require("./lib/booking-mail");   // every booking and signup is emailed to Tony in the locked ƏLEVATE design (best effort, never blocks the rider)
 const hits = {};
 function limited(ip) { const k = ip + ":" + Math.floor(Date.now() / 600000); hits[k] = (hits[k] || 0) + 1; return hits[k] > 20; }
@@ -22,7 +23,7 @@ exports.handler = async function (event, ctx, deps) {
   deps = deps || {}; const sb = deps.sb || B.sb, now = deps.now || new Date().toISOString();
   if (event.httpMethod === "GET") {
     const f = await loadFleet(sb);
-    return B.J(200, { ok: true, brand: N.BRAND, fleet: f.fleet.map(pub), bookingsOpen: f.live, packages: await (async function () { const st = await loadSettings(sb); return { dateNightPrice: st.dateNightPrice, dayPrice: st.dayPrice, dayMiles: st.dayMiles, dayOverPerMile: st.dayOverPerMile, dayMaxHours: st.dayMaxHours, dayTerms: N.dayTerms(st) }; })(), limits: { maxAdvanceDays: N.LIMITS.maxAdvanceDays, minLeadMin: N.LIMITS.minLeadMin, maxPassengers: N.LIMITS.maxPassengers }, tz: N.TZ_DEFAULT });
+    return B.J(200, { ok: true, lanes: D.LANES, bundle: D.BUNDLE, brand: N.BRAND, fleet: f.fleet.map(pub), bookingsOpen: f.live, packages: await (async function () { const st = await loadSettings(sb); return { dateNightPrice: st.dateNightPrice, dayPrice: st.dayPrice, dayMiles: st.dayMiles, dayOverPerMile: st.dayOverPerMile, dayMaxHours: st.dayMaxHours, dayTerms: N.dayTerms(st) }; })(), limits: { maxAdvanceDays: N.LIMITS.maxAdvanceDays, minLeadMin: N.LIMITS.minLeadMin, maxPassengers: N.LIMITS.maxPassengers }, tz: N.TZ_DEFAULT });
   }
   if (event.httpMethod !== "POST") return B.J(405, { ok: false });
   const ip = String((event.headers || {})["x-nf-client-connection-ip"] || (event.headers || {})["x-forwarded-for"] || "x").split(",")[0].trim();
@@ -51,7 +52,25 @@ exports.handler = async function (event, ctx, deps) {
     return r.ok ? B.J(200, { ok: true, message: "You're on the list. We'll reach out first." }) : closed();
   }
 
+  if (b.action === "driverapply") {       // APPLIED gate only. Collects now; never approves, never authorizes, never promises paid work.
+    const v = D.validateApplication(b, { now }); if (!v.ok) return B.J(422, { ok: false, errors: v.errors });
+    const a = v.application; let stored = false, id = null;
+    const ins = await sb("noir_drivers", { method: "POST", prefer: "return=representation", body: { status: "applied", name: a.name, preferred: a.preferred, phone: a.phone, email: a.email, city: a.city, zip: a.zip, license_state: a.licenseState, years_driving: a.yearsDriving, years_professional: a.yearsProfessional, application: a } });
+    if (ins.ok && Array.isArray(ins.data) && ins.data[0]) {
+      stored = true; id = ins.data[0].id;
+      await sb("noir_driver_vehicles", { method: "POST", prefer: "return=minimal", body: { driver_id: id, year: a.vehicle.year, make: a.vehicle.make, model: a.vehicle.model, trim: a.vehicle.trim, color: a.vehicle.color } });
+      await sb("noir_driver_consents", { method: "POST", prefer: "return=minimal", body: ["age18", "contact", "accurate", "contractor"].map(function (k) { return { driver_id: id, kind: "apply_" + k, version: "2026-12-14", ip: ip }; }) });
+      await sb("noir_driver_events", { method: "POST", prefer: "return=minimal", body: { driver_id: id, actor: "applicant", action: "applied" } });
+    } else if (f.live) {                      // driver tables not applied yet: keep the applicant's name and number on the existing interest list; Tony's email carries the full application
+      await sb("noir_interest", { method: "POST", prefer: "return=minimal", body: { vehicle_id: null, kind: "driver", name: a.name, phone: a.phone, email: a.email, consent_at: now } });
+    }
+    const mail = await BM.send(BM.noirDriverApplication(a, { stored: stored, id: id, consentAt: now }), deps);
+    if (!stored && !f.live && !(mail && mail.ok)) return closed();   // nothing saved and the email did not go: say so honestly, store nothing
+    return B.J(200, { ok: true, message: "Application received. A person reviews every application. Nothing is promised yet: Tony approves each driver and each car personally, and paid trips open only after Georgia licensing and for-hire insurance are in place." });
+  }
+
   if (b.action === "book") {
+    if (b.lane) b.notes = D.laneNotes(b);        // airport run / help at the door: the extra details ride in the notes behind a lane tag
     const v = N.validateBooking(b, { now }); if (!v.ok) return B.J(422, { ok: false, errors: v.errors });
     if (!f.live) return closed();
     const bk = v.booking, ex = await sb("noir_bookings?select=*&status=in.(requested,confirmed,assigned,in_progress)&starts_at=lt." + encodeURIComponent(new Date(new Date(bk.endsAt).getTime() + 3600000).toISOString()) + "&ends_at=gt." + encodeURIComponent(new Date(new Date(bk.startsAt).getTime() - 3600000).toISOString()));

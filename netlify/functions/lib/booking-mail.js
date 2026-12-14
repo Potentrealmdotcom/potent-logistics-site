@@ -82,7 +82,7 @@ function contactLines(c) { c = c || {}; return [["Booked by", c.name], ["Phone",
 function noirRide(bk, ctx) {
   ctx = ctx || {}; const c = bk.contact || {}, veh = ctx.vehicle;
   return {
-    badge: "NOIR · One-time ride", subject: "NOIR booking: " + (c.name || "new rider") + " — " + (when(bk.startsAt) || "date TBD"),
+    badge: "NOIR · " + (/^\[AIRPORT RUN\]/.test(bk.notes || "") ? "Airport run" : (/^\[HELP AT THE DOOR\]/.test(bk.notes || "") ? "Help at the door" : "One-time ride")), subject: "NOIR booking: " + (c.name || "new rider") + " — " + (when(bk.startsAt) || "date TBD"),
     title: "New NOIR ride booking", headline: (bk.pickup || "?") + "  →  " + (bk.dropoff || "?"), sub: (when(bk.startsAt) || "") + " · " + klassLabel(bk.klass, veh),
     details: contactLines(c).concat([["Pickup", bk.pickup], ["Destination", bk.dropoff], ["Date and time", when(bk.startsAt)], ["Trip ends (est.)", when(bk.endsAt)], ["Car class", klassLabel(bk.klass, veh)], ["Passengers", bk.passengers], ["Rider notes", bk.notes],
       ["Total", "Not priced yet (NOIR pricing is still an open decision)"], ["Payment", "None taken. Requests only until every release gate passes."], ["Status", String(ctx.status || "requested") + (ctx.note ? " (" + String(ctx.note).replace(/_/g, " ") + ")" : "")], ["Reference", ctx.id || null]]),
@@ -107,6 +107,21 @@ function noirInterest(c, ctx) {
     title: "New NOIR signup", headline: (c.name || "Someone") + " — " + what, sub: ctx.consentAt ? "Consent recorded " + when(ctx.consentAt) : null,
     details: contactLines(c).concat([["Interested in", what], ["Consent to be contacted", ctx.consentAt ? "Yes, " + when(ctx.consentAt) : null]]),
     next: "Reach out first, as promised on the signup page.", footer: "NOIR waitlist", link: "/noir/admin.html", linkLabel: "OPEN NOIR BOOKINGS"
+  };
+}
+function noirDriverApplication(a, ctx) {
+  ctx = ctx || {}; const v = a.vehicle || {}, c = { name: a.name, phone: a.phone, email: a.email };
+  return {
+    badge: "NOIR · Driver application", subject: "NOIR driver application: " + (a.name || "new applicant") + " (" + [v.year, v.make, v.model].filter(Boolean).join(" ") + ")",
+    title: "New NOIR driver application", headline: (a.name || "Someone") + " wants to drive", sub: [v.year, v.make, v.model].filter(Boolean).join(" ") + " · " + [a.city, a.zip].filter(Boolean).join(" "),
+    details: contactLines(c).concat([["City / ZIP", [a.city, a.zip].filter(Boolean).join(" ")], ["Licence state", a.licenseState], ["Years driving", a.yearsDriving], ["Years professional", a.yearsProfessional],
+      ["Car", [v.year, v.make, v.model, v.trim, v.color].filter(Boolean).join(" ")], ["Car check", "Needs your review: luxury / exotic / foreign, 2018 or newer, and your approved-make list"],
+      ["Days available", (a.days || []).join(", ")], ["Hours", a.hours], ["Standing routes", a.recurringInterest ? "Interested" : null], ["Airport runs", a.airportInterest ? "Interested" : null],
+      ["Late night", a.lateNight ? "Yes" : null], ["Senior / door-to-door help", a.seniorHelp ? "Interested" : null], ["Heard about NOIR from", a.referral],
+      ["Consents", "18+, contact, accuracy and contractor acknowledgement given " + (ctx.consentAt ? when(ctx.consentAt) : "")],
+      ["Gate", "APPLIED only. Not approved. Not authorized for paid bookings."], ["Saved to", ctx.stored ? "Driver list (id " + String(ctx.id || "").slice(0, 8) + ")" : "NOT in the database yet: the driver tables are waiting for your word to apply. This email is the record."]]),
+    next: "Review the application. Nothing is promised to the applicant. Approving a driver and approving the car are two separate yeses from you; paid bookings stay closed until Georgia licensing and for-hire insurance are in place.",
+    footer: "NOIR driver application", link: "/noir/admin.html", linkLabel: "OPEN NOIR ADMIN"
   };
 }
 function priceRow(st, which) {
@@ -134,4 +149,4 @@ function noirFullDay(bk, ctx) {
     next: "A full day holds the car and driver for the whole window. Confirm the plan, the daily price and the mileage cap with the rider. Overage is charged by the mile past the cap. No payment was taken and no driver was promised.", footer: "NOIR full day" + (ctx.id ? " · " + String(ctx.id).slice(0, 8) : ""), link: "/noir/admin.html", linkLabel: "OPEN NOIR BOOKINGS"
   };
 }
-module.exports = { noirDateNight, noirFullDay, ownerEmail, render, send, noirRide, noirRoute, noirInterest, scheduleText, when };
+module.exports = { noirDriverApplication, noirDateNight, noirFullDay, ownerEmail, render, send, noirRide, noirRoute, noirInterest, scheduleText, when };
