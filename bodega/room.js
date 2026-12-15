@@ -20,7 +20,8 @@
 
   function img(it) {     // a real photo, loaded once. Failure leaves a clearly-labelled blank card, never a different picture.
     var k = it.handle; if (imgs[k]) return imgs[k];
-    var o = { el: new Image(), ok: false }; o.el.crossOrigin = "anonymous"; o.el.onload = function () { o.ok = true; }; o.el.onerror = function () { o.err = true; };
+    // No crossOrigin on purpose: the photo host sends no CORS header, and this room only draws these images. It never reads canvas pixels back, so a plain load is correct. If that ever changes, the host needs a CORS header on /static/bodega/* first.
+    var o = { el: new Image(), ok: false }; o.el.onload = function () { o.ok = true; }; o.el.onerror = function () { o.err = true; };
     o.el.src = (it.img && it.img.indexOf("img/") === 0) ? IMG_BASE + it.img : (it.img || ""); return (imgs[k] = o);
   }
   function items() { return data.rails[rail].items; }
