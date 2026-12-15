@@ -457,6 +457,7 @@
 
     // try-on layer (optional; separate file)
     if (window.BodegaTryOn && $("#tryonMount")) window.BodegaTryOn.mount(p, $("#tryonMount"), function () { return state.viewer ? state.viewer.index : 0; });
+    if (/[?&]tryon=1/.test(location.search) && $("#tryonMount")) { try { $("#tryonMount").scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { } }   // arriving from the Room's "Try it on"
 
     // qty controls
     var qtyInput = $("#qtyInput");

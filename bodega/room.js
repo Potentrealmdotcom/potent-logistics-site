@@ -28,7 +28,7 @@
 
   // a card is a plane in 3D: x along the rail, hung from the rail, turned by `yaw` about its vertical axis. Drawn as perspective strips so the turn is true.
   function drawCard(it, x, yaw, alpha, tint, o) {
-    o = o || {}; var pe = o.pull || 0, Zp = Math.max(1.6, Math.min(DEPTH, FOC * 1.64 / (H * .46))), Z0 = DEPTH + (Zp - DEPTH) * pe, hw = .62, hh = .82, N = 18, top = RAILY + (H * .2 - RAILY) * pe, im = img(it, o.photo || 0), c = Math.cos(yaw), s = Math.sin(yaw), strips = [], i;
+    o = o || {}; var pe = o.pull || 0, Zp = Math.max(1.6, Math.min(DEPTH, FOC * 1.64 / (H * .46))), Z0 = DEPTH + (Zp - DEPTH) * pe + (o.zc || 0), hw = .62, hh = .82, N = 18, top = RAILY + (H * .2 - RAILY) * pe, im = img(it, o.photo || 0), c = Math.cos(yaw), s = Math.sin(yaw), strips = [], i;
     for (i = 0; i <= N; i++) { var u = i / N * 2 - 1, X = x + u * hw * c, Z = Z0 + u * hw * s; if (Z < .8) return null; var k = FOC / Z; strips.push({ sx: W / 2 + X * k, k: k }); }
     var drawn = false, sh = Math.min(strips[0].k, strips[N].k) * .02;
     g.save(); g.globalAlpha = alpha;
@@ -80,7 +80,19 @@
       if (pull && pull.i === i) return;
       box = drawCard(list[i], dx, yaw + sway, a * (pull ? 1 - pull.p * .8 : 1)); if (box) hits.push({ i: i, b: box });
     });
-    if (pull) { var pit = list[pull.i], e = pull.p * pull.p * (3 - 2 * pull.p), pb = drawCard(pit, (pull.i * SP - cam) * (1 - e), pull.tilt * e, 1, null, { pull: e, photo: pull.photo }); hits = pb ? [{ i: pull.i, b: pb, pulled: true }] : []; }
+    if (pull) {
+      var pit = list[pull.i], e = pull.p * pull.p * (3 - 2 * pull.p), n = Math.min(8, Math.max(1, pit.photos || 1)), step = 6.2832 / n, R = 1.55, faces = [], k;
+      if (pull.sx == null) { pull.spin += pull.sv * dt; pull.sv *= Math.pow(.05, dt); var tg = Math.round(pull.spin / step) * step; pull.spin += (tg - pull.spin) * (1 - Math.pow(.0008, dt)); }
+      for (k = 0; k < n; k++) { var ph = k * step - pull.spin, cs = Math.cos(ph); if (n > 1 && cs <= .05) continue; faces.push({ k: k, ph: ph, cs: cs }); }
+      faces.sort(function (a, b) { return a.cs - b.cs; }); hits = [];
+      faces.forEach(function (f) {
+        var x = (pull.i * SP - cam) * (1 - e) + R * Math.sin(f.ph) * e, bx = drawCard(pit, x, f.ph * e, 1, null, { pull: e, photo: f.k, zc: R * (1 - f.cs) * e });
+        if (bx && f.cs > .9) { hits = [{ i: pull.i, b: bx, pulled: true }]; var T = (now - t0) / 1000;      // a slow glossy sweep across the face you are looking at
+          g.save(); g.beginPath(); g.rect(bx.x0, bx.y0, bx.x1 - bx.x0, bx.y1 - bx.y0); g.clip(); var sx = bx.x0 + ((T * .35 + pull.spin * .5) % 1.6 - .3) * (bx.x1 - bx.x0), gr2 = g.createLinearGradient(sx - 70, bx.y0, sx + 70, bx.y1);
+          gr2.addColorStop(0, "rgba(255,255,255,0)"); gr2.addColorStop(.5, "rgba(255,255,255,.22)"); gr2.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr2; g.fillRect(bx.x0, bx.y0, bx.x1 - bx.x0, bx.y1 - bx.y0); g.restore(); }
+      });
+      pull.photo = ((Math.round(pull.spin / step) % n) + n) % n; if (pull.painted !== pull.photo) { pull.painted = pull.photo; paintPanel(); }
+    }
     var cur = list[centre];
     if (pull) { labelEl.innerHTML = ""; } else labelEl.innerHTML = "<b>" + esc(cur.title) + "</b> · $" + esc(Number(cur.price).toFixed(2)) + " · " + (centre + 1) + " of " + n;
     requestAnimationFrame(frame);
@@ -88,17 +100,17 @@
 
   function go(i) { camT = clamp(i * SP, 0, (items().length - 1) * SP); vel = 0; }
   function pullOff(i) {
-    var it = items()[i]; pull = { i: i, p: 0, dir: 1, photo: 0, tilt: 0 }; vel = 0; camT = cam = i * SP;
+    var it = items()[i]; pull = { i: i, p: 0, dir: 1, photo: 0, tilt: 0, spin: 0, sv: 0, painted: 0 }; vel = 0; camT = cam = i * SP;
     var n = Math.max(1, it.photos || 1); for (var k = 0; k < n && k < 8; k++) img(it, k);      // warm every real photo of this piece
     panel.hidden = false; hintEl.style.opacity = 0; paintPanel();
   }
   function paintPanel() {
-    var it = items()[pull.i], n = Math.max(1, it.photos || 1);
+    var it = items()[pull.i], n = Math.min(8, Math.max(1, it.photos || 1));
     panel.querySelector(".pt").textContent = it.title; panel.querySelector(".pp").textContent = "$" + Number(it.price).toFixed(2);
-    panel.querySelector(".pn").textContent = "Photo " + (pull.photo + 1) + " of " + n + (n > 1 ? " · drag or use the arrows to flip" : "");
-    panel.querySelector(".go").href = "index.html#/p/" + encodeURIComponent(it.handle);
+    panel.querySelector(".pn").textContent = "Photo " + (pull.photo + 1) + " of " + n + (n > 1 ? " · drag to spin it" : "");
+    panel.querySelector(".go").href = "index.html#/p/" + encodeURIComponent(it.handle); panel.querySelector(".try").href = "index.html?tryon=1#/p/" + encodeURIComponent(it.handle);
   }
-  function flip(d) { if (!pull) return; var n = Math.max(1, items()[pull.i].photos || 1); pull.photo = (pull.photo + d + n) % n; pull.tilt = d * .5; paintPanel(); }
+  function flip(d) { if (!pull) return; pull.sx = null; pull.sv = d * 5; }
   function putBack() { if (pull) pull.dir = -1; }
   panel.querySelector(".back").addEventListener("click", putBack);
   function openItem(i) { location.href = "index.html#/p/" + encodeURIComponent(items()[i].handle); }
@@ -110,9 +122,9 @@
 
   // input: drag, wheel, keys. A tap on the centre piece opens it; a tap on a side piece glides to it.
   cv.addEventListener("pointerdown", function (e) {
-    if (pull) { pull.sx = e.clientX; pull.moved = 0; } cv.setPointerCapture(e.pointerId); dragging = { x: e.clientX, cam0: camT, t: performance.now(), lx: e.clientX, lt: performance.now() }; moved = 0; cv.classList.add("drag"); hintEl.style.opacity = 0; });
+    if (pull) { pull.sx = e.clientX; pull.moved = 0; pull.spin0 = pull.spin; pull.sv = 0; pull.lt = 0; } cv.setPointerCapture(e.pointerId); dragging = { x: e.clientX, cam0: camT, t: performance.now(), lx: e.clientX, lt: performance.now() }; moved = 0; cv.classList.add("drag"); hintEl.style.opacity = 0; });
   cv.addEventListener("pointermove", function (e) {
-    if (pull && pull.sx != null) { var ddx = e.clientX - pull.sx; pull.moved = Math.max(pull.moved, Math.abs(ddx)); pull.tilt = clamp(ddx / 260, -.6, .6); if (Math.abs(ddx) > 70) { flip(ddx < 0 ? 1 : -1); pull.sx = e.clientX; } return; }
+    if (pull && pull.sx != null) { var ddx = e.clientX - pull.sx, tn = performance.now(); pull.moved = Math.max(pull.moved, Math.abs(ddx)); var ns = pull.spin0 - ddx / 170; if (pull.lt) pull.sv = (ns - pull.spin) / Math.max(.008, (tn - pull.lt) / 1000) * .6 + pull.sv * .4; pull.spin = ns; pull.lt = tn; return; }
     if (!dragging) return; var dx = e.clientX - dragging.x; moved = Math.max(moved, Math.abs(dx)); var k = SP / (FOC / DEPTH * 1.0);
     camT = clamp(dragging.cam0 - dx * k * 1.15, 0, (items().length - 1) * SP); var now = performance.now(), dtm = (now - dragging.lt) / 1000; if (dtm > 0) { vel = clamp(-(e.clientX - dragging.lx) * k * 1.15 / dtm, -14, 14); dragging.lx = e.clientX; dragging.lt = now; }
   });
