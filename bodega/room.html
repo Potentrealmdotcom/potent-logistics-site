@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>POTENT Bodega · The Room</title>
+<meta name="description" content="Walk the POTENT Bodega. Every piece hangs on the rail as its real photo." />
+<meta name="theme-color" content="#e9e7e2" />
+<link rel="stylesheet" href="room.css" />
+</head>
+<body>
+<canvas id="stage" aria-label="The Bodega room. Drag, scroll or use the arrow keys to glide along the rail."></canvas>
+<header class="mark"><span class="small">BODEGA · VIRTUAL STORE</span><span class="big">POTENT</span></header>
+<div class="label" id="label" aria-live="polite"></div>
+<nav class="pills" id="pills" aria-label="Rails"></nav>
+<a class="shopLink" href="index.html">OPEN THE SHOP</a>
+<div class="hint" id="hint">DRAG TO GLIDE · TAP A PIECE TO OPEN IT</div>
+<noscript><p style="padding:24px">The Room needs JavaScript. <a href="index.html">Open the shop</a>.</p></noscript>
+<script src="room-data.js"></script>
+<script src="room.js"></script>
+<script src="/world/back.js" defer></script>
+</body>
+</html>

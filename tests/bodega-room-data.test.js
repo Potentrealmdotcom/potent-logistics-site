@@ -1,0 +1,12 @@
+const fs = require("fs"), R = require("../bodega/room-data"); let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log("FAIL:", m); } };
+const cat = JSON.parse(fs.readFileSync(__dirname + "/../bodega/catalog.json", "utf8")), fam = JSON.parse(fs.readFileSync(__dirname + "/../bodega/families.json", "utf8")), r = R.build(cat, fam);
+ok(r.unplaced.length === 0, "every item is placed or deliberately kept off the rails: " + r.unplaced.join());
+ok(r.placed + r.notOnRails.length === 317, "placed " + r.placed + " + off-rail " + r.notOnRails.length + " = 317");
+ok(r.notOnRails.length === 8 && r.notOnRails.every(h => ["jar", "mysterybox"].includes(fam[h].family)), "only the 4 jars and 4 mystery boxes stay off the public rails");
+const seen = {}; r.rails.forEach(x => x.items.forEach(i => { seen[i.handle] = (seen[i.handle] || 0) + 1; })); ok(Object.values(seen).every(n => n === 1), "no item hangs on two rails");
+ok(r.rails.every(x => x.items.length > 0), "no empty rail");
+ok(r.rails.every(x => x.items.every(i => i.img)), "every hanging item has a real photo (never a stand-in)");
+const t = r.rails.find(x => x.key === "tees"); ok(t.items.length === 126, "tees rail holds all 126 tees: " + t.items.length);
+ok(!r.rails.find(x => x.key === "shorts").items.some(i => /short[ -]?sleeve/i.test(i.title)), "no short-sleeve item on the shorts rail");
+console.log(r.rails.map(x => x.label + " " + x.items.length).join(" | "));
+console.log(fail ? "FAILED " + fail : "PASS"); process.exit(fail ? 1 : 0);

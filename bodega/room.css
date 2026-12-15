@@ -1,0 +1,16 @@
+html,body{margin:0;height:100%;overflow:hidden;background:#e9e7e2;font-family:"Helvetica Neue",Arial,sans-serif;color:#111;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#stage.drag{cursor:grabbing}
+.mark{position:fixed;top:max(18px,env(safe-area-inset-top));left:0;right:0;text-align:center;pointer-events:none}
+.mark .small{display:block;font-size:11px;letter-spacing:.32em;font-weight:700}
+.mark .big{display:block;font-size:clamp(46px,11vw,92px);font-weight:900;letter-spacing:.06em;font-style:italic;line-height:1;margin-top:6px}
+.label{position:fixed;left:0;right:0;bottom:calc(96px + env(safe-area-inset-bottom));text-align:center;font-size:13px;letter-spacing:.04em;color:#444;padding:0 16px;pointer-events:none;min-height:34px}
+.label b{color:#111}
+.pills{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));display:flex;gap:4px;background:rgba(255,255,255,.88);border-radius:999px;padding:6px;max-width:calc(100vw - 24px);overflow-x:auto;box-shadow:0 6px 24px rgba(0,0,0,.12);scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pills button{border:0;background:transparent;font:600 13px/1 "Helvetica Neue",Arial,sans-serif;padding:11px 14px;border-radius:999px;white-space:nowrap;cursor:pointer;color:#111}
+.pills button[aria-pressed=true]{background:#111;color:#fff}
+.shopLink{position:fixed;right:14px;top:max(14px,env(safe-area-inset-top));font-size:11px;letter-spacing:.2em;font-weight:700;color:#111;text-decoration:none;border:1px solid #111;padding:9px 12px;border-radius:999px;background:rgba(255,255,255,.6)}
+.hint{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));text-align:center;font-size:10px;letter-spacing:.24em;color:#777;pointer-events:none;transition:opacity .6s}
+#worldBack{bottom:auto!important;top:max(14px,env(safe-area-inset-top))!important}
+@media (max-width:640px){.mark{top:max(58px,env(safe-area-inset-top))}}
