@@ -91,3 +91,7 @@ select option{background:#000}
 .drv b{color:var(--gold-hot)}
 .sec{margin-top:22px;font-size:12px;letter-spacing:.25em;color:var(--gold-hot)}
 .ck{display:block;margin-top:12px;font-size:13px;line-height:1.5;color:var(--ink)}.ck input{width:auto;margin-right:8px}
+details.cabin{margin:14px 0;border:1px solid var(--gold-dim);border-radius:12px;padding:0 14px}
+details.cabin summary{cursor:pointer;padding:13px 0;font-size:12px;letter-spacing:.14em;font-weight:700}
+details.cabin .cabinBody{padding-bottom:12px}
+.disc420{opacity:.85;font-size:12px}

@@ -67,6 +67,25 @@
     return { lane: "help", help: [].slice.call(document.querySelectorAll("#hOpts .chip[aria-pressed=true]")).map(function (c) { return c.dataset.k; }), forContact: { name: $("#hName").value, phone: $("#hPhone").value } };
   }
 
+
+  /* ---- CABIN SETUP (Passenger Mode, captured at booking so the cabin is set before the door opens) ---- */
+  function cabinSel(id, label, table, blank) { var o = '<option value="">' + blank + "</option>"; Object.keys(table).forEach(function (k) { o += '<option value="' + k + '">' + esc(table[k]) + "</option>"; }); return "<label>" + label + '</label><select data-c="' + id + '">' + o + "</select>"; }
+  function buildCabin(cat) {
+    [].slice.call(document.querySelectorAll("details.cabin")).forEach(function (d) {
+      var h = '<p class="note">Everything here is optional. Water, fragrance, a fresh-air stop and occasion setup are confirmed with you by a person; nothing is charged here.</p><div class="row"><div>' + cabinSel("mood", "Mood lighting", cat.moods, "No preference") + "</div><div>" + cabinSel("scent", "Scent", cat.scents, "No preference") + '</div></div><div class="row"><div>' + cabinSel("talk", "Talk", cat.talk, "No preference") + "</div><div>" + cabinSel("music", "Music", cat.music, "No preference") + "</div></div>" + cabinSel("air", "Cabin air", cat.air, "No preference") + '<label>Add-ons</label><div class="chips">';
+      Object.keys(cat.addons).forEach(function (k) { h += '<button type="button" class="chip" aria-pressed="false" data-a="' + k + '">' + esc(cat.addons[k].label) + " $" + cat.addons[k].price + "</button>"; });
+      h += '</div><div data-occ hidden><label>What is the occasion?</label><input data-c="occasion" maxlength="80" /></div><p class="note" data-tot></p><p class="note disc420">' + esc(cat.disclosure420) + "</p>";
+      var body = d.querySelector(".cabinBody"); body.innerHTML = h;
+      body.addEventListener("click", function (e) { var b = e.target.closest(".chip"); if (!b) return; b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true"); var on = [].slice.call(body.querySelectorAll(".chip[aria-pressed=true]")).map(function (c) { return c.dataset.a; }), t = on.reduce(function (s, k) { return s + cat.addons[k].price; }, 0); body.querySelector("[data-occ]").hidden = on.indexOf("occasion") < 0; body.querySelector("[data-tot]").textContent = on.length ? "Add-ons total: $" + t : ""; });
+    });
+  }
+  function cabinOf(key) {
+    var d = document.querySelector('details.cabin[data-cabin="' + key + '"]'); if (!d || !d.querySelector("select")) return undefined;
+    var c = {}; [].slice.call(d.querySelectorAll("select[data-c]")).forEach(function (s) { if (s.value) c[s.dataset.c] = s.value; });
+    var a = [].slice.call(d.querySelectorAll(".chip[aria-pressed=true]")).map(function (x) { return x.dataset.a; }); if (a.length) { c.addons = a; var o = d.querySelector("input[data-c=occasion]").value; if (o) c.occasion = o; }
+    return Object.keys(c).length ? c : undefined;
+  }
+
   /* ---- BOOK ---- */
   var pax = ""; for (var i = 1; i <= 6; i++) pax += "<option>" + i + "</option>"; $("#bPax").innerHTML = pax;
   times($("#bTime"), 0, 23.75); $("#bTime").value = "09:00";
@@ -78,7 +97,7 @@
   $("#bGo").addEventListener("click", function () {
     var b = $("#bGo"), out = $("#bMsg"); if (!picked.book) return show(out, "bad", "Pick a day on the calendar first.");
     b.disabled = true; out.innerHTML = "";
-    post(Object.assign(laneFields(), { action: "book", website: $("#bHp").value, date: picked.book, time: $("#bTime").value, durationMin: +$("#bLen").value, pickup: $("#bFrom").value, dropoff: $("#bTo").value, klass: $("#bClass").value, passengers: +$("#bPax").value, notes: $("#bNotes").value, contact: contactOf($("#bName").value, $("#bContact").value) })).then(function (j) {
+    post(Object.assign(laneFields(), { cabin: cabinOf("book"), action: "book", website: $("#bHp").value, date: picked.book, time: $("#bTime").value, durationMin: +$("#bLen").value, pickup: $("#bFrom").value, dropoff: $("#bTo").value, klass: $("#bClass").value, passengers: +$("#bPax").value, notes: $("#bNotes").value, contact: contactOf($("#bName").value, $("#bContact").value) })).then(function (j) {
       b.disabled = false;
       if (j.ok) show(out, "good", j.message || "Request received."); else show(out, "bad", j.errors || [j.error || "Could not send that. Try again."]);
     });
@@ -123,7 +142,7 @@
   $("#dGo").addEventListener("click", function () {
     var b = $("#dGo"), out = $("#dMsg"); if (!picked.dn) return show(out, "bad", "Pick your date on the calendar first.");
     b.disabled = true; out.innerHTML = "";
-    post({ action: "datenight", website: $("#dHp").value, date: picked.dn, time: $("#dTime").value, pickup: $("#dFrom").value, restaurant: $("#dRest").value, restaurantAddress: $("#dRestAddr").value, dinnerFrom: $("#dDinFrom").value, dinnerTo: $("#dDinTo").value, pickupAfter: $("#dAfter").value || undefined, returnTo: $("#dRet").value, occasion: $("#dOcc").value, klass: $("#dClass").value, passengers: +$("#dPax").value, notes: $("#dNotes").value, contact: contactOf($("#dName").value, $("#dContact").value) }).then(function (j) {
+    post({ cabin: cabinOf("dn"), action: "datenight", website: $("#dHp").value, date: picked.dn, time: $("#dTime").value, pickup: $("#dFrom").value, restaurant: $("#dRest").value, restaurantAddress: $("#dRestAddr").value, dinnerFrom: $("#dDinFrom").value, dinnerTo: $("#dDinTo").value, pickupAfter: $("#dAfter").value || undefined, returnTo: $("#dRet").value, occasion: $("#dOcc").value, klass: $("#dClass").value, passengers: +$("#dPax").value, notes: $("#dNotes").value, contact: contactOf($("#dName").value, $("#dContact").value) }).then(function (j) {
       b.disabled = false; if (j.ok) show(out, "good", j.message || "Request received."); else show(out, "bad", j.errors || [j.error || "Could not send that. Try again."]);
     });
   });
@@ -138,7 +157,7 @@
   $("#fGo").addEventListener("click", function () {
     var b = $("#fGo"), out = $("#fMsg"); if (!picked.fd) return show(out, "bad", "Pick your day on the calendar first.");
     b.disabled = true; out.innerHTML = "";
-    post({ action: "fullday", website: $("#fHp").value, date: picked.fd, time: $("#fTime").value, hours: +$("#fHours").value, pickup: $("#fFrom").value, itinerary: $("#fPlan").value, endAt: $("#fEnd").value, occasion: $("#fOcc").value, klass: $("#fClass").value, passengers: +$("#fPax").value, notes: $("#fNotes").value, contact: contactOf($("#fName").value, $("#fContact").value) }).then(function (j) {
+    post({ cabin: cabinOf("fd"), action: "fullday", website: $("#fHp").value, date: picked.fd, time: $("#fTime").value, hours: +$("#fHours").value, pickup: $("#fFrom").value, itinerary: $("#fPlan").value, endAt: $("#fEnd").value, occasion: $("#fOcc").value, klass: $("#fClass").value, passengers: +$("#fPax").value, notes: $("#fNotes").value, contact: contactOf($("#fName").value, $("#fContact").value) }).then(function (j) {
       b.disabled = false; if (j.ok) show(out, "good", j.message || "Request received."); else show(out, "bad", j.errors || [j.error || "Could not send that. Try again."]);
     });
   });
@@ -152,7 +171,7 @@
   $("#jGo").addEventListener("click", function () { interest({ go: "#jGo", msg: "#jMsg", hp: "#jHp", name: "#jName", contact: "#jContact" }, { kind: "driver" }); });
 
   fetch(API).then(function (r) { return r.json(); }).then(function (j) {
-    if (!j || !j.ok) return; cfg.limits = j.limits || cfg.limits; cfg.bookingsOpen = j.bookingsOpen;
+    if (!j || !j.ok) return; cfg.limits = j.limits || cfg.limits; if (j.cabin) { buildCabin(j.cabin); [].slice.call(document.querySelectorAll("details.cabin")).forEach(function (d) { d.hidden = false; }); } cfg.bookingsOpen = j.bookingsOpen;
     var pk = j.packages || {};   // Tony's package numbers, shown only once he has set them
     if (pk.dateNightPrice) $("#dPrice").textContent = "Date night package: $" + pk.dateNightPrice + ".";
     if (pk.dayTerms) $("#fTerms").textContent = pk.dayTerms;

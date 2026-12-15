@@ -8,6 +8,7 @@
 const B = require("./lib/bodega");
 const N = require("./lib/noir");
 const D = require("./lib/noir-driver");
+const CAB = require("./lib/noir-cabin");   // Passenger Mode: cabin setup captured at booking, locked concierge prices
 const BM = require("./lib/booking-mail");   // every booking and signup is emailed to Tony in the locked ƏLEVATE design (best effort, never blocks the rider)
 const hits = {};
 function limited(ip) { const k = ip + ":" + Math.floor(Date.now() / 600000); hits[k] = (hits[k] || 0) + 1; return hits[k] > 20; }
@@ -23,7 +24,7 @@ exports.handler = async function (event, ctx, deps) {
   deps = deps || {}; const sb = deps.sb || B.sb, now = deps.now || new Date().toISOString();
   if (event.httpMethod === "GET") {
     const f = await loadFleet(sb);
-    return B.J(200, { ok: true, lanes: D.LANES, bundle: D.BUNDLE, brand: N.BRAND, fleet: f.fleet.map(pub), bookingsOpen: f.live, packages: await (async function () { const st = await loadSettings(sb); return { dateNightPrice: st.dateNightPrice, dayPrice: st.dayPrice, dayMiles: st.dayMiles, dayOverPerMile: st.dayOverPerMile, dayMaxHours: st.dayMaxHours, dayTerms: N.dayTerms(st) }; })(), limits: { maxAdvanceDays: N.LIMITS.maxAdvanceDays, minLeadMin: N.LIMITS.minLeadMin, maxPassengers: N.LIMITS.maxPassengers }, tz: N.TZ_DEFAULT });
+    return B.J(200, { ok: true, lanes: D.LANES, bundle: D.BUNDLE, cabin: CAB.catalogue(), brand: N.BRAND, fleet: f.fleet.map(pub), bookingsOpen: f.live, packages: await (async function () { const st = await loadSettings(sb); return { dateNightPrice: st.dateNightPrice, dayPrice: st.dayPrice, dayMiles: st.dayMiles, dayOverPerMile: st.dayOverPerMile, dayMaxHours: st.dayMaxHours, dayTerms: N.dayTerms(st) }; })(), limits: { maxAdvanceDays: N.LIMITS.maxAdvanceDays, minLeadMin: N.LIMITS.minLeadMin, maxPassengers: N.LIMITS.maxPassengers }, tz: N.TZ_DEFAULT });
   }
   if (event.httpMethod !== "POST") return B.J(405, { ok: false });
   const ip = String((event.headers || {})["x-nf-client-connection-ip"] || (event.headers || {})["x-forwarded-for"] || "x").split(",")[0].trim();
@@ -72,6 +73,7 @@ exports.handler = async function (event, ctx, deps) {
   if (b.action === "book") {
     if (b.lane) b.notes = D.laneNotes(b);        // airport run / help at the door: the extra details ride in the notes behind a lane tag
     const v = N.validateBooking(b, { now }); if (!v.ok) return B.J(422, { ok: false, errors: v.errors });
+    const cv = CAB.validateCabin(b.cabin); if (!cv.ok) return B.J(422, { ok: false, errors: cv.errors }); v.booking.notes = CAB.withCabin(v.booking.notes, cv.cabin);
     if (!f.live) return closed();
     const bk = v.booking, ex = await sb("noir_bookings?select=*&status=in.(requested,confirmed,assigned,in_progress)&starts_at=lt." + encodeURIComponent(new Date(new Date(bk.endsAt).getTime() + 3600000).toISOString()) + "&ends_at=gt." + encodeURIComponent(new Date(new Date(bk.startsAt).getTime() - 3600000).toISOString()));
     const existing = ex.ok && Array.isArray(ex.data) ? ex.data : [];
@@ -88,6 +90,7 @@ exports.handler = async function (event, ctx, deps) {
   if (b.action === "datenight" || b.action === "fullday") {      // the two package types: one booking each, held on the calendar like any other request
     const st = await loadSettings(sb), v = b.action === "datenight" ? N.validateDateNight(b, { now }) : N.validateFullDay(b, { now, settings: st });
     if (!v.ok) return B.J(422, { ok: false, errors: v.errors });
+    const cv2 = CAB.validateCabin(b.cabin); if (!cv2.ok) return B.J(422, { ok: false, errors: cv2.errors }); v.booking.notes = CAB.withCabin(v.booking.notes, cv2.cabin);
     if (!f.live) return closed();
     const bk = v.booking, ex = await sb("noir_bookings?select=*&status=in.(requested,confirmed,assigned,in_progress)&starts_at=lt." + encodeURIComponent(new Date(new Date(bk.endsAt).getTime() + 3600000).toISOString()) + "&ends_at=gt." + encodeURIComponent(new Date(new Date(bk.startsAt).getTime() - 3600000).toISOString()));
     const existing = ex.ok && Array.isArray(ex.data) ? ex.data : [];
