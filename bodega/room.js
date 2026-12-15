@@ -134,7 +134,7 @@
 
   Promise.all([fetch("catalog.json").then(function (r) { return r.json(); }), fetch("families.json").then(function (r) { return r.json(); })]).then(function (a) {
     data = window.BodegaRoomData.build(a[0], a[1]);
-    pillsEl.innerHTML = data.rails.map(function (r, i) { return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === 0) + '">' + esc(r.label) + " " + '<span style="opacity:.5;font-weight:500">' + r.items.length + "</span></button>"; }).join("");
+    pillsEl.innerHTML = data.rails.map(function (r, i) { return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === 0) + '">' + esc(r.label) + " " + '<span style="opacity:.5;font-weight:500">' + r.items.length + "</span></button>"; }).join("") + '<a class="machine" href="vault.html">THE MACHINE</a>';
     pillsEl.addEventListener("click", function (e) { var b = e.target.closest("button[data-i]"); if (b) setRail(+b.dataset.i); });
     window.__room = { data: data, setRail: setRail, go: go, pullOff: pullOff };
     requestAnimationFrame(frame);
