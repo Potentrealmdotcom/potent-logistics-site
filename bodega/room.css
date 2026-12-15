@@ -14,3 +14,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9e7e2;font-family:"H
 .hint{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));text-align:center;font-size:10px;letter-spacing:.24em;color:#777;pointer-events:none;transition:opacity .6s}
 #worldBack{bottom:auto!important;top:max(14px,env(safe-area-inset-top))!important}
 @media (max-width:640px){.mark{top:max(58px,env(safe-area-inset-top))}}
+.pull{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(420px,calc(100vw - 24px));background:rgba(255,255,255,.92);border-radius:16px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.16);text-align:center;font-family:"Helvetica Neue",Arial,sans-serif}
+.pull .pt{font-weight:700;font-size:15px}.pull .pp{font-size:14px;margin:2px 0}.pull .pn{font-size:11px;letter-spacing:.08em;opacity:.6;margin-bottom:10px}
+.pull .pa{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.pull .go{background:#111;color:#fff;text-decoration:none;font-weight:700;font-size:12px;letter-spacing:.1em;padding:12px 16px;border-radius:999px}
+.pull .back{border:1px solid #111;background:transparent;font-weight:700;font-size:12px;letter-spacing:.1em;padding:12px 16px;border-radius:999px;cursor:pointer}
+.pull[hidden]{display:none}

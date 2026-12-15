@@ -8,7 +8,7 @@
   var cv = document.getElementById("stage"), g = cv.getContext("2d"), pillsEl = document.getElementById("pills"), labelEl = document.getElementById("label"), hintEl = document.getElementById("hint");
   var reduce = false; try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { }
   var W = 0, H = 0, DPR = 1, SP = 1.55, FOC = 0, DEPTH = 5.2, RAILY = 0;      // SP = spacing between pieces along the rail
-  var data = null, rail = 0, cam = 0, camT = 0, vel = 0, hits = [], imgs = {}, dragging = null, lastT = performance.now(), moved = 0, t0 = performance.now();
+  var pull = null, panel = document.getElementById("pull"), data = null, rail = 0, cam = 0, camT = 0, vel = 0, hits = [], imgs = {}, dragging = null, lastT = performance.now(), moved = 0, t0 = performance.now();
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
@@ -18,17 +18,17 @@
   }
   window.addEventListener("resize", fit); fit();
 
-  function img(it) {     // a real photo, loaded once. Failure leaves a clearly-labelled blank card, never a different picture.
-    var k = it.handle; if (imgs[k]) return imgs[k];
-    // No crossOrigin on purpose: the photo host sends no CORS header, and this room only draws these images. It never reads canvas pixels back, so a plain load is correct. If that ever changes, the host needs a CORS header on /static/bodega/* first.
+  function photoPath(it, n) { return (it.img && n > 0) ? it.img.replace(/\/\d+\.jpg$/, "/" + n + ".jpg") : it.img; }
+  function img(it, n) {     // a real photo, loaded once. Failure leaves a clearly-labelled blank card, never a different picture.
+    n = n || 0; var k = it.handle + "#" + n; if (imgs[k]) return imgs[k];
     var o = { el: new Image(), ok: false }; o.el.onload = function () { o.ok = true; }; o.el.onerror = function () { o.err = true; };
-    o.el.src = (it.img && it.img.indexOf("img/") === 0) ? IMG_BASE + it.img : (it.img || ""); return (imgs[k] = o);
+    var pth = photoPath(it, n); o.el.src = (pth && pth.indexOf("img/") === 0) ? IMG_BASE + pth : (pth || ""); return (imgs[k] = o);
   }
   function items() { return data.rails[rail].items; }
 
   // a card is a plane in 3D: x along the rail, hung from the rail, turned by `yaw` about its vertical axis. Drawn as perspective strips so the turn is true.
-  function drawCard(it, x, yaw, alpha, tint) {
-    var Z0 = DEPTH, hw = .62, hh = .82, N = 18, top = RAILY, im = img(it), c = Math.cos(yaw), s = Math.sin(yaw), strips = [], i;
+  function drawCard(it, x, yaw, alpha, tint, o) {
+    o = o || {}; var pe = o.pull || 0, Zp = Math.max(1.6, Math.min(DEPTH, FOC * 1.64 / (H * .46))), Z0 = DEPTH + (Zp - DEPTH) * pe, hw = .62, hh = .82, N = 18, top = RAILY + (H * .2 - RAILY) * pe, im = img(it, o.photo || 0), c = Math.cos(yaw), s = Math.sin(yaw), strips = [], i;
     for (i = 0; i <= N; i++) { var u = i / N * 2 - 1, X = x + u * hw * c, Z = Z0 + u * hw * s; if (Z < .8) return null; var k = FOC / Z; strips.push({ sx: W / 2 + X * k, k: k }); }
     var drawn = false, sh = Math.min(strips[0].k, strips[N].k) * .02;
     g.save(); g.globalAlpha = alpha;
@@ -36,7 +36,7 @@
     var mid = strips[N >> 1], fy = top + (hh * 2 + .12) * mid.k;
     g.fillStyle = "rgba(0,0,0,.10)"; g.beginPath(); g.ellipse(mid.sx, fy, hw * mid.k * .9 * Math.abs(c) + 14, 10 + mid.k * .03, 0, 0, 6.283); g.fill();
     // hanger hook + bar
-    g.strokeStyle = "#8a6f4a"; g.lineWidth = Math.max(1, mid.k * .012); g.beginPath(); g.moveTo(mid.sx, top - 2); g.lineTo(mid.sx, top + mid.k * .12); g.stroke();
+    if (!(o.pull > .35)) { g.strokeStyle = "#8a6f4a"; g.lineWidth = Math.max(1, mid.k * .012); g.beginPath(); g.moveTo(mid.sx, top - 2); g.lineTo(mid.sx, top + mid.k * .12); g.stroke(); }
     for (i = 0; i < N; i++) {
       var a = strips[i], b = strips[i + 1], y0a = top + .16 * a.k, y0b = top + .16 * b.k, ha = hh * 2 * a.k, hb = hh * 2 * b.k;
       var sw = Math.max(1, b.sx - a.sx + .6);
@@ -65,6 +65,7 @@
     cam += (camT - cam) * (1 - Math.pow(.0009, dt) * (reduce ? 0 : 1) * 1) * (reduce ? 1 : 1);
     if (Math.abs(cam - camT) < .0005) cam = camT;
     drawBackdrop(); hits = [];
+    if (pull) { pull.p = clamp(pull.p + dt * 3.2 * pull.dir, 0, 1); if (pull.dir < 0 && pull.p <= 0) { pull = null; panel.hidden = true; } else pull.tilt += (0 - pull.tilt) * (1 - Math.pow(.001, dt)); }
     var list = items(), speed = (camT - cam) / Math.max(dt, .001), n = list.length;
     var first = Math.max(0, Math.floor(cam / SP) - 5), last = Math.min(n - 1, Math.ceil(cam / SP) + 5);
     // draw far to near so the centre piece sits on top
@@ -76,35 +77,57 @@
       if (i === centre && !reduce && Math.abs(speed) > .7) {      // the motion ghost behind the piece you are gliding past
         var gh = clamp(speed * .035, -.3, .3); drawCard(list[i], dx - gh * 1.6, yaw + sway, .18, "rgba(255,70,40,1)"); drawCard(list[i], dx - gh, yaw + sway, .22, "rgba(255,70,40,1)");
       }
-      box = drawCard(list[i], dx, yaw + sway, a); if (box) hits.push({ i: i, b: box });
+      if (pull && pull.i === i) return;
+      box = drawCard(list[i], dx, yaw + sway, a * (pull ? 1 - pull.p * .8 : 1)); if (box) hits.push({ i: i, b: box });
     });
+    if (pull) { var pit = list[pull.i], e = pull.p * pull.p * (3 - 2 * pull.p), pb = drawCard(pit, (pull.i * SP - cam) * (1 - e), pull.tilt * e, 1, null, { pull: e, photo: pull.photo }); hits = pb ? [{ i: pull.i, b: pb, pulled: true }] : []; }
     var cur = list[centre];
-    labelEl.innerHTML = "<b>" + esc(cur.title) + "</b> · $" + esc(Number(cur.price).toFixed(2)) + " · " + (centre + 1) + " of " + n;
+    if (pull) { labelEl.innerHTML = ""; } else labelEl.innerHTML = "<b>" + esc(cur.title) + "</b> · $" + esc(Number(cur.price).toFixed(2)) + " · " + (centre + 1) + " of " + n;
     requestAnimationFrame(frame);
   }
 
   function go(i) { camT = clamp(i * SP, 0, (items().length - 1) * SP); vel = 0; }
+  function pullOff(i) {
+    var it = items()[i]; pull = { i: i, p: 0, dir: 1, photo: 0, tilt: 0 }; vel = 0; camT = cam = i * SP;
+    var n = Math.max(1, it.photos || 1); for (var k = 0; k < n && k < 8; k++) img(it, k);      // warm every real photo of this piece
+    panel.hidden = false; hintEl.style.opacity = 0; paintPanel();
+  }
+  function paintPanel() {
+    var it = items()[pull.i], n = Math.max(1, it.photos || 1);
+    panel.querySelector(".pt").textContent = it.title; panel.querySelector(".pp").textContent = "$" + Number(it.price).toFixed(2);
+    panel.querySelector(".pn").textContent = "Photo " + (pull.photo + 1) + " of " + n + (n > 1 ? " · drag or use the arrows to flip" : "");
+    panel.querySelector(".go").href = "index.html#/p/" + encodeURIComponent(it.handle);
+  }
+  function flip(d) { if (!pull) return; var n = Math.max(1, items()[pull.i].photos || 1); pull.photo = (pull.photo + d + n) % n; pull.tilt = d * .5; paintPanel(); }
+  function putBack() { if (pull) pull.dir = -1; }
+  panel.querySelector(".back").addEventListener("click", putBack);
   function openItem(i) { location.href = "index.html#/p/" + encodeURIComponent(items()[i].handle); }
   function setRail(k) {
+    if (pull) { pull = null; panel.hidden = true; }
     rail = k; cam = camT = 0; vel = 0;
     [].slice.call(pillsEl.children).forEach(function (b, j) { b.setAttribute("aria-pressed", j === k ? "true" : "false"); });
   }
 
   // input: drag, wheel, keys. A tap on the centre piece opens it; a tap on a side piece glides to it.
-  cv.addEventListener("pointerdown", function (e) { cv.setPointerCapture(e.pointerId); dragging = { x: e.clientX, cam0: camT, t: performance.now(), lx: e.clientX, lt: performance.now() }; moved = 0; cv.classList.add("drag"); hintEl.style.opacity = 0; });
+  cv.addEventListener("pointerdown", function (e) {
+    if (pull) { pull.sx = e.clientX; pull.moved = 0; } cv.setPointerCapture(e.pointerId); dragging = { x: e.clientX, cam0: camT, t: performance.now(), lx: e.clientX, lt: performance.now() }; moved = 0; cv.classList.add("drag"); hintEl.style.opacity = 0; });
   cv.addEventListener("pointermove", function (e) {
+    if (pull && pull.sx != null) { var ddx = e.clientX - pull.sx; pull.moved = Math.max(pull.moved, Math.abs(ddx)); pull.tilt = clamp(ddx / 260, -.6, .6); if (Math.abs(ddx) > 70) { flip(ddx < 0 ? 1 : -1); pull.sx = e.clientX; } return; }
     if (!dragging) return; var dx = e.clientX - dragging.x; moved = Math.max(moved, Math.abs(dx)); var k = SP / (FOC / DEPTH * 1.0);
     camT = clamp(dragging.cam0 - dx * k * 1.15, 0, (items().length - 1) * SP); var now = performance.now(), dtm = (now - dragging.lt) / 1000; if (dtm > 0) { vel = clamp(-(e.clientX - dragging.lx) * k * 1.15 / dtm, -14, 14); dragging.lx = e.clientX; dragging.lt = now; }
   });
   function up(e) {
+    if (pull) { var m = pull.moved || 0; pull.sx = null; dragging = null; cv.classList.remove("drag"); if (m < 6) { var inside = hits.some(function (h) { return e.clientX >= h.b.x0 && e.clientX <= h.b.x1 && e.clientY >= h.b.y0 && e.clientY <= h.b.y1; }); if (!inside) putBack(); } return; }
     if (!dragging) return; var wasTap = moved < 6; dragging = null; cv.classList.remove("drag");
-    if (wasTap) { vel = 0; var px = e.clientX, py = e.clientY, hit = null; hits.forEach(function (h) { if (px >= h.b.x0 && px <= h.b.x1 && py >= h.b.y0 && py <= h.b.y1) hit = h; }); if (hit) { var centre = clamp(Math.round(cam / SP), 0, items().length - 1); if (hit.i === centre) openItem(hit.i); else go(hit.i); } }
+    if (wasTap) { vel = 0; var px = e.clientX, py = e.clientY, hit = null; hits.forEach(function (h) { if (px >= h.b.x0 && px <= h.b.x1 && py >= h.b.y0 && py <= h.b.y1) hit = h; }); if (hit) { var centre = clamp(Math.round(cam / SP), 0, items().length - 1); if (hit.i === centre) pullOff(hit.i); else go(hit.i); } }
     else vel *= 1;
   }
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", function () { dragging = null; cv.classList.remove("drag"); });
-  cv.addEventListener("wheel", function (e) { e.preventDefault(); camT = clamp(camT + (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * .004, 0, (items().length - 1) * SP); hintEl.style.opacity = 0; }, { passive: false });
+  cv.addEventListener("wheel", function (e) { e.preventDefault(); if (pull) return; camT = clamp(camT + (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * .004, 0, (items().length - 1) * SP); hintEl.style.opacity = 0; }, { passive: false });
   addEventListener("keydown", function (e) {
     var c = clamp(Math.round(camT / SP), 0, items().length - 1);
+    if (pull) { if (e.key === "Escape") putBack(); else if (e.key === "ArrowRight") flip(1); else if (e.key === "ArrowLeft") flip(-1); else if (e.key === "Enter") openItem(pull.i); return; }
+    if (e.key === "Enter") { pullOff(c); return; }
     if (e.key === "ArrowRight") go(c + 1); else if (e.key === "ArrowLeft") go(c - 1); else if (e.key === "Enter") openItem(c);
     else if (e.key === "ArrowDown" && rail < data.rails.length - 1) setRail(rail + 1); else if (e.key === "ArrowUp" && rail > 0) setRail(rail - 1);
   });
@@ -113,7 +136,7 @@
     data = window.BodegaRoomData.build(a[0], a[1]);
     pillsEl.innerHTML = data.rails.map(function (r, i) { return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === 0) + '">' + esc(r.label) + " " + '<span style="opacity:.5;font-weight:500">' + r.items.length + "</span></button>"; }).join("");
     pillsEl.addEventListener("click", function (e) { var b = e.target.closest("button[data-i]"); if (b) setRail(+b.dataset.i); });
-    window.__room = { data: data, setRail: setRail, go: go };
+    window.__room = { data: data, setRail: setRail, go: go, pullOff: pullOff };
     requestAnimationFrame(frame);
   }).catch(function () { labelEl.textContent = "The Room could not load. Open the shop instead."; });
 })();
