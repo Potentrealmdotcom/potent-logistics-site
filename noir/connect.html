@@ -4,30 +4,33 @@
 <title>NOIR · Book your driver direct</title><meta name="theme-color" content="#000000" /><meta name="robots" content="noindex" />
 <link rel="stylesheet" href="connect.css" />
 </head><body><main class="wrap">
-<header class="mk"><div class="n">NOIR</div><div class="b">by ['PRÄDƏKT]®</div><div class="p">POWERED BY ƏLEVATE</div></header>
+<header class="mk"><div class="n">NOIR</div><div class="b">by ['PRÄDƏKT]®</div></header>
+<div class="camp">YOUR DRIVER. YOUR SCHEDULE. YOUR NOIR.</div><div class="camp s">THE PRIVATE DRIVER NETWORK · POWERED BY ƏLEVATE</div>
 
-<a class="blk top" href="/noir/?e=link"><h2>Book your driver direct</h2><p>Locked price. Same driver. Book ahead.</p><span class="go">OPEN NOIR →</span></a>
+<section class="hero"><h1>Book your driver direct.</h1><p>Same driver. Locked-in price. Your schedule.</p><a class="btn" id="bookBtn" href="#join">BOOK WITH TONY</a></section>
 
-<a class="blk" href="/noir/tony.vcf" download="Tony-NOIR.vcf"><h2>Save Tony</h2><p>Tony · NOIR by ['PRÄDƏKT]® · your driver. One tap puts him in your phone by name.</p><span class="go">SAVE CONTACT →</span></a>
+<section class="blk"><div class="k">SAVE TONY</div><h2>Good rides shouldn't be random.</h2><p>I'm launching my own private ride service. Save my contact. Same driver, locked-in pricing, and you'll be first to know when bookings open.</p><a class="btn ghost" href="/noir/tony.vcf" download="Tony-NOIR.vcf">SAVE TONY</a></section>
 
-<section class="blk" id="join"><h2>Join the NOIR list</h2><p>Type your own details. Tony reaches out himself, nobody else.</p>
+<section class="blk" id="join"><div class="k">EARLY ACCESS</div><h2>Join the NOIR list</h2><p>Voluntary. Type your own details. Tony reaches out himself, nobody else.</p>
   <form id="jf" novalidate>
-    <label for="who">I AM A</label><select id="who"><option value="rider">Rider</option><option value="restaurant">Restaurant</option><option value="referral">Sent by someone</option></select>
-    <div id="bizRow" hidden><label for="biz">RESTAURANT NAME</label><input id="biz" maxlength="120" autocomplete="organization" /></div>
+    <label for="who">I AM A</label><select id="who"><option value="passenger">Passenger</option><option value="restaurant">Restaurant owner</option><option value="referral_partner">Referral partner</option></select>
+    <div id="bizRow" hidden><label for="biz">RESTAURANT NAME</label><input id="biz" maxlength="120" autocomplete="organization" /><label for="nb">NEIGHBORHOOD OR ADDRESS</label><input id="nb" maxlength="120" /><label class="chk" for="demo"><input id="demo" type="checkbox" /><span>I'd also like an ƏLEVATE demo for my restaurant's phones.</span></label></div>
     <label for="nm">YOUR NAME</label><input id="nm" maxlength="80" autocomplete="name" />
-    <label for="ph">PHONE</label><input id="ph" inputmode="tel" autocomplete="tel" maxlength="30" />
+    <label for="ph">MOBILE</label><input id="ph" inputmode="tel" autocomplete="tel" maxlength="30" />
     <label for="em">OR EMAIL</label><input id="em" inputmode="email" autocomplete="email" maxlength="200" />
-    <div id="refRow" hidden><label for="rb">WHO SENT YOU? (OPTIONAL)</label><input id="rb" maxlength="80" /></div>
-    <label class="chk" for="cs"><input id="cs" type="checkbox" /><span>I am giving Tony my details so he can contact me about NOIR. I typed them myself.</span></label>
+    <label for="pf">BEST WAY TO REACH ME</label><select id="pf"><option value="any">Any way is fine</option><option value="call">Call me</option><option value="text">Text me</option><option value="email">Email me</option></select>
+    <label for="rb">WHO SENT YOU? (OPTIONAL)</label><input id="rb" maxlength="80" />
+    <label class="chk" for="cs"><input id="cs" type="checkbox" /><span>I am giving Tony my details so he can contact me about NOIR. I typed them myself, and I can ask to be removed any time.</span></label>
     <button class="btn" type="submit">JOIN THE LIST</button><div id="jm"></div>
-  </form></section>
+  </form>
+  <p class="fine" style="text-align:left"><button type="button" class="lnk" id="rmOpen">Remove me from the list</button></p>
+  <form id="rf" hidden novalidate><label for="rp">THE PHONE OR EMAIL YOU JOINED WITH</label><input id="rp" maxlength="200" /><button class="btn ghost" type="submit">REMOVE ME</button><div id="rm"></div></form></section>
 
-<section class="blk" id="refer"><h2>Refer &amp; Earn</h2><p>Book direct, then bring one more person. Every rider who brings one more doubles the list.</p>
-  <button class="btn ghost" id="share" type="button">SHARE THIS WITH SOMEONE</button><div id="sm"></div></section>
+<section class="blk" id="refer"><div class="k">REFER &amp; EARN</div><h2>Bring one more.</h2><p>Know someone who'd ride with a driver they trust? Share NOIR. Refer &amp; Earn terms are being finalized.</p><button class="btn ghost" id="share" type="button">SHARE NOIR</button><div id="sm"></div></section>
 
-<section class="blk" id="restaurants"><h2>Your regulars, delivered by a driver they know</h2><p>Tony is in restaurants on deliveries every shift. NOIR for the ride, ƏLEVATE for the phones.</p><span class="go" id="toRest">LEAVE YOUR RESTAURANT'S DETAILS ↑</span></section>
+<section class="blk" id="restaurants"><div class="k">FOR RESTAURANT OWNERS</div><h2>Your regulars, delivered by a driver they know.</h2><p>You've already got regulars. Why not have a driver they actually know delivering their food? That's what NOIR does: direct, reliable and personal.</p><button class="btn" id="toRest" type="button">TELL TONY ABOUT YOUR RESTAURANT</button></section>
 
-<p class="fine">This page is Tony's own. Details you type here go to Tony only. NOIR is powered by ƏLEVATE.</p>
+<p class="fine">This page is Tony's own. Details you type here go to Tony only. NOIR is powered by ƏLEVATE. Paid direct bookings open only after NOIR's licensing and insurance are in place.</p>
 </main>
-<script src="net.js"></script><script src="connect.js"></script>
+<script src="net.js" data-always="1"></script><script src="connect.js"></script>
 </body></html>

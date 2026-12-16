@@ -50,7 +50,7 @@
     if (t.dataset.amt) { var v = parseFloat(String(document.getElementById("svAmt").value).replace(/[^0-9.]/g, "")); if (!isFinite(v) || v < 0 || v > 500) { document.getElementById("svAmt").value = ""; return; } var k2 = step === "q2" ? "app" : "cash"; A[k2 + "Amount"] = v; return next(step); }
     if (t.dataset.qa) { A.q = t.dataset.q; A.qa = t.dataset.qa; send(); step = "thanks"; draw(); }
   });
-  var nr = document.getElementById("nextRide"); if (nr) nr.addEventListener("click", function () { send(); newRide(); draw(); });
+ 
   window.addEventListener("pagehide", function () { send(); });
   fetch("/.netlify/functions/noir-public").then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.survey) throw 0; cat = j.survey; draw(); }).catch(function () { tile.hidden = true; var ec = document.getElementById("endcard"); if (ec) ec.hidden = false; });
 })();

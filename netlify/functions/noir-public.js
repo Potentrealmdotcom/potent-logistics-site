@@ -35,10 +35,11 @@ exports.handler = async function (event, ctx, deps) {
   if (b.website) return B.J(200, { ok: true });
   if (b.action === "network") {            // Tony's own surfaces only. "visit" counts a landing (no personal data); "join" is a person typing their own details with consent.
     if (b.kind === "visit") { const v = NW.visit(b, now); const r = await sb("noir_network", { method: "POST", prefer: "return=minimal", body: v.row }); return B.J(200, { ok: true, stored: !!r.ok }); }
+    if (b.kind === "optout") { const o = NW.optout(b); if (!o.ok) return B.J(422, { ok: false, errors: [o.error] }); const flt = o.phone && o.email ? "or=(phone.eq." + encodeURIComponent(o.phone) + ",email.eq." + encodeURIComponent(o.email) + ")" : o.phone ? "phone=eq." + encodeURIComponent(o.phone) : "email=eq." + encodeURIComponent(o.email); const r = await sb("noir_network?kind=eq.join&revoked_at=is.null&" + flt, { method: "PATCH", prefer: "return=minimal", body: { revoked_at: now } }); return r.ok ? B.J(200, { ok: true, message: "Done. If you were on Tony's list, you are removed." }) : B.J(503, { ok: false, error: "Could not process that right now. Please try again soon." }); }
     const v = NW.join(b, now); if (!v.ok) return B.J(422, { ok: false, errors: [v.error] });
     const r = await sb("noir_network", { method: "POST", prefer: "return=minimal", body: v.row });
     if (!r.ok) return B.J(503, { ok: false, error: "The list opens shortly. Nothing was saved. Please try again soon." });
-    await BM.send(BM.noirInterest(v.contact, { kind: "launch", consentAt: now, network: { source: v.row.source, entry: v.row.entry, business: v.row.business, referredBy: v.row.referred_by } }), deps);
+    await BM.send(BM.noirInterest(v.contact, { kind: "launch", consentAt: now, network: { source: v.row.source, entry: v.row.entry, business: v.row.business, referredBy: v.row.referred_by, pref: v.row.comms_pref, demo: v.row.wants_demo, neighborhood: v.row.neighborhood } }), deps);
     return B.J(200, { ok: true, message: "You're on Tony's NOIR list. He'll reach out himself." });
   }
   if (b.action === "survey") {             // anonymous: only the whitelisted answers are read; the IP is used for rate limiting in memory only and is never stored

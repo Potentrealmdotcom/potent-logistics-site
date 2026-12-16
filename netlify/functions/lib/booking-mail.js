@@ -105,7 +105,7 @@ function noirInterest(c, ctx) {
   return {
     badge: "NOIR · Waitlist", subject: "NOIR " + (ctx.kind === "driver" ? "driver" : "waitlist") + ": " + (c.name || "new signup"),
     title: "New NOIR signup", headline: (c.name || "Someone") + " — " + what, sub: ctx.consentAt ? "Consent recorded " + when(ctx.consentAt) : null,
-    details: contactLines(c).concat([["Interested in", what], ["Consent to be contacted", ctx.consentAt ? "Yes, " + when(ctx.consentAt) : null]]).concat(ctx.network ? [["Who", ctx.network.source], ["Came from", ctx.network.entry], ["Restaurant", ctx.network.business], ["Sent by", ctx.network.referredBy]] : []),
+    details: contactLines(c).concat([["Interested in", what], ["Consent to be contacted", ctx.consentAt ? "Yes, " + when(ctx.consentAt) : null]]).concat(ctx.network ? [["Who", ctx.network.source], ["Came from", ctx.network.entry], ["Restaurant", ctx.network.business], ["Neighborhood", ctx.network.neighborhood], ["Wants an ƏLEVATE demo", ctx.network.demo ? "Yes" : null], ["Best way to reach", ctx.network.pref], ["Sent by", ctx.network.referredBy]] : []),
     next: "Reach out first, as promised on the signup page.", footer: "NOIR waitlist", link: "/noir/admin.html", linkLabel: "OPEN NOIR BOOKINGS"
   };
 }

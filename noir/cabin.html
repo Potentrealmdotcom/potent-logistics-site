@@ -9,7 +9,25 @@
   <header class="ph"><div class="nm">NOIR</div><div class="by">by ['PRÄDƏKT]®</div><div class="mode">PASSENGER MODE</div></header>
 
   <section class="tile" id="survey" hidden aria-live="polite"></section>
-  <section class="tile" id="endcard" hidden><h2>Book Tony direct next time</h2><p class="note">Locked price. Same driver. Book ahead. Scan with your own phone.</p><p style="text-align:center"><img src="img/qr-dot.svg" alt="QR code to Tony's profile" style="width:min(70%,260px);border:6px solid #fff"></p><a class="btn" href="/noir/connect.html?e=qr&amp;s=referral#refer" target="_blank" rel="noopener">REFER &amp; EARN</a></section>
+  <section class="tile" id="endcard" hidden><h2>Good rides shouldn't be random.</h2>
+    <p class="note">Enjoyed your ride with Tony? Keep your driver's contact for next time.</p>
+    <a class="btn" href="/noir/tony.vcf" download="Tony-NOIR.vcf">SAVE CONTACT</a>
+    <p class="note" style="margin-top:16px"><b>Ride with me again. Your driver. Your schedule.</b></p>
+    <button class="btn" id="eaOpen" type="button">GET EARLY ACCESS</button>
+    <form id="eaForm" hidden novalidate>
+      <p class="note">Voluntary. Type your own details; they go to Tony only.</p>
+      <input id="eaName" placeholder="Your name" maxlength="80" autocomplete="off" aria-label="Your name" style="width:100%;min-height:48px;margin:6px 0;background:#0b0b0b;color:#fff;border:1px solid var(--gold-dim);border-radius:10px;padding:0 12px">
+      <input id="eaContact" placeholder="Mobile or email" maxlength="200" autocomplete="off" aria-label="Mobile or email" style="width:100%;min-height:48px;margin:6px 0;background:#0b0b0b;color:#fff;border:1px solid var(--gold-dim);border-radius:10px;padding:0 12px">
+      <label class="note" style="display:flex;gap:10px;align-items:flex-start"><input id="eaOk" type="checkbox" style="width:26px;height:26px;flex:0 0 auto"><span>I'm giving Tony my details so he can contact me about NOIR's early access. I can ask to be removed any time.</span></label>
+      <button class="btn" id="eaGo" type="submit">JOIN EARLY ACCESS</button><p class="note" id="eaMsg"></p>
+    </form>
+    <p style="text-align:center;margin:16px 0 4px"><img src="img/qr-dot.svg" alt="QR code to Tony's profile" style="width:min(70%,240px);border:6px solid #fff"></p>
+    <p class="note" style="text-align:center;font-weight:800;letter-spacing:.2em">SCAN. SAVE. RIDE.</p>
+    <p class="note" style="text-align:center">Thank you for riding with me. — Tony</p>
+    <button class="btn" id="finish" type="button">FINISH SESSION</button>
+    <p class="note" style="text-align:center"><button type="button" class="chip" id="finishQuiet">Finish silently</button></p>
+    <p class="note disc">Finishing clears everything you entered on this screen.</p>
+  </section>
   <section class="tile"><h2>Mood lighting</h2><div class="chips" id="moods"></div></section>
   <section class="tile"><h2>Talk</h2><div class="chips" id="talk"></div><p class="note" id="talkNote"></p></section>
   <section class="tile"><h2>Date Night mode</h2><p class="note">One tap sets the cabin for a date: night-out lighting, soft music, quiet unless you speak.</p><button class="btn" id="dnBtn" type="button" aria-pressed="false">TURN ON DATE NIGHT</button></section>
@@ -19,7 +37,6 @@
   <section class="tile"><h2>Face mode</h2><p class="note">Off. When it is built, your face will only be used to tell a new rider from a returning one, and only with your permission. NOIR never reads your mood from your face. You choose your mood above, by tap.</p></section>
   <section class="tile soon"><h2>Coming to this car</h2><p class="note">Not connected yet, so not shown: live crypto and news tickers, Spotify join by QR (the driver keeps master volume), scent and air infusers, car-linked lighting, games, entrepreneur services.</p></section>
   <p class="note disc" id="disc"></p>
-  <p class="note disc"><button type="button" class="chip" id="nextRide">RIDE ENDED, NEXT RIDE</button></p>
 </main>
-<script src="cabin.js"></script><script src="survey.js"></script>
+<script src="cabin.js"></script><script src="survey.js"></script><script src="endcard.js"></script>
 </body></html>
