@@ -9,6 +9,7 @@ const B = require("./lib/bodega");
 const W = require("./world-enter");
 const N = require("./lib/noir");
 const D = require("./lib/noir-driver");
+const CAB = require("./lib/noir-cabin");
 exports.handler = async function (event, ctx, deps) {
   deps = deps || {}; const sb = deps.sb || B.sb, h = event.headers || {};
   const tok = String(h.authorization || h.Authorization || "").replace(/^Bearer\s+/i, "");
@@ -26,7 +27,14 @@ exports.handler = async function (event, ctx, deps) {
     // any decision the database does not have a row for yet (the new package prices) is still shown, blank, so Tony can answer it
     const decMap = {}; decRows.forEach(function (r) { if (r.answer) decMap[r.key] = r.answer; });
     const dec = N.OPEN_DECISIONS.map(function (d) { return decRows.find(function (r) { return r.key === d.key; }) || Object.assign({ answer: null, answered_at: null }, d); });
-    return B.J(200, { ok: true, drivers: drivers, driverTablesApplied: !!(await q("noir_drivers?select=id&limit=1")), company: D.companyReady(decMap), schemaApplied: live, brand: N.BRAND, fleet: fleet, bookings: bookings, routes: routes, interestTotal: interest.length, interestByVehicle: interest.reduce(function (m, i) { const k = i.vehicle_id || "launch"; m[k] = (m[k] || 0) + 1; return m; }, {}), decisions: dec });
+    // Tony sees everything a rider or a driver sees: every booking (all statuses), every rider with their ride history, every assignment, and the NOIR numbers.
+    const allB = (await q("noir_bookings?select=*&order=starts_at.desc&limit=1000")) || [], assigns = (await q("noir_driver_assignments?select=*&order=created_at.desc&limit=500")) || [];
+    const byKey = {}; allB.forEach(function (x) { const k = x.contact_key || "?"; const c = x.contact || {}; (byKey[k] = byKey[k] || { key: k, name: c.name || "", phone: c.phone || null, email: c.email || null, rides: [], routes: 0 }).rides.push({ id: x.id, status: x.status, startsAt: x.starts_at, pickup: x.pickup, dropoff: x.dropoff, lane: D.laneOfNotes(x.notes), cabin: (String(x.notes || "").indexOf("[CABIN SETUP]") >= 0 ? String(x.notes).slice(String(x.notes).indexOf("[CABIN SETUP]") + 13).trim() : null) }); });
+    routes.forEach(function (r) { const k = r.contact && (r.contact.key || r.contact.phone || r.contact.email); if (k && byKey[k]) byKey[k].routes++; });
+    const riders = Object.keys(byKey).map(function (k) { const r = byKey[k]; r.count = r.rides.length; r.last = r.rides[0] ? r.rides[0].startsAt : null; return r; }).sort(function (a, b) { return String(b.last).localeCompare(String(a.last)); });
+    const cnt = function (arr, f) { const o = {}; arr.forEach(function (x) { o[x[f]] = (o[x[f]] || 0) + 1; }); return o; }, done = assigns.filter(function (a) { return a.state === "completed"; }), sm = function (k) { return done.reduce(function (t, a) { return t + (a[k] != null && Number.isFinite(+a[k]) ? +a[k] : 0); }, 0); };
+    const numbers = { bookingsByStatus: cnt(allB, "status"), riders: riders.length, standingRoutes: routes.length, driversByStatus: cnt(drivers, "status"), assignmentsByState: cnt(assigns, "state"), completedTrips: done.length, riderPriceBooked: sm("rider_price"), driverPayRecorded: sm("driver_pay"), tipsRecorded: sm("tips"), note: "Money totals only count rides where NOIR recorded a price. Prices are not set yet, so these stay at zero until they are." };
+    return B.J(200, { ok: true, riders: riders, numbers: numbers, assignments: assigns, allBookings: allB, drivers: drivers, driverTablesApplied: !!(await q("noir_drivers?select=id&limit=1")), company: D.companyReady(decMap), schemaApplied: live, brand: N.BRAND, fleet: fleet, bookings: bookings, routes: routes, interestTotal: interest.length, interestByVehicle: interest.reduce(function (m, i) { const k = i.vehicle_id || "launch"; m[k] = (m[k] || 0) + 1; return m; }, {}), decisions: dec });
   }
   if (event.httpMethod !== "POST") return B.J(405, { ok: false });
   let b; try { b = JSON.parse(event.body || "{}"); } catch (e) { return B.J(400, { ok: false }); }
@@ -68,6 +76,22 @@ exports.handler = async function (event, ctx, deps) {
     if (!u.ok) return B.J(502, { ok: false });
     await sb("noir_driver_events", { method: "POST", prefer: "return=minimal", body: { driver_id: b.id, actor: "owner", action: b.to, detail: { from: drv.status, to: status } } });
     return B.J(200, { ok: true, status: status });
+  }
+  if (b.action === "driverdetail") {      // everything a driver sees about themselves, plus the paper behind it
+    if (!b.id) return B.J(422, { ok: false }); const id = encodeURIComponent(b.id), g = async function (t) { const r = await sb(t + "?driver_id=eq." + id + "&select=*"); return r.ok && Array.isArray(r.data) ? r.data : []; };
+    const dr = await sb("noir_drivers?id=eq." + id + "&select=*"), drv = dr.ok && Array.isArray(dr.data) && dr.data[0]; if (!drv) return B.J(404, { ok: false, error: "No such driver (or the driver tables are not applied yet)." });
+    return B.J(200, { ok: true, driver: drv, vehicles: await g("noir_driver_vehicles"), documents: await g("noir_driver_documents"), checks: await g("noir_driver_checks"), consents: await g("noir_driver_consents"), events: await g("noir_driver_events"), assignments: await g("noir_driver_assignments") });
+  }
+  if (b.action === "assign") {      // Tony hands one booking to one driver. Only an AUTHORIZED driver can be given a ride, so Georgia's licensing line holds: no paid ride goes to anyone cleared by nothing.
+    if (!b.bookingId || !b.driverId) return B.J(422, { ok: false });
+    const dr = await sb("noir_drivers?id=eq." + encodeURIComponent(b.driverId) + "&select=id,status,name"), drv = dr.ok && Array.isArray(dr.data) && dr.data[0]; if (!drv) return B.J(404, { ok: false, error: "No such driver (or the driver tables are not applied yet)." });
+    if (drv.status !== "authorized") return B.J(409, { ok: false, error: "Only an authorized driver can be given a ride. " + drv.name + " is " + drv.status + "." });
+    const bk = await sb("noir_bookings?id=eq." + encodeURIComponent(b.bookingId) + "&select=id,status,route_id"), bo = bk.ok && Array.isArray(bk.data) && bk.data[0]; if (!bo) return B.J(404, { ok: false, error: "No such booking." });
+    if (["requested", "confirmed"].indexOf(bo.status) < 0) return B.J(409, { ok: false, error: "That booking is " + bo.status + "." });
+    const num = function (v) { return v != null && v !== "" && Number.isFinite(+v) && +v >= 0 ? +v : null; };
+    const ins = await sb("noir_driver_assignments", { method: "POST", prefer: "return=minimal", body: { driver_id: drv.id, booking_id: bo.id, route_id: bo.route_id || null, backup: !!b.backup, state: "offered", rider_price: num(b.riderPrice), driver_pay: num(b.driverPay) } });
+    if (!ins.ok) return B.J(502, { ok: false }); await sb("noir_driver_events", { method: "POST", prefer: "return=minimal", body: { driver_id: drv.id, actor: "owner", action: "ride_offered", detail: { booking: bo.id } } });
+    return B.J(200, { ok: true });
   }
   if (b.action === "daycalc") return B.J(200, N.dayCalc(b));   // owner calculator: suggests a full-day price and overage rate; saves nothing
   if (b.action === "booking") {

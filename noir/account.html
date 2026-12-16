@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>NOIR · My account</title><meta name="robots" content="noindex" />
+<link rel="stylesheet" href="noir.css" />
+</head><body>
+<div class="wrap" style="max-width:720px;margin:0 auto;padding:18px 16px 60px">
+  <header style="text-align:center;margin-bottom:14px"><div class="name" style="font-size:clamp(34px,11vw,56px)">NOIR</div><div class="credit">by ['PRÄDƏKT]®</div></header>
+  <section class="panel" id="signin">
+    <h2>Sign in</h2><p class="sub">No password. We email you a 6-digit code.</p>
+    <div class="chips"><button class="chip" type="button" data-role="rider" aria-pressed="true">I RIDE</button><button class="chip" type="button" data-role="driver" aria-pressed="false">I DRIVE</button></div>
+    <label for="em">Email you use with NOIR</label><input id="em" type="email" inputmode="email" autocomplete="email" />
+    <button class="btn" id="send" type="button">EMAIL ME A CODE</button>
+    <div id="codeBox" hidden><label for="cd">6-digit code</label><input id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="6" /><button class="btn" id="go" type="button">SIGN IN</button></div>
+    <div id="sm" aria-live="polite" class="sub"></div>
+  </section>
+  <section id="view" hidden></section>
+</div>
+<script src="account.js"></script>
+</body></html>
