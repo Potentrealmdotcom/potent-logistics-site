@@ -1,0 +1,27 @@
+process.env.WORLD_CODE_HASHES = "owner:" + require("crypto").createHash("sha256").update("OWNER-TEST-1").digest("hex"); process.env.WORLD_SESSION_SECRET = "s3cret-test";
+const P = require("../netlify/functions/noir-public"), A = require("../netlify/functions/noir-admin"), NW = require("../netlify/functions/lib/noir-network"), W = require("../netlify/functions/world-enter"), fs = require("fs");
+let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log("FAIL:", m); } };
+const NOW = "2026-12-16T15:00:00Z", t = { noir_network: [] }; let mails = 0;
+const sb = async (path, o) => { o = o || {}; const m = o.method || "GET", tb = path.split("?")[0]; if (!t[tb]) return { ok: false, status: 404 }; if (m === "GET") return { ok: true, data: t[tb] }; if (m === "POST") { t[tb].push(Object.assign({ created_at: NOW }, o.body)); return { ok: true }; } return { ok: true }; };
+const post = (b, s) => P.handler({ httpMethod: "POST", headers: {}, body: JSON.stringify(b) }, {}, { sb: s || sb, now: NOW, noLimit: true, fetch: async () => { mails++; return { ok: true, status: 200, text: async () => "" }; } });
+(async () => {
+  ok((await post({ action: "network", kind: "visit", entry: "dot" })).statusCode === 200 && t.noir_network[0].entry === "dot" && t.noir_network[0].name === null, "a Dot landing is counted with no personal data");
+  await post({ action: "network", kind: "visit", entry: "bogus" }); ok(t.noir_network[1].entry === "direct", "unknown entry falls back to direct");
+  let r = await post({ action: "network", kind: "join", source: "restaurant", entry: "dot", name: "Maria", phone: "(404) 555-0102", business: "Casa Maria", consent: true }); ok(r.statusCode === 200, "restaurant joins");
+  ok((await post({ action: "network", kind: "join", source: "rider", name: "Sam", email: "s@x.co", consent: false })).statusCode === 422, "no consent tick = refused");
+  ok((await post({ action: "network", kind: "join", source: "rider", name: "Sam", consent: true })).statusCode === 422, "no phone or email = refused");
+  ok((await post({ action: "network", kind: "join", source: "hacker", name: "Sam", email: "s@x.co", consent: true })).statusCode === 422, "unknown who = refused");
+  await post({ action: "network", kind: "join", source: "referral", entry: "qr", name: "Lee", email: "lee@x.co", referredBy: "Sam", consent: true });
+  await post({ action: "network", kind: "join", source: "rider", entry: "dot", name: "Jo", phone: "4045550103", consent: true });
+  const jr = t.noir_network.filter(x => x.kind === "join"); ok(jr.length === 3 && jr.every(x => x.consent_at) && jr[0].business === "Casa Maria" && jr[1].referred_by === "Sam", "joins stored with consent time, business and referrer");
+  const off = await post({ action: "network", kind: "join", source: "rider", name: "Sam", email: "s@x.co", consent: true }, async () => ({ ok: false })); ok(off.statusCode === 503 && /Nothing was saved/.test(JSON.parse(off.body).error), "tables not applied: says nothing was saved");
+  const tl = NW.tally(t.noir_network); ok(tl.total.visits === 2 && tl.total.joins === 3 && tl.total.restaurant === 1 && tl.total.referral === 1 && tl.total.rider === 1 && tl.total.named === 1 && tl.days.length === 1 && tl.people.length === 3, "tally: " + JSON.stringify(tl.total));
+  const e = await W.handler({ httpMethod: "POST", headers: {}, body: JSON.stringify({ code: "OWNER-TEST-1" }) }); const tk = JSON.parse(e.body).pass;
+  const a = JSON.parse((await A.handler({ httpMethod: "GET", headers: { authorization: "Bearer " + tk } }, {}, { sb })).body); ok(a.network && a.network.total.joins === 3 && a.network.people[0].phone !== undefined, "admin sees the scoreboard and the people");
+  ok((await A.handler({ httpMethod: "GET", headers: {} }, {}, { sb })).statusCode === 403, "owner only");
+  const cf = fs.readFileSync(__dirname + "/../noir/connect.html", "utf8") + fs.readFileSync(__dirname + "/../noir/connect.js", "utf8") + fs.readFileSync(__dirname + "/../noir/tony.vcf", "utf8");
+  ok(!/potent|jarvis|uber/i.test(cf.replace(/PRÄDƏKT/g, "").replace(/dot\.cards\/potentrealm/g, "")), "no Potent / Jarvis / Uber on the rider-facing kit (the Dot handle in the link is Tony's existing address)");
+  ok(/Book your driver direct/.test(cf) && /Save Tony/.test(cf) && /Join the NOIR list/.test(cf) && /Refer &amp; Earn/.test(cf) && /Your regulars, delivered by a driver they know/.test(cf), "the five networking blocks are on the page in order");
+  ok(cf.indexOf("Book your driver direct") < cf.indexOf("Save Tony") && cf.indexOf("Save Tony") < cf.indexOf("Join the NOIR list") && cf.indexOf("Join the NOIR list") < cf.indexOf("Refer &amp;") && cf.indexOf("Refer &amp;") < cf.indexOf("Your regulars"), "order: book, save, join, refer, restaurants");
+  console.log("noir-network: " + (fail ? "FAIL" : "PASS") + " (" + pass + ")"); process.exit(fail ? 1 : 0);
+})();

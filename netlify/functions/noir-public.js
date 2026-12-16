@@ -9,7 +9,8 @@ const B = require("./lib/bodega");
 const N = require("./lib/noir");
 const D = require("./lib/noir-driver");
 const CAB = require("./lib/noir-cabin");
-const SV = require("./lib/noir-survey");   // Passenger Mode tip survey: anonymous, voluntary   // Passenger Mode: cabin setup captured at booking, locked concierge prices
+const SV = require("./lib/noir-survey");
+const NW = require("./lib/noir-network");   // networking kit: Dot / QR / own pages only   // Passenger Mode tip survey: anonymous, voluntary   // Passenger Mode: cabin setup captured at booking, locked concierge prices
 const BM = require("./lib/booking-mail");   // every booking and signup is emailed to Tony in the locked ƏLEVATE design (best effort, never blocks the rider)
 const hits = {};
 function limited(ip) { const k = ip + ":" + Math.floor(Date.now() / 600000); hits[k] = (hits[k] || 0) + 1; return hits[k] > 20; }
@@ -32,6 +33,14 @@ exports.handler = async function (event, ctx, deps) {
   if (!deps.noLimit && limited(ip)) return B.J(429, { ok: false, error: "Slow down a moment and try again." });
   let b; try { b = JSON.parse(event.body || "{}"); } catch (e) { return B.J(400, { ok: false, error: "Bad request." }); }
   if (b.website) return B.J(200, { ok: true });
+  if (b.action === "network") {            // Tony's own surfaces only. "visit" counts a landing (no personal data); "join" is a person typing their own details with consent.
+    if (b.kind === "visit") { const v = NW.visit(b, now); const r = await sb("noir_network", { method: "POST", prefer: "return=minimal", body: v.row }); return B.J(200, { ok: true, stored: !!r.ok }); }
+    const v = NW.join(b, now); if (!v.ok) return B.J(422, { ok: false, errors: [v.error] });
+    const r = await sb("noir_network", { method: "POST", prefer: "return=minimal", body: v.row });
+    if (!r.ok) return B.J(503, { ok: false, error: "The list opens shortly. Nothing was saved. Please try again soon." });
+    await BM.send(BM.noirInterest(v.contact, { kind: "launch", consentAt: now, network: { source: v.row.source, entry: v.row.entry, business: v.row.business, referredBy: v.row.referred_by } }), deps);
+    return B.J(200, { ok: true, message: "You're on Tony's NOIR list. He'll reach out himself." });
+  }
   if (b.action === "survey") {             // anonymous: only the whitelisted answers are read; the IP is used for rate limiting in memory only and is never stored
     const v = SV.validate(b, now); if (!v.ok) return B.J(422, { ok: false, error: v.error });
     const r = await sb("noir_tip_survey", { method: "POST", prefer: "return=minimal", body: v.row });

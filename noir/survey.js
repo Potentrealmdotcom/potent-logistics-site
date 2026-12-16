@@ -29,6 +29,7 @@
   }
   function draw() {
     if (!cat) return;
+    var ec = document.getElementById("endcard"); if (ec) ec.hidden = !(gone || step === "thanks");
     if (gone) { tile.hidden = true; return; } tile.hidden = false; var h = "";
     var head = '<div class="row2"><h2 style="margin:0">Quick questions (optional)</h2><button type="button" class="chip" data-hide="1" aria-label="Hide these questions">HIDE</button></div>';
     var body = "";
@@ -51,5 +52,5 @@
   });
   var nr = document.getElementById("nextRide"); if (nr) nr.addEventListener("click", function () { send(); newRide(); draw(); });
   window.addEventListener("pagehide", function () { send(); });
-  fetch("/.netlify/functions/noir-public").then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.survey) throw 0; cat = j.survey; draw(); }).catch(function () { tile.hidden = true; });
+  fetch("/.netlify/functions/noir-public").then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.survey) throw 0; cat = j.survey; draw(); }).catch(function () { tile.hidden = true; var ec = document.getElementById("endcard"); if (ec) ec.hidden = false; });
 })();

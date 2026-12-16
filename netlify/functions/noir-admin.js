@@ -11,6 +11,7 @@ const N = require("./lib/noir");
 const D = require("./lib/noir-driver");
 const CAB = require("./lib/noir-cabin");
 const SV = require("./lib/noir-survey");
+const NW = require("./lib/noir-network");
 exports.handler = async function (event, ctx, deps) {
   deps = deps || {}; const sb = deps.sb || B.sb, h = event.headers || {};
   const tok = String(h.authorization || h.Authorization || "").replace(/^Bearer\s+/i, "");
@@ -37,7 +38,8 @@ exports.handler = async function (event, ctx, deps) {
     const numbers = { bookingsByStatus: cnt(allB, "status"), riders: riders.length, standingRoutes: routes.length, driversByStatus: cnt(drivers, "status"), assignmentsByState: cnt(assigns, "state"), completedTrips: done.length, riderPriceBooked: sm("rider_price"), driverPayRecorded: sm("driver_pay"), tipsRecorded: sm("tips"), note: "Money totals only count rides where NOIR recorded a price. Prices are not set yet, so these stay at zero until they are." };
     const svRows = await q("noir_tip_survey?select=*&order=created_at.desc&limit=5000"), svUber = await q("noir_tip_uber?select=*&limit=400");
     const tipSurvey = { applied: svRows != null, days: SV.tally(svRows || [], svUber || []), note: "Only passengers who chose to answer are counted, so reported tips are a floor, not the full total. If passengers report MORE in-app tips than Uber showed you, that is the evidence." };
-    return B.J(200, { ok: true, tipSurvey: tipSurvey, riders: riders, numbers: numbers, assignments: assigns, allBookings: allB, drivers: drivers, driverTablesApplied: !!(await q("noir_drivers?select=id&limit=1")), company: D.companyReady(decMap), schemaApplied: live, brand: N.BRAND, fleet: fleet, bookings: bookings, routes: routes, interestTotal: interest.length, interestByVehicle: interest.reduce(function (m, i) { const k = i.vehicle_id || "launch"; m[k] = (m[k] || 0) + 1; return m; }, {}), decisions: dec });
+    const nwRows = await q("noir_network?select=*&order=created_at.desc&limit=5000"), network = Object.assign({ applied: nwRows != null }, NW.tally(nwRows || []));
+    return B.J(200, { ok: true, network: network, tipSurvey: tipSurvey, riders: riders, numbers: numbers, assignments: assigns, allBookings: allB, drivers: drivers, driverTablesApplied: !!(await q("noir_drivers?select=id&limit=1")), company: D.companyReady(decMap), schemaApplied: live, brand: N.BRAND, fleet: fleet, bookings: bookings, routes: routes, interestTotal: interest.length, interestByVehicle: interest.reduce(function (m, i) { const k = i.vehicle_id || "launch"; m[k] = (m[k] || 0) + 1; return m; }, {}), decisions: dec });
   }
   if (event.httpMethod !== "POST") return B.J(405, { ok: false });
   let b; try { b = JSON.parse(event.body || "{}"); } catch (e) { return B.J(400, { ok: false }); }
