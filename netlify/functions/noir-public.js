@@ -8,7 +8,8 @@
 const B = require("./lib/bodega");
 const N = require("./lib/noir");
 const D = require("./lib/noir-driver");
-const CAB = require("./lib/noir-cabin");   // Passenger Mode: cabin setup captured at booking, locked concierge prices
+const CAB = require("./lib/noir-cabin");
+const SV = require("./lib/noir-survey");   // Passenger Mode tip survey: anonymous, voluntary   // Passenger Mode: cabin setup captured at booking, locked concierge prices
 const BM = require("./lib/booking-mail");   // every booking and signup is emailed to Tony in the locked ƏLEVATE design (best effort, never blocks the rider)
 const hits = {};
 function limited(ip) { const k = ip + ":" + Math.floor(Date.now() / 600000); hits[k] = (hits[k] || 0) + 1; return hits[k] > 20; }
@@ -24,13 +25,18 @@ exports.handler = async function (event, ctx, deps) {
   deps = deps || {}; const sb = deps.sb || B.sb, now = deps.now || new Date().toISOString();
   if (event.httpMethod === "GET") {
     const f = await loadFleet(sb);
-    return B.J(200, { ok: true, lanes: D.LANES, bundle: D.BUNDLE, cabin: CAB.catalogue(), brand: N.BRAND, fleet: f.fleet.map(pub), bookingsOpen: f.live, packages: await (async function () { const st = await loadSettings(sb); return { dateNightPrice: st.dateNightPrice, dayPrice: st.dayPrice, dayMiles: st.dayMiles, dayOverPerMile: st.dayOverPerMile, dayMaxHours: st.dayMaxHours, dayTerms: N.dayTerms(st) }; })(), limits: { maxAdvanceDays: N.LIMITS.maxAdvanceDays, minLeadMin: N.LIMITS.minLeadMin, maxPassengers: N.LIMITS.maxPassengers }, tz: N.TZ_DEFAULT });
+    return B.J(200, { ok: true, lanes: D.LANES, bundle: D.BUNDLE, cabin: CAB.catalogue(), survey: SV.catalogue(), brand: N.BRAND, fleet: f.fleet.map(pub), bookingsOpen: f.live, packages: await (async function () { const st = await loadSettings(sb); return { dateNightPrice: st.dateNightPrice, dayPrice: st.dayPrice, dayMiles: st.dayMiles, dayOverPerMile: st.dayOverPerMile, dayMaxHours: st.dayMaxHours, dayTerms: N.dayTerms(st) }; })(), limits: { maxAdvanceDays: N.LIMITS.maxAdvanceDays, minLeadMin: N.LIMITS.minLeadMin, maxPassengers: N.LIMITS.maxPassengers }, tz: N.TZ_DEFAULT });
   }
   if (event.httpMethod !== "POST") return B.J(405, { ok: false });
   const ip = String((event.headers || {})["x-nf-client-connection-ip"] || (event.headers || {})["x-forwarded-for"] || "x").split(",")[0].trim();
   if (!deps.noLimit && limited(ip)) return B.J(429, { ok: false, error: "Slow down a moment and try again." });
   let b; try { b = JSON.parse(event.body || "{}"); } catch (e) { return B.J(400, { ok: false, error: "Bad request." }); }
-  if (b.website) return B.J(200, { ok: true });                                   // honeypot: a person never fills this
+  if (b.website) return B.J(200, { ok: true });
+  if (b.action === "survey") {             // anonymous: only the whitelisted answers are read; the IP is used for rate limiting in memory only and is never stored
+    const v = SV.validate(b, now); if (!v.ok) return B.J(422, { ok: false, error: v.error });
+    const r = await sb("noir_tip_survey", { method: "POST", prefer: "return=minimal", body: v.row });
+    return r.ok ? B.J(200, { ok: true }) : B.J(503, { ok: false, stored: false });
+  }                                   // honeypot: a person never fills this
   // the page sends the rider's wall-clock date + time (Eastern); the engine turns it into the real instant, DST-safe
   if (b.date && b.time && !b.startsAt) { const u = N.localToUtc(b.date, b.time, N.TZ_DEFAULT); if (u) b.startsAt = u.toISOString(); }
   if (b.action === "preview") {            // what a standing route would put on the calendar (nothing is saved)

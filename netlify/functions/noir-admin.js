@@ -10,6 +10,7 @@ const W = require("./world-enter");
 const N = require("./lib/noir");
 const D = require("./lib/noir-driver");
 const CAB = require("./lib/noir-cabin");
+const SV = require("./lib/noir-survey");
 exports.handler = async function (event, ctx, deps) {
   deps = deps || {}; const sb = deps.sb || B.sb, h = event.headers || {};
   const tok = String(h.authorization || h.Authorization || "").replace(/^Bearer\s+/i, "");
@@ -34,7 +35,9 @@ exports.handler = async function (event, ctx, deps) {
     const riders = Object.keys(byKey).map(function (k) { const r = byKey[k]; r.count = r.rides.length; r.last = r.rides[0] ? r.rides[0].startsAt : null; return r; }).sort(function (a, b) { return String(b.last).localeCompare(String(a.last)); });
     const cnt = function (arr, f) { const o = {}; arr.forEach(function (x) { o[x[f]] = (o[x[f]] || 0) + 1; }); return o; }, done = assigns.filter(function (a) { return a.state === "completed"; }), sm = function (k) { return done.reduce(function (t, a) { return t + (a[k] != null && Number.isFinite(+a[k]) ? +a[k] : 0); }, 0); };
     const numbers = { bookingsByStatus: cnt(allB, "status"), riders: riders.length, standingRoutes: routes.length, driversByStatus: cnt(drivers, "status"), assignmentsByState: cnt(assigns, "state"), completedTrips: done.length, riderPriceBooked: sm("rider_price"), driverPayRecorded: sm("driver_pay"), tipsRecorded: sm("tips"), note: "Money totals only count rides where NOIR recorded a price. Prices are not set yet, so these stay at zero until they are." };
-    return B.J(200, { ok: true, riders: riders, numbers: numbers, assignments: assigns, allBookings: allB, drivers: drivers, driverTablesApplied: !!(await q("noir_drivers?select=id&limit=1")), company: D.companyReady(decMap), schemaApplied: live, brand: N.BRAND, fleet: fleet, bookings: bookings, routes: routes, interestTotal: interest.length, interestByVehicle: interest.reduce(function (m, i) { const k = i.vehicle_id || "launch"; m[k] = (m[k] || 0) + 1; return m; }, {}), decisions: dec });
+    const svRows = await q("noir_tip_survey?select=*&order=created_at.desc&limit=5000"), svUber = await q("noir_tip_uber?select=*&limit=400");
+    const tipSurvey = { applied: svRows != null, days: SV.tally(svRows || [], svUber || []), note: "Only passengers who chose to answer are counted, so reported tips are a floor, not the full total. If passengers report MORE in-app tips than Uber showed you, that is the evidence." };
+    return B.J(200, { ok: true, tipSurvey: tipSurvey, riders: riders, numbers: numbers, assignments: assigns, allBookings: allB, drivers: drivers, driverTablesApplied: !!(await q("noir_drivers?select=id&limit=1")), company: D.companyReady(decMap), schemaApplied: live, brand: N.BRAND, fleet: fleet, bookings: bookings, routes: routes, interestTotal: interest.length, interestByVehicle: interest.reduce(function (m, i) { const k = i.vehicle_id || "launch"; m[k] = (m[k] || 0) + 1; return m; }, {}), decisions: dec });
   }
   if (event.httpMethod !== "POST") return B.J(405, { ok: false });
   let b; try { b = JSON.parse(event.body || "{}"); } catch (e) { return B.J(400, { ok: false }); }
@@ -92,6 +95,13 @@ exports.handler = async function (event, ctx, deps) {
     const ins = await sb("noir_driver_assignments", { method: "POST", prefer: "return=minimal", body: { driver_id: drv.id, booking_id: bo.id, route_id: bo.route_id || null, backup: !!b.backup, state: "offered", rider_price: num(b.riderPrice), driver_pay: num(b.driverPay) } });
     if (!ins.ok) return B.J(502, { ok: false }); await sb("noir_driver_events", { method: "POST", prefer: "return=minimal", body: { driver_id: drv.id, actor: "owner", action: "ride_offered", detail: { booking: bo.id } } });
     return B.J(200, { ok: true });
+  }
+  if (b.action === "uberTips") {      // Tony types the tip total Uber's earnings screen showed for one day
+    const day = String(b.day || ""), tot = Number(b.total); if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isFinite(tot) || tot < 0 || tot > 100000) return B.J(422, { ok: false, error: "Pick a day and type a dollar amount." });
+    const row = { shift_day: day, uber_tip_total: Math.round(tot * 100) / 100, updated_at: new Date().toISOString() };
+    let u = await sb("noir_tip_uber?shift_day=eq." + day, { method: "PATCH", prefer: "return=representation", body: row });
+    if (u.ok && Array.isArray(u.data) && u.data.length === 0) u = await sb("noir_tip_uber", { method: "POST", prefer: "return=minimal", body: row });
+    return u.ok ? B.J(200, { ok: true }) : B.J(503, { ok: false, error: "The survey tables are not applied yet." });
   }
   if (b.action === "daycalc") return B.J(200, N.dayCalc(b));   // owner calculator: suggests a full-day price and overage rate; saves nothing
   if (b.action === "booking") {
