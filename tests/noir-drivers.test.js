@@ -42,7 +42,9 @@ ac = D.authorizeCheck({ status: "approved" }, Object.assign({}, good, { decision
 // ---- pay statement
 ok(D.payStatement({ riderPrice: 100 }, {}).reason === "take_rate_not_set", "no take rate set: no statement, no guess");
 ok(D.payStatement({}, { takeRatePct: 20 }).reason === "price_not_set", "no price set: no statement");
+ok(D.payStatement({ riderPrice: 100, paidMiles: 20, positioningMiles: 5, clockMinutes: 90 }, { takeRatePct: 20 }).lines.length === 6, "pay statement gives six plain-words lines");
 const ps = D.payStatement({ riderPrice: 100, paidMiles: 20, positioningMiles: 5, clockMinutes: 90 }, { takeRatePct: 20 });
+ok(ps.unpaidPickupPct === 20 && ps.perMilePaidOnly === 4 && /20% is the unpaid trip to the pickup/.test(ps.lines.join(" ")) && /\$3\.20 for every mile you drive, pickup included/.test(ps.lines.join(" ")), "unpaid pickup share and all-in $/mile are shown before accepting: " + ps.lines[3]);
 ok(ps.ok && ps.noirCut === 20 && ps.driverPay === 80 && ps.totalMiles === 25 && ps.perHour === 53.33 && ps.tipsToDriverPct === 100 && /Tips are 100% yours/.test(ps.line) && /Declining costs you nothing/.test(ps.line), "pay statement math + promises: " + ps.line);
 // ---- mileage / tax
 const ms = D.mileageSummary([{ paidMiles: 20, positioningMiles: 10, driverPay: 80, tips: 10 }, { paidMiles: 30, positioningMiles: 0, driverPay: 120 }], { mileageRate: 0.5 });

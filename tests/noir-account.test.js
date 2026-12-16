@@ -33,7 +33,7 @@ const post = (b, tok) => ACC.handler({ httpMethod: "POST", body: JSON.stringify(
   // a driver code is only sent to an approved or authorized driver
   mail.length = 0; await post({ action: "code", role: "driver", email: "new@x.co" }); assert.strictEqual(mail.length, 0, "applied driver gets no sign-in yet"); await post({ action: "code", role: "driver", email: "dre@x.co" }); assert.strictEqual(mail.length, 1);
   const dtok = A.issueSession("driver", "dre@x.co", NOW), dv = JSON.parse((await get(dtok)).body);
-  assert.strictEqual(dv.status, "authorized"); assert.strictEqual(dv.rides.length, 2); assert.strictEqual(dv.earnings.trips, 1); assert.strictEqual(dv.earnings.driverPay, 80); assert.strictEqual(dv.earnings.tips, 10);
+  assert.strictEqual(dv.status, "authorized"); assert.strictEqual(dv.rides.length, 2); assert.strictEqual(dv.earnings.trips, 1); assert.strictEqual(dv.earnings.driverPay, 80); assert.ok(dv.earnings.lines.some(function (l) { return /minus/.test(l); }) && dv.earnings.noirKept === dv.earnings.riderPaid - 80, "earnings show where every dollar went"); assert.strictEqual(dv.earnings.tips, 10);
   assert.strictEqual((await get(A.issueSession("rider", "dre@x.co", NOW))).statusCode, 200, "rider view of an email with no bookings is just empty");
   // driver accepts an offered ride; an applied driver cannot
   assert.strictEqual((await post({ action: "respond", assignmentId: "a1", to: "accepted" }, dtok)).statusCode, 200); assert(patches.some(p => /noir_bookings/.test(p[0]) && p[1].status === "assigned"));

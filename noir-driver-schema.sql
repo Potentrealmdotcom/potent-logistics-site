@@ -42,7 +42,7 @@ create table if not exists noir_driver_assignments (        -- a booking given t
   id uuid primary key default gen_random_uuid(), driver_id uuid not null references noir_drivers(id) on delete cascade, booking_id uuid references noir_bookings(id) on delete cascade,
   route_id uuid references noir_routes(id) on delete set null, backup boolean not null default false,
   state text not null default 'offered' check (state in ('offered','accepted','declined','completed')), rider_price numeric, driver_pay numeric, take_rate_pct numeric,
-  paid_miles numeric, positioning_miles numeric, tips numeric, created_at timestamptz not null default now()
+  paid_miles numeric, positioning_miles numeric, clock_minutes numeric, tips numeric, created_at timestamptz not null default now()
 );
 alter table noir_drivers enable row level security; alter table noir_driver_vehicles enable row level security; alter table noir_driver_documents enable row level security;
 alter table noir_driver_checks enable row level security; alter table noir_driver_consents enable row level security; alter table noir_driver_events enable row level security; alter table noir_driver_assignments enable row level security;

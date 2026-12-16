@@ -73,5 +73,9 @@ exports.handler = async function (event, ctx, deps) {
   return B.J(200, { ok: true, role: "driver", name: drv.name, email: s.email, status: drv.status, next: A.driverNext(drv.status), todo: todo,
     cars: vehicles.map(function (v) { return { year: v.year, make: v.make, model: v.model, color: v.color, status: v.status }; }), fleetStandard: "Luxury, exotic or foreign, 2018 or newer. Tony approves each car.",
     rides: asg.map(function (a) { return { id: a.id, state: a.state, backup: a.backup, riderPrice: a.rider_price, driverPay: a.driver_pay, ride: byId[a.booking_id] ? rideOut(byId[a.booking_id]) : null }; }),
-    earnings: { trips: trips.length, driverPay: sum("driver_pay"), tips: sum("tips"), note: "Totals of completed rides that NOIR has recorded for you. Tips are 100% yours." } });
+    earnings: (function () {      // where every dollar went, in plain words, with the tie-out shown
+      const m = function (x) { return Math.round(x * 100) / 100; }, paid = m(sum("rider_price")), pay = m(sum("driver_pay")), tips = m(sum("tips")), kept = m(paid - pay), mi = sum("paid_miles") + sum("positioning_miles"), mins = sum("clock_minutes");
+      const lines = trips.length ? ["Riders paid $" + paid.toFixed(2) + " across " + trips.length + " completed ride" + (trips.length === 1 ? "" : "s") + ".", "NOIR kept $" + kept.toFixed(2) + " (its one flat percentage, nothing else).", "You earned $" + pay.toFixed(2) + ". $" + paid.toFixed(2) + " minus $" + kept.toFixed(2) + " = $" + pay.toFixed(2) + ".", "Tips: $" + tips.toFixed(2) + ", 100% yours.", "Your total: $" + m(pay + tips).toFixed(2) + "."].concat(mins > 0 ? ["Your real pay per hour on the clock: $" + m(pay / (mins / 60)).toFixed(2) + "."] : []).concat(mi > 0 ? ["Your real pay per mile, pickups included: $" + m(pay / mi).toFixed(2) + "."] : []) : [];
+      return { trips: trips.length, riderPaid: paid, noirKept: kept, driverPay: pay, tips: tips, total: m(pay + tips), perHour: mins > 0 ? m(pay / (mins / 60)) : null, perMile: mi > 0 ? m(pay / mi) : null, lines: lines, note: "Totals of completed rides that NOIR has recorded for you. Tips are 100% yours." };
+    })() });
 };

@@ -130,6 +130,9 @@ function payStatement(j, opts) {
   const cut = money(price * pct / 100), pay = money(price - cut), hrs = min / 60;
   return { ok: true, riderPrice: money(price), noirPct: pct, noirCut: cut, driverPay: pay, tipsToDriverPct: 100, paidMiles: paid, positioningMiles: pos, totalMiles: money(paid + pos),
     clockHours: money(hrs), perHour: hrs > 0 ? money(pay / hrs) : null, perMile: paid + pos > 0 ? money(pay / (paid + pos)) : null,
+    perMilePaidOnly: paid > 0 ? money(pay / paid) : null, unpaidPickupPct: paid + pos > 0 ? money(pos / (paid + pos) * 100) : null,
+    // every number in plain words, in the order the money moves, so nothing is a surprise after the trip
+    lines: ["The rider pays $" + money(price).toFixed(2) + ".", "NOIR keeps " + pct + "%, one flat percentage on every ride: $" + cut.toFixed(2) + ".", "You earn $" + pay.toFixed(2) + " for this ride.", "Miles: " + paid + " with the rider + " + pos + " getting to the pickup = " + money(paid + pos) + " in all" + (pos > 0 && paid + pos > 0 ? " (" + money(pos / (paid + pos) * 100) + "% is the unpaid trip to the pickup)." : "."), (paid + pos > 0 ? "That is $" + money(pay / (paid + pos)).toFixed(2) + " for every mile you drive, pickup included" : "Miles not given") + (hrs > 0 ? ", and $" + money(pay / hrs).toFixed(2) + " for every hour on the clock." : "."), "Tips are 100% yours. Declining costs you nothing."],
     line: "Rider pays $" + money(price).toFixed(2) + ". NOIR keeps " + pct + "% ($" + cut.toFixed(2) + "). You earn $" + pay.toFixed(2) + " over " + money(paid + pos) + " miles" + (hrs > 0 ? " and " + money(hrs) + " hours = $" + money(pay / hrs).toFixed(2) + "/hr" : "") + ". Tips are 100% yours. Declining costs you nothing." };
 }
 
