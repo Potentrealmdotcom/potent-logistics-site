@@ -14,7 +14,7 @@ const NW = require("./lib/noir-network");   // networking kit: Dot / QR / own pa
 const BM = require("./lib/booking-mail");   // every booking and signup is emailed to Tony in the locked ƏLEVATE design (best effort, never blocks the rider)
 const hits = {};
 function limited(ip) { const k = ip + ":" + Math.floor(Date.now() / 600000); hits[k] = (hits[k] || 0) + 1; return hits[k] > 20; }
-const pub = (v) => ({ id: v.id, name: v.name, year: v.year || null, color: v.color || null, arrives: N.ARRIVES[v.id] || null, hero: N.HEROES[v.id] || null, klass: v.klass, status: v.status, comingSoon: v.status !== "active", blurb: v.blurb || "" });
+const pub = (v) => ({ id: v.id, name: v.name, year: v.year || null, color: v.color || null, arrives: N.ARRIVES[v.id] || null, hero: N.HEROES[v.id] || null, specs: N.SPECS[v.id] || null, klass: v.klass, status: v.status, comingSoon: v.status !== "active", blurb: v.blurb || "" });
 
 async function loadFleet(sb) {
   try { const r = await sb("noir_vehicles?select=*&order=sort.asc"); if (r.ok && Array.isArray(r.data) && r.data.length) return { fleet: r.data, live: true }; } catch (e) { }

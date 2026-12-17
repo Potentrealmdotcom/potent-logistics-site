@@ -21,6 +21,7 @@ const j = (r) => JSON.parse(r.body);
   ok(g.fleet.find(v => v.id === "envista-2024").color === "Black", "the Envista is listed as Black");
   ok(g.fleet.find(v => v.id === "stelvio-quadrifoglio").color === "White", "the Stelvio Quadrifoglio is the WHITE one, coming soon");
   ok(g.fleet.find(v => v.id === "stelvio-quadrifoglio").hero === "/noir/img/stelvio-white-hero.webp" && !g.fleet.find(v => v.id === "envista-2024").hero, "the white Stelvio carries its approved hero; the Envista has none yet");
+  { const st = g.fleet.find(v => v.id === "stelvio-quadrifoglio"); ok(st.year === 2018 && st.specs.hp === 505 && st.specs.engine === "2.9L twin-turbo V6" && st.specs.drive === "Q4 all-wheel drive" && /505 HP/.test(st.blurb) && N.LISTINGS["stelvio-quadrifoglio"].vehicleId === "4672274", "the plan car is the 2018 Stelvio Quadrifoglio: 505 HP, 2.9L twin-turbo V6, Q4 AWD, Carvana 4672274"); ok(!/vin|price|mileage/i.test(JSON.stringify(st)), "no VIN, price or mileage in the public car"); }
   ok(g.fleet.find(v => v.id === "stelvio-quadrifoglio").comingSoon === true && g.fleet.find(v => v.id === "envista-2024").comingSoon === false, "the Stelvio Quadrifoglio shows as COMING SOON; the Envista does not");
   ok(!/potent/i.test(JSON.stringify(g)) && !JSON.stringify(g).includes("gates"), "nothing customer-facing says Potent, and gate details are not leaked");
   const off = mkdb(false); g = j(await P.handler({ httpMethod: "GET", headers: {} }, {}, { sb: off.sb }));

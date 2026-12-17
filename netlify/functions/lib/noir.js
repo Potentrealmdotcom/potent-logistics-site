@@ -14,13 +14,17 @@ const GATES = ["purchased", "insured", "verified", "approved"];
 const FLEET_SEED = [
   { id: "envista-2024", name: "Buick Envista", make: "Buick", model: "Envista", trim: null, year: 2024, color: "Black", klass: "standard", status: "active", gates: { purchased: true, insured: false, verified: false, approved: false }, sort: 1,
     blurb: "The standard car. Clean, quiet, on time." },
-  { id: "stelvio-quadrifoglio", name: "Alfa Romeo Stelvio Quadrifoglio", make: "Alfa Romeo", model: "Stelvio", trim: "Quadrifoglio", year: null, color: "White", klass: "luxury", status: "coming_soon", gates: { purchased: false, insured: false, verified: false, approved: false }, sort: 2,
-    blurb: "The luxury line, in white. Coming soon: join the list to hear first." }
+  { id: "stelvio-quadrifoglio", name: "Alfa Romeo Stelvio Quadrifoglio", make: "Alfa Romeo", model: "Stelvio", trim: "Quadrifoglio", year: 2018, color: "White", klass: "luxury", status: "coming_soon", gates: { purchased: false, insured: false, verified: false, approved: false }, sort: 2,
+    blurb: "The luxury line. 505 HP, 2.9L twin-turbo V6, Q4 all-wheel drive. Coming soon: join the list to hear first." }
 ];
 // ARRIVAL DATES (Tony, Dec 9): the Stelvio Quadrifoglio arrives FEBRUARY 1, 2027. It stays COMING SOON until then, and PRE-BOOKINGS ARE OPEN NOW for ride dates on or after that day (the deposit's funding engine).
 // Bookings against it are only ever held ("requested"); no dispatch before it is purchased, insured, verified and approved. Kept in code so no database change is needed; the admin gates still decide dispatch.
 // Approved listing hero images (Tony, Dec 9): the white Stelvio Quadrifoglio showroom shot. Hero only; the walk-around still waits for real photos.
 const HEROES = { "stelvio-quadrifoglio": "/noir/img/stelvio-white-hero.webp" };
+// THE PLAN CAR (Tony, Dec 17): the 2018 Alfa Romeo Stelvio Quadrifoglio on Carvana, vehicle 4672274. Specs as Tony gave them.
+// The listing page states no colour and no VIN, so neither is recorded here. Price and mileage stay private (not public data).
+const SPECS = { "stelvio-quadrifoglio": { hp: 505, engine: "2.9L twin-turbo V6", drive: "Q4 all-wheel drive" } };
+const LISTINGS = { "stelvio-quadrifoglio": { source: "Carvana", vehicleId: "4672274", url: "https://www.carvana.com/vehicle/4672274" } };
 const ARRIVES = { "stelvio-quadrifoglio": "2027-02-01" };
 function arrivesOn(klass, fleet) { const v = (fleet || FLEET_SEED).filter(function (x) { return x.klass === klass && ARRIVES[x.id]; })[0]; return v ? ARRIVES[v.id] : null; }
 // Tony's open decisions. Stubs only: never filled in by Claude.
@@ -259,4 +263,4 @@ function validateFullDay(b, opts) {
   return { ok: true, errors: [], booking: { pickup: pickup, dropoff: itin.slice(0, 200), contact: c.contact, startsAt: c.start.toISOString(), endsAt: end.toISOString(), durationMin: hours * 60, passengers: c.pax, klass: c.klass, notes: notes, package: pkg } };
 }
 
-module.exports = { PKG_TAG, packageOf, packageSettings, dayTerms, dayCalc, validateDateNight, validateFullDay, HEROES, ARRIVES, arrivesOn, MARK, BRAND, GATES, FLEET_SEED, OPEN_DECISIONS, LIMITS, TZ_DEFAULT, dispatchable, missingGates, localToUtc, weekday, addDays, validateRule, expandOccurrences, overlaps, findConflicts, findRiderConflicts, availableVehicles, clean, phoneE164, emailOk, contactOf, validateBooking, initialStatus };
+module.exports = { PKG_TAG, packageOf, packageSettings, dayTerms, dayCalc, validateDateNight, validateFullDay, HEROES, SPECS, LISTINGS, ARRIVES, arrivesOn, MARK, BRAND, GATES, FLEET_SEED, OPEN_DECISIONS, LIMITS, TZ_DEFAULT, dispatchable, missingGates, localToUtc, weekday, addDays, validateRule, expandOccurrences, overlaps, findConflicts, findRiderConflicts, availableVehicles, clean, phoneE164, emailOk, contactOf, validateBooking, initialStatus };

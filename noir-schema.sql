@@ -41,7 +41,7 @@ alter table noir_vehicles enable row level security; alter table noir_interest e
 alter table noir_routes enable row level security; alter table noir_bookings enable row level security; alter table noir_open_decisions enable row level security;
 insert into noir_vehicles (id,name,make,model,trim,year,color,klass,status,gates,blurb,sort) values
  ('envista-2024','Buick Envista','Buick','Envista',null,2024,'Black','standard','active','{"purchased":true,"insured":false,"verified":false,"approved":false}','The standard car. Clean, quiet, on time.',1),
- ('stelvio-quadrifoglio','Alfa Romeo Stelvio Quadrifoglio','Alfa Romeo','Stelvio','Quadrifoglio',null,null,'luxury','coming_soon','{"purchased":false,"insured":false,"verified":false,"approved":false}','The luxury line. Coming soon: join the list to hear first.',2)
+ ('stelvio-quadrifoglio','Alfa Romeo Stelvio Quadrifoglio','Alfa Romeo','Stelvio','Quadrifoglio',2018,null,'luxury','coming_soon','{"purchased":false,"insured":false,"verified":false,"approved":false}','The luxury line. 505 HP, 2.9L twin-turbo V6, Q4 all-wheel drive. Coming soon: join the list to hear first.',2)
 on conflict (id) do nothing;
 insert into noir_open_decisions (key,label) values
  ('service_area','Launch city and service area'),('pricing','Pricing by class, and the platform cut / driver split'),
