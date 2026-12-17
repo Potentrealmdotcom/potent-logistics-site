@@ -5,7 +5,7 @@
 function on(layer) { const v = String(process.env.VOICE_LAYERS || "all").toLowerCase().trim(); if (v === "all") return true; if (v === "base") return false; return v.split(",").map(function (x) { return x.trim(); }).indexOf(layer) >= 0; }
 const BK = require("./book");   // the tenant BOOK (Jarvis build, Nov 9, 2026): what this company books, its questions and its prices — data, loaded per company, never hard-coded here
 function isPotent(org) { return !!(org && org.slug && org.slug === (process.env.POTENT_ORG_SLUG || "potent-logistics")); }
-function spoken(t) { return String(t || "").replace(/(^|[^A-Za-z])[EeƏə]levate(?![A-Za-z])/g, "$1Ella-vate"); }
+function spoken(t) { return String(t || "").replace(/(^|[^A-Za-z])[EeƏə]levate(?![A-Za-z])/gi, "$1Ella-vate"); }
 // DATE ANCHOR (bundle 2026-11-06a — the "tonight" -> tomorrow defect, graded Nov 5, 2026):
 // nothing used to tell her today's date, so relative dates were resolved against the model's
 // own UTC anchor: a call at 11:03 PM ET (already Nov 6 in UTC) booked "tonight" as Nov 6.

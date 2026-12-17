@@ -87,8 +87,8 @@ const hook = async (a, params) => { const url = "https://hooks.test/voice?a=" + 
   say(s3, [["caller", "I need some boxes moved"], ["caller", "from my house in Conyers"]]);
   await endViaBridge(s3, 30);
   const newMail = ownerMail().slice(m0);
-  ok(newMail.filter(m => /^Unfinished call saved/.test(m.subject)).length === 1, "safety net still sends its own email, once");
-  ok(newMail.filter(m => /^ƏLEVATE call:/.test(m.subject)).length === 1, "report email also sent, once — and it is not a copy of the net's email");
+  ok(newMail.filter(m => /^Unfinished call saved/.test(m.subject)).length === 0, "safety net sends NO separate plain email (fix round 2, Nov 7: every owner email is the full design)");
+  ok(newMail.filter(m => /^ƏLEVATE call:/.test(m.subject)).length === 1, "the one full-design report email is sent, once");
   ok(T.voice_callbacks.some(c => c.session_id === s3.id), "safety net saved the callback");
   ok(/Callback saved/.test(newMail.find(m => /^ƏLEVATE call:/.test(m.subject)).subject), "the report sees the final outcome the net set (callback)");
 
