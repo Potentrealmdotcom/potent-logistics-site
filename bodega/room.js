@@ -86,7 +86,7 @@
         if (layer.width < lw || layer.height < lh) { layer.width = Math.max(layer.width, lw); layer.height = Math.max(layer.height, lh); }
         lg.setTransform(1, 0, 0, 1, 0, 0); lg.clearRect(0, 0, layer.width, layer.height);
         for (i = 0; i < N; i++) { var a = strips[i], b = strips[i + 1], sw = Math.max(1, b.sx - a.sx + .7); try { lg.drawImage(src, src.width * i / N, 0, src.width / N, src.height, a.sx - lx, y0 - ly, sw, hgt); drawn = true; } catch (e) { } }
-        g.shadowColor = "rgba(255,255,255,.28)"; g.shadowBlur = 28; g.drawImage(layer, 0, 0, lw, lh, lx, ly, lw, lh); g.shadowBlur = 0;
+        var mx = lx + lw / 2, my = ly + lh / 2, mg = g.createRadialGradient(mx, my, 4, mx, my, Math.max(lw, lh) * .62); mg.addColorStop(0, "rgba(255,253,248,1)"); mg.addColorStop(.5, "rgba(236,233,226,.92)"); mg.addColorStop(1, "rgba(0,0,0,0)"); var mR = Math.max(lw, lh) * .62; g.fillStyle = mg; g.fillRect(mx - mR, my - mR, mR * 2, mR * 2); g.globalCompositeOperation = "multiply"; g.drawImage(layer, 0, 0, lw, lh, lx, ly, lw, lh); g.globalCompositeOperation = "source-over";   // lit mist behind the piece (locked #15): the photo's white becomes the haze, the garment keeps its true colour
       }
     }
     if (!drawn && !has3d) {

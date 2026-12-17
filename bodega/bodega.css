@@ -260,3 +260,17 @@ th{color:var(--yellow)}
 .placeholder img{width:46%;max-width:180px;opacity:.9;filter:none}
 .brand-griffin,.hero-griffin,.footer-griffin{object-fit:contain;background:transparent}
 .brand-griffin,.hero-griffin,.footer-griffin,.placeholder img{mix-blend-mode:screen}
+
+/* locked #15 (floating-pieces fashion layout): dark mist, each piece floats free with a soft glow, no tile around it, headline-led */
+body{background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.10),rgba(0,0,0,0) 55%),radial-gradient(ellipse at 20% 80%,rgba(255,255,255,.05),rgba(0,0,0,0) 50%),#000;background-attachment:fixed}
+.card{background:transparent;border:0;border-radius:0;box-shadow:none;transition:transform .35s ease}
+.card:hover{transform:translateY(-8px)}
+.card-media{background:radial-gradient(ellipse 58% 62% at 50% 48%,rgba(255,253,248,1) 0,rgba(236,233,226,.92) 40%,rgba(0,0,0,0) 76%);overflow:visible}
+.card-media img{object-fit:contain;mix-blend-mode:multiply;-webkit-mask-image:radial-gradient(ellipse 66% 66% at 50% 50%,#000 60%,transparent 100%);mask-image:radial-gradient(ellipse 66% 66% at 50% 50%,#000 60%,transparent 100%);animation:pfloat 7s ease-in-out infinite}
+.card:nth-child(3n) .card-media img{animation-delay:-2.3s}.card:nth-child(3n+1) .card-media img{animation-delay:-4.6s}
+@keyframes pfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@media (prefers-reduced-motion:reduce){.card-media img{animation:none}}
+.card-body{background:transparent}
+.card-title{color:#fff}.card-price{color:#FFFF00}
+.hero{background:transparent}
+.section-title,.shop-head h2{letter-spacing:.02em}
