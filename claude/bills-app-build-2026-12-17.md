@@ -10,7 +10,7 @@ Order (Tony via Quill): own owner-only app inside POTENT WORLD, section title "B
 - Tests: `tests/owner-bills.test.js` (36 pass).
 
 ## The six (as dictated)
-Children's Place around the 20th $12.93 due · Quicksilver around the 9th $150 PAID · Apple Card last day of month (31st) $203 due · Hilton Honors around the 1st $40 due · Discover Dec 24th $109 due · Bank of America no amount/date, WAITING NOW.
+Children's Place around the 20th $12.93 due · Quicksilver around the 9th $150 PAID · Apple Card last day of month (31st) $203 due · Hilton Honors around the 1st $40 due · Discover Dec 24th $109 due · Bank of America: nothing due; last payment the 27th, $88 (updated 6:17 PM; shown "Last payment: 27th — $88 · nothing due").
 
 ## Decisions to know
 - PAID is stored with its month, so it clears itself next month (monthly bills). Quicksilver is PAID for December.

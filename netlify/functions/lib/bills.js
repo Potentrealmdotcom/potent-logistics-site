@@ -10,7 +10,7 @@ const SEED = [
   { id: "apple-card", name: "Apple Card", dueDay: 31, approx: false, note: "last day of the month", amountCents: 20300, paidMonth: "", waiting: false, logo: LOGO_DIR + "apple-card.png" },
   { id: "hilton-honors", name: "Hilton Honors", dueDay: 1, approx: true, note: "", amountCents: 4000, paidMonth: "", waiting: false, logo: LOGO_DIR + "hilton-honors.png" },
   { id: "discover", name: "Discover", dueDay: 24, approx: false, note: "due December 24th", amountCents: 10900, paidMonth: "", waiting: false, logo: LOGO_DIR + "discover.png" },
-  { id: "bank-of-america", name: "Bank of America", dueDay: null, approx: false, note: "", amountCents: null, paidMonth: "", waiting: true, logo: LOGO_DIR + "bank-of-america.png" }
+  { id: "bank-of-america", name: "Bank of America", dueDay: null, approx: false, note: "", amountCents: null, paidMonth: "", waiting: false, nothingDue: true, lastDay: 27, lastCents: 8800, logo: LOGO_DIR + "bank-of-america.png" }
 ];
 const clip = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001F<>"]/g, "").trim().slice(0, n);
 function monthOf(now) { // Tony's wall-clock month, America/New_York
@@ -32,13 +32,17 @@ function clean(list) {
     if (amt !== null && !(Number.isInteger(amt) && amt >= 0 && amt <= 100000000)) return { error: "bad amount" };
     const pm = clip(c.paidMonth, 7); if (pm && !/^\d{4}-\d{2}$/.test(pm)) return { error: "bad paid month" };
     let logo = clip(c.logo, 300); if (logo && !(new RegExp("^" + LOGO_DIR.replace(/\//g, "\\/") + "[a-z0-9._-]+$").test(logo) || /^https:\/\/[^\s'"<>]+$/.test(logo))) return { error: "logo must be a file in bills-logos or an https link" };
-    out.push({ id, name, dueDay: day, approx: !!c.approx, note: clip(c.note, 60), amountCents: amt, paidMonth: pm, waiting: !!c.waiting, logo });
+    let ld = c.lastDay === null || c.lastDay === "" || c.lastDay === undefined ? null : parseInt(c.lastDay, 10);
+    if (ld !== null && !(ld >= 1 && ld <= 31)) return { error: "last payment day must be 1 to 31" };
+    let lc = c.lastCents === null || c.lastCents === "" || c.lastCents === undefined ? null : Number(c.lastCents);
+    if (lc !== null && !(Number.isInteger(lc) && lc >= 0 && lc <= 100000000)) return { error: "bad last payment amount" };
+    out.push({ id, name, dueDay: day, approx: !!c.approx, note: clip(c.note, 60), amountCents: amt, paidMonth: pm, waiting: !!c.waiting && !c.nothingDue, nothingDue: !!c.nothingDue, lastDay: ld, lastCents: lc, logo });
   }
   return { cards: out };
 }
 // What the page gets: paid is true only for the current month.
 function pub(cards, now) {
   const m = monthOf(now);
-  return cards.map(c => Object.assign({}, c, { paid: !c.waiting && !!c.paidMonth && c.paidMonth === m }));
+  return cards.map(c => Object.assign({}, c, { paid: !c.waiting && !c.nothingDue && !!c.paidMonth && c.paidMonth === m }));
 }
 module.exports = { TITLE, SEED, LOGO_DIR, clean, pub, monthOf };

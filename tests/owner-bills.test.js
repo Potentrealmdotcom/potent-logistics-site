@@ -26,7 +26,7 @@ const fake = async (p, o) => { o = o || {};
   ok(by("Apple Card").amountCents === 20300 && by("Apple Card").dueDay === 31 && /last day/.test(by("Apple Card").note), "Apple Card $203 last day (31)");
   ok(by("Hilton Honors").amountCents === 4000 && by("Hilton Honors").dueDay === 1 && by("Hilton Honors").approx, "Hilton $40 around 1st");
   ok(by("Discover").amountCents === 10900 && by("Discover").dueDay === 24 && /December 24th/.test(by("Discover").note), "Discover $109 Dec 24th");
-  const bo = by("Bank of America"); ok(bo.amountCents === null && bo.dueDay === null && bo.waiting && !bo.paid, "BofA no amount/date, waiting now");
+  const bo = by("Bank of America"); ok(bo.amountCents === null && bo.dueDay === null && bo.nothingDue && !bo.waiting && bo.lastDay === 27 && bo.lastCents === 8800 && !bo.paid, "BofA: nothing due, last payment 27th $88");
   ok(by("Quicksilver").paidMonth === "2026-12", "Quicksilver seeded PAID for December");
   ok(L.pub(L.SEED, new Date("2026-12-17T12:00:00Z")).find(x => x.id === "quicksilver").paid === true, "paid in December");
   ok(L.pub(L.SEED, new Date("2027-01-17T12:00:00Z")).find(x => x.id === "quicksilver").paid === false, "PAID clears itself in January");
