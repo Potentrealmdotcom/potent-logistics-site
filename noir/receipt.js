@@ -11,7 +11,7 @@
   if (!/^[a-z0-9]{8,32}$/.test(trip)) { $("#rc0").innerHTML = '<p class="note">This link is not valid. Scan the code on the tablet again.</p>'; return; }
   fetch(API).then(function (r) { return r.json(); }).then(function (j) {
     if (!j || !j.ok || !j.open) { $("#rc0").innerHTML = '<p class="note">Receipt Check opens soon. Nothing is saved yet.</p>'; return; }
-    $("#notice").textContent = j.privacy || ""; $("#tDispute").textContent = j.consent.dispute; $("#tMarketing").textContent = j.consent.marketing; stage(1);
+    $("#notice").textContent = j.privacy || ""; $("#retain").textContent = j.retention || ""; $("#tDispute").textContent = j.consent.dispute; $("#tMarketing").textContent = j.consent.marketing; stage(1);
   }).catch(function () { $("#rc0").innerHTML = '<p class="note">Could not reach NOIR. Try again.</p>'; });
   $("#file").addEventListener("change", function () {
     var f = this.files && this.files[0]; $("#up").disabled = true; $("#pv").hidden = true; if (!f) return;
@@ -27,10 +27,10 @@
   });
   $("#cf").addEventListener("click", function () {
     var b = $("#cf"); b.disabled = true;
-    post({ action: "confirm", id: up.id, key: up.key, fare: $("#nFare").value, tip: $("#nTip").value, total: $("#nTotal").value, consentDispute: $("#cDispute").checked, consentMarketing: $("#cMarketing").checked }).then(function (j) {
+    post({ action: "confirm", id: up.id, key: up.key, fare: $("#nFare").value, tip: $("#nTip").value, total: $("#nTotal").value, weekly: $("#nWeekly").value, consentDispute: $("#cDispute").checked, consentMarketing: $("#cMarketing").checked }).then(function (j) {
       b.disabled = false; if (!j.ok) return msg($("#m2"), "bad", j.error || "Could not save. Try again.");
       var y = j.comparison.you, row = function (k, v) { return v == null ? "" : "<li><b>" + k + "</b><span>$" + Number(v).toFixed(2) + "</span></li>"; };
-      $("#cmp").innerHTML = row("FARE", y.fare) + row("TIP", y.tip) + row("TOTAL YOU PAID", y.total) + (j.comparison.state === "set" ? row("NOIR ESTIMATE", j.comparison.noirEstimate) : "<li><b>NOIR ESTIMATE</b><span>not set yet</span></li>");
+      $("#cmp").innerHTML = row("FARE", y.fare) + row("TIP", y.tip) + row("TOTAL YOU PAID", y.total) + row("YOUR WEEKLY SPEND", y.weekly) + row("A YEAR AT THAT PACE", j.comparison.perYearAtThatPace) + (j.comparison.state === "set" ? row("NOIR, SAME TRIP", j.comparison.noirEstimate) : "");
       $("#cmpNote").textContent = j.comparison.message || ""; stage(3);
     });
   });

@@ -12,7 +12,10 @@ let c = R.validateConfirm({ fare: "$18.40", tip: "3", total: "21.40", consentDis
 ok(c.ok && c.patch.rider_fare === 18.4 && c.patch.rider_tip === 3 && c.patch.rider_total === 21.4 && c.patch.consent_dispute_at && !c.patch.consent_marketing_at, "consents are separate; marketing stays off unless ticked");
 ok(!R.validateConfirm({}, "x").ok && !R.validateConfirm({ total: "abc" }, "x").ok && !R.validateConfirm({ total: "99999" }, "x").ok, "empty or invalid amounts refused");
 // ---- comparison: no invented NOIR price
-const cm = R.compare({ fare: 18.4, tip: 3, total: 21.4 }, null); ok(cm.state === "not_set" && cm.noirEstimate === undefined && /once NOIR pricing is set/.test(cm.message), "no NOIR estimate until Tony supplies the source");
+const cm = R.compare({ fare: 18.4, tip: 3, total: 21.4, weekly: 85 }, null); ok(cm.state === "actuals" && cm.noirEstimate === undefined && cm.perYearAtThatPace === 4420 && cm.you.weekly === 85 && /actually paid/.test(cm.message), "comparison = the passenger's own actuals; no NOIR fare table, no invented NOIR figure");
+ok(R.compare({ total: 20 }, null).perYearAtThatPace === null, "no weekly figure, no yearly projection");
+ok(!R.validateConfirm({ total: "10", weekly: "99999" }, "x").ok && R.validateConfirm({ total: "10", weekly: "85" }, "x").patch.rider_weekly === 85, "weekly spend is the passenger's own optional figure, bounded");
+ok(/while it is needed/.test(R.RETENTION_LINE) && /delete it yourself/.test(R.RETENTION_LINE) && !/\d+ (days|months|years)/.test(R.RETENTION_LINE), "retention: held while needed, no fixed period, self-delete");
 // ---- reconciliation maths, only from entered numbers
 const rec = { rider_fare: 18.4, rider_tip: 3, rider_total: 21.4, confirmed_at: "x" };
 let x = R.reconcile(TRIP, rec, null, [], null); ok(x.status === "waiting_driver_statement" && x.tipDiff === null && x.unresolvedTip === null, "no difference without the driver side");
@@ -42,11 +45,11 @@ const call = async (w, m, body, q) => { const r = await F.handler({ httpMethod: 
   let w = world([]); let r = await call(w, "GET"); ok(r.j.open === false, "closed until Tony publishes the privacy notice");
   r = await call(w, "POST", { action: "upload", trip: TRIP, data: b64 }); ok(r.s === 503 && Object.keys(w.files).length === 0, "closed: nothing saved");
   w = world([{ key: "receipt_privacy", answer: "Tony's privacy notice." }], false); r = await call(w, "GET"); ok(r.j.open === false, "closed while tables are not applied");
-  w = world([{ key: "receipt_privacy", answer: "Tony's privacy notice." }]); r = await call(w, "GET"); ok(r.j.open === true && r.j.privacy === "Tony's privacy notice." && r.j.consent.dispute && r.j.consent.marketing && r.j.consent.dispute !== r.j.consent.marketing, "open with Tony's text only; two different consent lines");
+  w = world([{ key: "receipt_privacy", answer: "Tony's privacy notice." }]); r = await call(w, "GET"); ok(r.j.retention === R.RETENTION_LINE, "passenger sees the retention line"); ok(r.j.open === true && r.j.privacy === "Tony's privacy notice." && r.j.consent.dispute && r.j.consent.marketing && r.j.consent.dispute !== r.j.consent.marketing, "open with Tony's text only; two different consent lines");
   r = await call(w, "POST", { action: "upload", trip: TRIP, data: b64 }); ok(r.s === 200 && r.j.id && r.j.key && r.j.detected === null, "upload ok, nothing guessed from the picture");
   const id = r.j.id, key = r.j.key, path = Object.keys(w.files)[0]; ok(w.files[path].equals(PNG) && w.db.noir_receipts[0].file_sha256 === v.sha && w.db.noir_receipts[0].key_hash !== key, "stored bytes identical; the secret itself is not stored");
   r = await call(w, "POST", { action: "confirm", id: id, key: "0".repeat(32), total: "10" }); ok(r.s === 403, "another phone cannot confirm");
-  r = await call(w, "POST", { action: "confirm", id: id, key: key, fare: "18.40", tip: "3", total: "21.40", consentMarketing: true }); ok(r.s === 200 && r.j.consentMarketing === true && r.j.consentDispute === false && r.j.comparison.state === "not_set", "confirm: marketing yes, dispute no, no invented estimate");
+  r = await call(w, "POST", { action: "confirm", id: id, key: key, fare: "18.40", tip: "3", total: "21.40", consentMarketing: true }); ok(r.s === 200 && r.j.consentMarketing === true && r.j.consentDispute === false && r.j.comparison.state === "actuals", "confirm: marketing yes, dispute no, no invented estimate");
   ok(w.db.noir_receipts[0].consent_marketing_at && !w.db.noir_receipts[0].consent_dispute_at && w.db.noir_receipts[0].rider_total === 21.4, "consents stored separately");
   r = await call(w, "POST", { action: "delete", id: id, key: key }); ok(r.s === 200 && w.db.noir_receipts.length === 0 && Object.keys(w.files).length === 0, "passenger can delete file and row");
   r = await call(w, "POST", { action: "upload", trip: TRIP, data: b64, website: "bot" }); ok(r.j.ok && Object.keys(w.files).length === 0, "honeypot saves nothing");
@@ -58,6 +61,8 @@ const call = async (w, m, body, q) => { const r = await F.handler({ httpMethod: 
   a = await RA.act({ action: "receiptAdjust", trip: TRIP, kind: "tip_adjustment", amount: "-2" }, asb, ad); ok(a.statusCode === 200, "adjustment saved"); a = await RA.act({ action: "receiptAdjust", trip: TRIP, kind: "bogus", amount: 1 }, asb, ad); ok(a.statusCode === 422, "unknown adjustment kind refused");
   a = await RA.act({ action: "receiptShot", trip: TRIP }, asb, ad); ok(JSON.parse(a.body).rider === "https://signed/" + TRIP + "/a.png", "owner gets short-lived private links");
   calls.length = 0; a = await RA.act({ action: "receiptRedacted", trip: TRIP, data: b64 }, asb, ad); ok(a.statusCode === 200 && /redacted_path/.test(JSON.stringify(calls[0][2])) && !/file_path/.test(JSON.stringify(calls[0][2])), "redacted copy is an extra file; the original path is never rewritten");
+  calls.length = 0; a = await RA.act({ action: "receiptEnd", trip: TRIP }, asb, ad); ok(a.statusCode === 200 && calls[0][2].purpose_ended_at, "purpose can be marked ended (deletable)");
+  tab.noir_receipts = [{ trip_token: TRIP, file_path: "p1", redacted_path: "p2" }]; calls.length = 0; a = await RA.act({ action: "receiptPurge" }, asb, ad); ok(JSON.parse(a.body).removed === 1 && calls.some(c => c[1] === "DELETE"), "delete-all-ended removes only on the owner's command, never on a timer");
   ok(await RA.act({ action: "nothing", trip: TRIP }, asb, ad) === null, "non-receipt actions pass through");
   // ---- the three open decisions exist and nothing is invented for them
   ["receipt_pricing_source", "receipt_retention", "receipt_privacy"].forEach(k => ok(N.OPEN_DECISIONS.some(d => d.key === k), "open decision " + k));

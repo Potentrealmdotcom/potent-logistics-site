@@ -11,6 +11,8 @@ const DECISIONS = [      // Tony decides; the structure waits for his answers an
   { key: "receipt_retention", label: "Receipt Check: how long evidence is kept" },
   { key: "receipt_privacy", label: "Receipt Check: the privacy notice text shown before upload" }
 ];
+// Tony's retention ruling (Dec 17): no fixed period. Held while needed, deletable when the purpose ends, and the passenger can delete their own upload at any time.
+const RETENTION_LINE = "NOIR keeps your upload only while it is needed, for example an open dispute or a comparison still in use, and removes it when that ends. You can delete it yourself at any time.";
 const sha256 = (buf) => crypto.createHash("sha256").update(buf).digest("hex");
 const day = (iso) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
 const money = (v) => { if (v == null || v === "") return null; const n = Number(String(v).replace(/[$,\s]/g, "")); return Number.isFinite(n) && n >= 0 && n <= 2000 ? Math.round(n * 100) / 100 : undefined; };
@@ -34,18 +36,20 @@ function newKey() { return crypto.randomBytes(16).toString("hex"); }
 const keyHash = (k) => sha256(Buffer.from(String(k || ""), "utf8"));
 // the passenger's confirmation: three numbers as the screenshot shows them, plus the two SEPARATE consents
 function validateConfirm(b, nowIso) {
-  b = b || {}; const f = money(b.fare), t = money(b.tip), tt = money(b.total);
-  if (f === undefined || t === undefined || tt === undefined) return { ok: false, error: "Check the amounts. Type them as the receipt shows, for example 18.40." };
+  b = b || {}; const f = money(b.fare), t = money(b.tip), tt = money(b.total), wk = money(b.weekly);
+  if (f === undefined || t === undefined || tt === undefined || wk === undefined || (wk != null && wk > 5000)) return { ok: false, error: "Check the amounts. Type them as the receipt shows, for example 18.40." };
   if (f == null && t == null && tt == null) return { ok: false, error: "Type at least the total from your receipt." };
-  const patch = { rider_fare: f, rider_tip: t, rider_total: tt, confirmed_at: nowIso };
+  const patch = { rider_fare: f, rider_tip: t, rider_total: tt, rider_weekly: wk, confirmed_at: nowIso };
   if (b.consentDispute === true) patch.consent_dispute_at = nowIso; if (b.consentMarketing === true) patch.consent_marketing_at = nowIso;
   return { ok: true, patch: patch };
 }
-// What NOIR would charge is NEVER computed here until Tony names the pricing source and it is wired in. Until then the passenger sees only their own numbers.
+// Tony's ruling (Dec 17): the comparison is built from the passenger's OWN actuals (this receipt and the weekly spend they typed). There is no NOIR fare table.
+// A NOIR-side figure is shown only if one is passed in, and the only source ever wired is the same trip's actuals; nothing is estimated or invented here.
 function compare(rider, estimate) {
-  const mine = { fare: rider.fare, tip: rider.tip, total: rider.total };
-  if (estimate == null || !Number.isFinite(+estimate)) return { state: "not_set", you: mine, message: "NOIR's price for this route shows here once NOIR pricing is set. Your receipt numbers are saved as you confirmed them." };
-  const e = r2(+estimate), t = rider.total; return { state: "set", you: mine, noirEstimate: e, difference: t != null ? r2(t - e) : null };
+  const mine = { fare: rider.fare, tip: rider.tip, total: rider.total, weekly: rider.weekly == null ? null : rider.weekly };
+  const out = { state: "actuals", you: mine, perYearAtThatPace: mine.weekly == null ? null : r2(mine.weekly * 52), message: "This is built from what you actually paid. NOIR does not show a made-up price: a person quotes your route." };
+  if (estimate != null && Number.isFinite(+estimate)) { out.noirEstimate = r2(+estimate); out.difference = rider.total != null ? r2(rider.total - out.noirEstimate) : null; out.state = "set"; }
+  return out;
 }
 const sum = (adj, kinds) => r2((adj || []).filter((a) => kinds.indexOf(a.kind) >= 0).reduce((s, a) => s + Number(a.amount), 0));
 // one trip: rider side, driver side, adjustments, the tip survey row for the same trip (if any). Differences are computed ONLY when both sides were actually entered.
@@ -71,8 +75,9 @@ function reconcileAll(receipts, drivers, adjs, surveys) {
     const x = reconcile(k, r, D[k] || null, A[k] || [], sv);
     x.receiptId = r ? r.id : null; x.day = r ? r.shift_day : null; x.uploads = rs.length; x.consentDispute = !!(r && r.consent_dispute_at); x.consentMarketing = !!(r && r.consent_marketing_at);
     x.hasRiderShot = !!r; x.hasDriverShot = !!(D[k] && D[k].shot_path); x.redacted = !!(r && r.redacted_path);
+    x.purposeEnded = !!(r && r.purpose_ended_at); x.weekly = r ? r.rider_weekly : null;
     x.shareable = x.consentDispute && x.redacted;      // only a consented, redacted copy may leave the admin screen
     return x;
   }).sort((a, b) => String(b.day || "").localeCompare(String(a.day || "")));
 }
-module.exports = { TZ, MAX_BYTES, TRIP, MIMES, ADJ_KINDS, DECISIONS, sha256, day, money, sniff, validateUpload, newKey, keyHash, validateConfirm, compare, reconcile, reconcileAll };
+module.exports = { RETENTION_LINE, TZ, MAX_BYTES, TRIP, MIMES, ADJ_KINDS, DECISIONS, sha256, day, money, sniff, validateUpload, newKey, keyHash, validateConfirm, compare, reconcile, reconcileAll };

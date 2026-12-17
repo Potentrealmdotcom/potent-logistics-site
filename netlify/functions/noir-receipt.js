@@ -23,7 +23,7 @@ const CONSENT = {
 exports.handler = async function (event, ctx, deps) {
   deps = deps || {}; const sb = deps.sb || B.sb, now = deps.now || new Date().toISOString(), put = deps.put || putObject, del = deps.del || delObject;
   const st = await settings(sb), up = await tablesUp(sb), open = !!(up && st.receipt_privacy);
-  if (event.httpMethod === "GET") return B.J(200, { ok: true, open: open, privacy: st.receipt_privacy || null, consent: CONSENT, retention: st.receipt_retention || null, maxMb: 4, note: open ? null : "Receipt Check opens soon." });
+  if (event.httpMethod === "GET") return B.J(200, { ok: true, open: open, privacy: st.receipt_privacy || null, consent: CONSENT, retention: R.RETENTION_LINE, maxMb: 4, note: open ? null : "Receipt Check opens soon." });
   if (event.httpMethod !== "POST") return B.J(405, { ok: false });
   const ip = String((event.headers || {})["x-nf-client-connection-ip"] || (event.headers || {})["x-forwarded-for"] || "x").split(",")[0].trim();
   if (!deps.noLimit && limited(ip)) return B.J(429, { ok: false, error: "Slow down a moment and try again." });
@@ -45,7 +45,7 @@ exports.handler = async function (event, ctx, deps) {
   if (b.action === "confirm") {
     const v = R.validateConfirm(b, now); if (!v.ok) return B.J(422, { ok: false, error: v.error });
     const u = await sb("noir_receipts?id=eq." + id, { method: "PATCH", prefer: "return=minimal", body: v.patch }); if (!u.ok) return B.J(503, { ok: false, error: "Could not save. Try again." });
-    return B.J(200, { ok: true, comparison: R.compare({ fare: v.patch.rider_fare, tip: v.patch.rider_tip, total: v.patch.rider_total }, null), consentDispute: !!v.patch.consent_dispute_at, consentMarketing: !!v.patch.consent_marketing_at });
+    return B.J(200, { ok: true, comparison: R.compare({ fare: v.patch.rider_fare, tip: v.patch.rider_tip, total: v.patch.rider_total, weekly: v.patch.rider_weekly }, null), consentDispute: !!v.patch.consent_dispute_at, consentMarketing: !!v.patch.consent_marketing_at });
   }
   if (b.action === "delete") {
     await del(row.file_path); if (row.redacted_path) await del(row.redacted_path);

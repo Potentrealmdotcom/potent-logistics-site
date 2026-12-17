@@ -16,10 +16,12 @@ create table if not exists noir_receipts (
   rider_fare numeric(9,2) check (rider_fare is null or (rider_fare >= 0 and rider_fare <= 2000)),
   rider_tip numeric(9,2) check (rider_tip is null or (rider_tip >= 0 and rider_tip <= 2000)),
   rider_total numeric(9,2) check (rider_total is null or (rider_total >= 0 and rider_total <= 2000)),
+  rider_weekly numeric(9,2) check (rider_weekly is null or (rider_weekly >= 0 and rider_weekly <= 5000)),   -- what the passenger says they spend on rides in a typical week (their own figure, optional)
   detected jsonb,                                -- machine-read suggestions, only if a reader is ever approved; null until then. Never shown as fact.
   confirmed_at timestamptz,                      -- the passenger confirmed the three numbers
   consent_dispute_at timestamptz,                -- may be kept and used as dispute evidence
   consent_marketing_at timestamptz,              -- may be used (numbers only, no personal details) in marketing
+  purpose_ended_at timestamptz,                  -- retention (Tony, Dec 17): kept while needed (open dispute / active comparison); once the purpose ends this is set and the evidence may be deleted
   redacted_path text, redacted_at timestamptz    -- a separate copy with personal details covered; only this copy may ever be shared
 );
 create index if not exists noir_receipts_trip on noir_receipts (trip_token);
