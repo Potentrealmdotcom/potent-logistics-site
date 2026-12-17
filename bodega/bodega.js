@@ -511,7 +511,7 @@
       stage.innerHTML = '<div class="empty-state">Loading 3D…</div>';
       loadModelViewer().then(function () {
         if (state.viewer.mode !== "3d") return;
-        stage.innerHTML = '<model-viewer src="models/' + esc(encodeURIComponent(p.handle)) + '.glb" camera-controls auto-rotate alt="' + esc(p.title) + '"></model-viewer>';
+        stage.innerHTML = '<model-viewer src="models/' + esc(encodeURIComponent(p.handle)) + '.glb" camera-controls auto-rotate ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor" alt="' + esc(p.title) + '"><button slot="ar-button" class="arbtn" style="position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:10px 14px;background:#FFFF00;color:#000;border:0;font:700 11px ui-monospace,monospace;letter-spacing:.2em;cursor:pointer">SEE IT IN YOUR SPACE</button></model-viewer>';
       }).catch(function () {
         stage.innerHTML = '<div class="empty-state">3D unavailable for this piece.</div>';
       });

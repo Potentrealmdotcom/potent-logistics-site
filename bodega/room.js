@@ -145,7 +145,7 @@
   }
   function place(v, b, live) {
     v.style.display = "block"; v.style.left = b.x0 + "px"; v.style.top = b.y0 + "px"; v.style.width = Math.max(10, b.x1 - b.x0) + "px"; v.style.height = Math.max(10, b.y1 - b.y0) + "px";
-    if (live) { v.setAttribute("camera-controls", ""); v.setAttribute("auto-rotate", ""); v.style.pointerEvents = "auto"; } else { v.removeAttribute("camera-controls"); v.removeAttribute("auto-rotate"); v.style.pointerEvents = "none"; }
+    if (live) { v.setAttribute("camera-controls", ""); v.setAttribute("auto-rotate", ""); v.setAttribute("ar", ""); v.setAttribute("ar-modes", "webxr scene-viewer quick-look"); v.setAttribute("ar-scale", "fixed"); v.setAttribute("ar-placement", "floor"); if (!v.querySelector(".arbtn")) { var ab = document.createElement("button"); ab.slot = "ar-button"; ab.className = "arbtn"; ab.textContent = "SEE IT IN YOUR SPACE"; ab.style.cssText = "position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:10px 14px;background:#FFFF00;color:#000;border:0;font:700 11px ui-monospace,monospace;letter-spacing:.2em;pointer-events:auto;cursor:pointer"; v.appendChild(ab); } v.style.pointerEvents = "auto"; } else { v.removeAttribute("camera-controls"); v.removeAttribute("ar"); v.removeAttribute("auto-rotate"); v.style.pointerEvents = "none"; }
   }
   function loadModels() {
     fetch("models/index.json").then(function (r) { return r.ok ? r.json() : { handles: [] }; }).then(function (j) {
