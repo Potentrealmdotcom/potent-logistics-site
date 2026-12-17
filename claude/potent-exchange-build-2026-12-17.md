@@ -1,0 +1,15 @@
+# POTENT EXCHANGE: build record (Tony's ruling, Dec 17, 2026)
+
+**Ruling:** build it now. Apple's App Store is the structure (Today front, categories, search, charts, a real page per app). The feel is ƏLEVATE (the living glowing web from docs/references/elevate-feel-zero-brain-wall.jpg) in black / #FFFF00 / white only. Tony's line on THE LIST: "Tony's own app store inside the World — set up like Apple's App Store (browse, categories, search, app pages, featured) but with the ƏLEVATE feel. All finished apps go in NOW; the rest get added as they finish." Logo/store icon: the Jester's head, a pixel-exact crop of his own art (exchange/img/jester-head.png).
+
+**Where it lives:** `/exchange/` (index.html, exchange.css, exchange.js). Opened from an owner-only EXCHANGE button in the World Room, under THE LIST button. Catalog served by the owner-gated function `netlify/functions/exchange.js`; catalog file `netlify/functions/lib/exchange-apps.json`. Owner pass only for now; no app content in the page files. Not a 9th World door: it opens inside the Room like THE LIST. Commits c225296 (build), 1cfca33 (logo), this commit (three more listings + docs in tree).
+
+**Standing rule, built in:** an app shows only while its THE LIST item is DONE. Name, tagline and record line are read from THE LIST itself. The Exchange requires the very same `netlify/functions/lib/the-list.json` the board uses (tests/exchange.test.js asserts it), so a re-seed of the board reaches the Exchange with no separate step. To add an app: add its entry to exchange-apps.json (listId, glyph, category, open link) and flip its bar to DONE.
+
+**Stocked (20 listings, all DONE on THE LIST):** POTENT OS (B1) · POTENT Loadboard (B2) · POTENT VOICE Control Center (B4) · Aemnireach / OmniReach (B39) · Griffin (B5, featured) · LIFE OS (B10) · POTENT PLAYER OS (B22) · POTENT MUSIC incl. the Music room (B17) · POTENT Beats (B18) · Beat Man (B19) · POTENT Studio (B20) · POTENT LIVE 360° (B21) · LEGIT incl. its World room (B9) · NOIR Passenger Mode (B7) · CCML room (A11) · Playbook Regular/Deluxe PDFs (C3) · POTENT Wallet / POTENT Coins (A14) · Bodega Secret Room (A5) · Bodega Try-On (A6) · Master Sales Book + Closers Playbook (C4, listed, not openable: runs inside ƏLEVATE).
+
+**Left off (DONE on THE LIST but not finished apps):** the Keepers (now WAITING ON TONY on the phone list); Tony's own Spaces D1–D15 (private tools); his book outline (C7, private); every back-end piece (P3-xx). The first cut left off Wallet, Secret Room and Try-On without saying so; added Dec 17 on Quill's verification.
+
+**Open items:** (1) Screenshots: none yet; the sandbox can't render the live apps with data. The page shows an honest placeholder. (2) App icons are monogram tiles; real icons need Chat. (3) Charts = newest first (no usage data). (4) App names carry "POTENT" as on THE LIST; the Exchange's own header does not. (5) Flat page: the 3D gate applies. (6) Aemnireach is flagged on THE LIST as the wrong product; listed because Tony named it. (7) Owner-only until Tony says members may see it.
+
+Test: `tests/exchange.test.js` (18 checks).

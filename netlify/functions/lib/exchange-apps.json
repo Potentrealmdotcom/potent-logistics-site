@@ -1,6 +1,6 @@
 {
   "note": "POTENT EXCHANGE catalog (Tony's ruling, Dec 17). An app is shown ONLY while its THE LIST item (listId) is DONE: flip the item on THE LIST and the Exchange adds or removes it. Name, tagline and the record line are read from THE LIST at serve time, so the Exchange never says more than the locked list does.",
-  "categories": ["Business & Trucking", "AI & Assistants", "Music & Creators", "Dating & People", "Rides", "Learn & Books"],
+  "categories": ["Business & Trucking", "AI & Assistants", "Music & Creators", "Dating & People", "Rides", "Learn & Books", "Shopping & Money"],
   "featured": "B5",
   "apps": [
     { "listId": "B1",  "glyph": "OS",  "category": "Business & Trucking", "open": { "url": "/os.html", "label": "OPEN" } },
@@ -19,6 +19,9 @@
     { "listId": "B7",  "glyph": "NO",  "category": "Rides", "open": { "url": "/noir/cabin.html", "label": "OPEN" }, "note": "The in-car tablet face. Built to run in the car." },
     { "listId": "A11", "glyph": "CC",  "category": "Learn & Books", "open": { "url": "/ccml/", "label": "OPEN" } },
     { "listId": "C3",  "glyph": "PB",  "category": "Learn & Books", "open": { "url": "/playbook/", "label": "OPEN" } },
+    { "listId": "A14", "glyph": "WL",  "category": "Shopping & Money", "open": { "url": "/os.html#wallet", "label": "OPEN" } },
+    { "listId": "A5",  "glyph": "SR",  "category": "Shopping & Money", "open": { "url": "/bodega/vault.html", "label": "OPEN" }, "note": "Gated: $50 spent in the Bodega, or the owner pass." },
+    { "listId": "A6",  "glyph": "TO",  "category": "Shopping & Money", "open": { "url": "/bodega/", "label": "OPEN BODEGA" }, "note": "Try-on lives inside the Bodega." },
     { "listId": "C4",  "glyph": "MS",  "category": "Learn & Books", "open": { "url": null, "label": "INSIDE ƏLEVATE" }, "note": "The sales framework that runs inside ƏLEVATE. It is not a page you open." }
   ]
 }

@@ -8,16 +8,19 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; con
   const get = t => F.handler({ httpMethod: "GET", headers: t ? { authorization: "Bearer " + t } : {} });
   ok((await get()).statusCode === 403 && (await get(prev)).statusCode === 403 && (await get("x")).statusCode === 403, "owner pass only");
   const r = await get(owner), j = JSON.parse(r.body); ok(r.statusCode === 200 && j.ok, "owner served");
-  const want = ["B1", "B2", "B4", "B5", "B7", "B9", "B10", "B17", "B18", "B19", "B20", "B21", "B22", "B39", "A11", "C3", "C4"];
-  ok(j.apps.length === 17 && want.every(id => j.apps.some(a => a.id === id)), "stocked with the 17 DONE apps");
+  const want = ["B1", "B2", "B4", "B5", "B7", "B9", "B10", "B17", "B18", "B19", "B20", "B21", "B22", "B39", "A11", "C3", "C4", "A14", "A5", "A6"];
+  ok(j.apps.length === 20 && want.every(id => j.apps.some(a => a.id === id)), "stocked with the 20 DONE apps");
   ok(j.apps.every(a => a.name && a.tagline && a.glyph && j.categories.includes(a.category)), "every app: name, tagline, glyph, category");
   ok(C.apps.every(a => L.items.find(i => i.id === a.listId)), "every catalog entry is on THE LIST");
   ok(j.featured === "B5", "featured Griffin");
   // standing rule: status drives presence
   const items = JSON.parse(JSON.stringify(L.items)); items.find(i => i.id === "B20").status = "BEING BUILT";
-  ok(!F.catalog(items).apps.some(a => a.id === "B20") && F.catalog(items).apps.length === 16, "not DONE -> not listed");
+  ok(!F.catalog(items).apps.some(a => a.id === "B20") && F.catalog(items).apps.length === 19, "not DONE -> not listed");
   ok(L.items.find(i => i.id === "A17").status === "BEING BUILT", "Exchange itself is BEING BUILT");
   ok(!j.apps.some(a => a.id === "A17"), "Exchange is not an app inside itself");
+  // one source: the Exchange reads the very same the-list.json the board does, so a re-seed reaches it with no extra step
+  ok(JSON.stringify(F.catalog().apps) === JSON.stringify(j.apps) && require("../netlify/functions/lib/the-list.json") === L, "Exchange and board read one the-list.json");
+  ok(/app store inside the World/.test(L.items.find(i => i.id === "A17").plain), "A17 carries Tony's Dec 17 ruling text");
   // surface hygiene
   const html = rd("exchange/index.html"), js = rd("exchange/exchange.js"), css = rd("exchange/exchange.css");
   ok(!/POTENT OS|Loadboard|Beat Man|Playbook|LEGIT/.test(html + js), "no app content shipped in page files");
