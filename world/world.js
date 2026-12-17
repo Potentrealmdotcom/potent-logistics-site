@@ -136,7 +136,7 @@
     b.addEventListener("click", function () { goInside("/world/list.html"); }); $("#room").appendChild(b);
   }
   function exchangeButton() {
-    if ($("#exBtn")) return; var b = document.createElement("button"); b.id = "exBtn"; b.type = "button"; b.setAttribute("aria-label", "Open the Exchange"); b.textContent = "EXCHANGE";
+    if ($("#exBtn")) return; var b = document.createElement("button"); b.id = "exBtn"; b.type = "button"; b.setAttribute("aria-label", "Open the Exchange"); b.innerHTML = '<img src="/exchange/img/jester-head-64.png" alt="" width="18" height="18" style="vertical-align:-4px;margin-right:7px;border-radius:5px">EXCHANGE';
     b.addEventListener("click", function () { goInside("/exchange/"); }); $("#room").appendChild(b);
   }
   function startWall(s) {

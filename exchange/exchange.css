@@ -6,6 +6,7 @@
 .hud.tl{left:10px;top:10px;border-width:2px 0 0 2px}.hud.tr{right:10px;top:10px;border-width:2px 2px 0 0}.hud.bl{left:10px;bottom:74px;border-width:0 0 2px 2px}.hud.br{right:10px;bottom:74px;border-width:0 2px 2px 0}
 #app{position:relative;z-index:2;max-width:880px;margin:0 auto;padding:18px 16px 120px}
 .top{text-align:center}.eye{width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 0 14px rgba(255,255,0,.6))}
+.logo{width:84px;height:84px;border-radius:22.5%;object-fit:cover;background:#fff;box-shadow:0 0 0 2px var(--y),0 0 30px rgba(255,255,0,.55),0 10px 26px rgba(0,0,0,.6)}
 .brand{font:700 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.22em;color:var(--y);margin-top:2px}
 h1{margin:4px 0 14px;font-size:clamp(26px,7vw,40px);letter-spacing:.34em;color:var(--y);text-shadow:0 0 24px rgba(255,255,0,.45)}
 .mono{font:700 10.5px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em;color:var(--y);text-transform:uppercase}

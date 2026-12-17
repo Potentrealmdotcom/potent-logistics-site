@@ -26,5 +26,10 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; con
   const hex = (css.match(/#[0-9a-fA-F]{3,6}\b/g) || []).map(x => x.toLowerCase()); const allowed = ["#ffff00", "#000", "#fff", "#ffff66", "#b8b800", "#050505", "#000000", "#080808", "#060606", "#0a0a0a", "#ffffff"];
   ok(hex.every(x => allowed.includes(x)), "palette: only black / yellow / white (+ shades of them) " + hex.filter(x => !allowed.includes(x)));
   ok(/exBtn/.test(rd("world/world.js")) && /\/exchange\//.test(rd("world/world.js")), "owner door in the Room");
+  // the Jester's head is the logo: a straight crop of Tony's own art, nothing redrawn
+  const { execFileSync } = require("child_process");
+  const px = execFileSync("python3", ["-c", "from PIL import Image,ImageChops;a=Image.open('bodega/media/gallery/the-jester.jpg').convert('RGB').crop((435,45,835,445));b=Image.open('exchange/img/jester-head.png').convert('RGB');print(b.size==(400,400) and ImageChops.difference(a,b).getbbox() is None)"], { cwd: path.join(__dirname, "..") }).toString().trim();
+  ok(px === "True", "logo = pixel-exact crop of the-jester.jpg (no redraw, no recolor)");
+  ok(/jester-head\.png/.test(html) && /apple-touch-icon/.test(html) && /rel="icon"/.test(html), "logo + favicon + touch icon wired");
   console.log(pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);
 })();
