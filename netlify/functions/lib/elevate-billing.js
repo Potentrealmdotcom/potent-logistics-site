@@ -55,6 +55,23 @@ async function standing(k, now) {
     included_minutes: INCLUDED_S / 60, included_left_s: b.inc_left, credits_left_s: b.cred_left, total_left_s: b.comped ? null : left,
     can_use: b.comped || left > 0, can_sign_in: b.comped || b.subscribed || b.cred_left > 0 };
 }
+// Low-minutes reminder: the person is warned in the app before they run dry. Threshold is a setting (ELEVATE_LOW_MINUTES, default 10), never a hidden rule.
+function lowThreshold() { const n = Number(process.env.ELEVATE_LOW_MINUTES); return n >= 1 && n <= 600 ? Math.floor(n) : 10; }
+function lowMinutes(st) {
+  const th = lowThreshold(); if (!st || st.comped || st.total_left_s == null) return { low: false, threshold_minutes: th };
+  const left = Math.floor(st.total_left_s / 60), subscribed = !!st.subscribed;
+  const low = left <= th && (subscribed || left > 0 || st.credits_left_s > 0);
+  return { low: low, left_minutes: left, threshold_minutes: th, out: left <= 0, message: !low ? "" : left <= 0 ? "You are out of voice minutes. Add minutes to keep talking." : "You have " + left + " voice minute" + (left === 1 ? "" : "s") + " left. Add minutes any time." };
+}
+// Per-person cost report (owner only). Minutes are facts from the usage log. Cost is shown ONLY if the owner has set a real per-minute cost (ELEVATE_COST_PER_MIN_CENTS); it is never guessed.
+async function costReport(now) {
+  now = now || Date.now(); const ms = monthStart(now), r = await E.sb("elevate_usage?state=eq.closed&order=started_at.desc&limit=5000");
+  if (!r || !r.ok) return { ok: false };
+  const per = Number(process.env.ELEVATE_COST_PER_MIN_CENTS), costSet = per > 0, by = {};
+  rows(r).forEach(function (u) { const k = lower(u.owner_key), o = by[k] || (by[k] = { owner: k, calls: 0, month_s: 0, total_s: 0, included_s: 0, credit_s: 0 }); const s = Number(u.seconds) || 0; o.calls++; o.total_s += s; o.included_s += Number(u.from_included) || 0; o.credit_s += Number(u.from_credit) || 0; if (Date.parse(u.started_at) >= ms) o.month_s += s; });
+  const list = Object.keys(by).map(function (k) { const o = by[k]; return { owner: o.owner, calls: o.calls, month_minutes: Math.ceil(o.month_s / 60), total_minutes: Math.ceil(o.total_s / 60), from_plan_minutes: Math.ceil(o.included_s / 60), from_credit_minutes: Math.ceil(o.credit_s / 60), month_cost_cents: costSet ? Math.round(Math.ceil(o.month_s / 60) * per) : null }; }).sort(function (a, b) { return b.month_minutes - a.month_minutes; });
+  return { ok: true, cost_per_minute_cents: costSet ? per : null, cost_note: costSet ? "" : "Real cost per minute is not set (ELEVATE_COST_PER_MIN_CENTS). Minutes are exact; cost is blank until it is.", people: list, total_month_minutes: list.reduce(function (t, x) { return t + x.month_minutes; }, 0) };
+}
 async function canSignIn(email) { return (await standing(email)).can_sign_in; }
 
 // Voice session: reserve before the key is minted.
@@ -158,4 +175,4 @@ async function onDispute(d, closed) {
   if (d.status !== "won") return { skipped: true };
   const r2 = await E.sb("elevate_credits?payment_intent=eq." + q(d.payment_intent) + "&status=eq.disputed", { method: "PATCH", body: { status: "paid" } }); return { ok: r2.ok };
 }
-module.exports = { PRICE_CENTS, INCLUDED_S, MAX_CALL_S, PACKS, CREDIT_MONTHS, isOwner, account, subscribed, standing, canSignIn, start, ping, end, recordPhone, addCredit, setAccount, checkout, portal, applySub, onCheckout, onRefund, onDispute, balances };
+module.exports = { lowMinutes, lowThreshold, costReport, PRICE_CENTS, INCLUDED_S, MAX_CALL_S, PACKS, CREDIT_MONTHS, isOwner, account, subscribed, standing, canSignIn, start, ping, end, recordPhone, addCredit, setAccount, checkout, portal, applySub, onCheckout, onRefund, onDispute, balances };

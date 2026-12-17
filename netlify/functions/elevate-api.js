@@ -99,7 +99,7 @@ exports.handler = async function (event) {
     if (a === "billing") {
       const st = await Bill.standing(k);
       return J(200, { ok: true, plan: { price_cents: Bill.PRICE_CENTS, included_minutes: Bill.INCLUDED_S / 60 }, packs: Object.keys(Bill.PACKS).map(function (c) { return { cents: Number(c), minutes: Bill.PACKS[c] / 60 }; }),
-        owner: Bill.isOwner(k), comped: st.comped, subscribed: st.subscribed, sub_status: st.sub_status, period_end: st.period_end, included_left_minutes: Math.floor(st.included_left_s / 60), credit_left_minutes: Math.floor(st.credits_left_s / 60), unlimited: st.comped });
+        owner: Bill.isOwner(k), comped: st.comped, subscribed: st.subscribed, sub_status: st.sub_status, period_end: st.period_end, included_left_minutes: Math.floor(st.included_left_s / 60), credit_left_minutes: Math.floor(st.credits_left_s / 60), unlimited: st.comped, low: Bill.lowMinutes(st) });
     }
     if (a === "portal") { const c = await Bill.portal(k); return J(c.status, c); }
     if (a === "buy") { const c = await Bill.checkout(k, String(b.what || "")); return J(c.status, c); }
@@ -118,6 +118,7 @@ exports.handler = async function (event) {
         Object.keys(mins).forEach(function (k2) { if (!seen[k2]) out.push({ owner_key: k2, mode: "free", sub_status: null, free_minutes: mins[k2] }); });
         return J(200, { ok: true, accounts: out });
       }
+      if (a === "o_cost_report") { const c = await Bill.costReport(); return c.ok ? J(200, c) : J(502, { ok: false, error: "Could not load the report." }); }
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return J(400, { ok: false, error: "Enter an email." });
       if (a === "o_account_set") { if (["free", "comped"].indexOf(b.mode) < 0) return J(400, { ok: false, error: "Mode is free or comped." }); const sa = await Bill.setAccount(em, { mode: b.mode }); return sa.ok ? J(200, { ok: true }) : J(500, { ok: false, error: "Could not save that. Nothing changed." }); }
       if (a === "o_credit_grant") { const min = Math.floor(Number(b.minutes)); if (!(min >= 1 && min <= 600)) return J(400, { ok: false, error: "1 to 600 minutes." }); const r = await Bill.addCredit(em, min * 60, "grant:" + Date.now() + ":" + Math.random().toString(36).slice(2, 8), "grant"); if (r.ok) await E.sb("elevate_accounts?on_conflict=owner_key", { method: "POST", prefer: "resolution=ignore-duplicates,return=minimal", body: { owner_key: em } }); return r.ok ? J(200, { ok: true }) : J(500, { ok: false, error: "Could not save that. Nothing changed." }); }
