@@ -139,13 +139,18 @@
     if ($("#exBtn")) return; var b = document.createElement("button"); b.id = "exBtn"; b.type = "button"; b.setAttribute("aria-label", "Open the Exchange"); b.innerHTML = '<img src="/exchange/img/jester-head-64.png" alt="" width="18" height="18" style="vertical-align:-4px;margin-right:7px;border-radius:5px">EXCHANGE';
     b.addEventListener("click", function () { goInside("/exchange/"); }); $("#room").appendChild(b);
   }
+  function membersButton(owner) {
+    if ($("#memBtn")) return; var b = document.createElement("button"); b.id = "memBtn"; b.type = "button"; b.setAttribute("aria-label", "Open the members"); b.textContent = "MEMBERS";
+    if (owner) b.style.top = "calc(max(14px,env(safe-area-inset-top)) + 124px)";
+    b.addEventListener("click", function () { goInside("/world/members.html"); }); $("#room").appendChild(b);
+  }
   function startWall(s) {
     if (s.tier !== "owner" || !s.pass) return;
     listButton(); exchangeButton(); nexusButton(); wall.tok = s.pass; listLoad(s.pass); $("#wall").hidden = false; wallPoll(); wall.timer = setInterval(wallPoll, 60000); requestAnimationFrame(wallFrame);
   }
 
   function openRoom(s) {
-    startWall(s);
+    startWall(s); membersButton(s.tier === "owner");
     $("#keyCard").textContent = s.tier === "owner" ? "PLATINUM KEY" : (s.tier === "preview" ? "AEGIS KEY " + (s.key || "000/333") + " · PREVIEW" : "AEGIS KEY" + (s.key ? " " + s.key : ""));
     door.classList.add("flare");
     setTimeout(function () { door.classList.add("open"); $("#room").hidden = false; build(); }, 450);
