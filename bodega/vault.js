@@ -47,7 +47,7 @@
     // behind the machine: the way through, lit warm, revealed as the two doors slide apart
     var sl = open * mw * .5, dw = mw / 2;
     g.save(); rr(mx, my, mw, mh, 20); g.clip();
-    var warm = g.createLinearGradient(0, my, 0, my + mh); warm.addColorStop(0, "#3a2c12"); warm.addColorStop(1, "#c9a24a"); g.fillStyle = warm; g.fillRect(mx, my, mw, mh);
+    var warm = g.createLinearGradient(0, my, 0, my + mh); warm.addColorStop(0, "#3a2c12"); warm.addColorStop(1, "#FFFF00"); g.fillStyle = warm; g.fillRect(mx, my, mw, mh);
     g.restore();
     // glossy body
     var body = g.createLinearGradient(mx, 0, mx + mw, 0); body.addColorStop(0, "#0b0b0b"); body.addColorStop(.2, "#26231d"); body.addColorStop(.5, "#0d0c0a"); body.addColorStop(.8, "#26231d"); body.addColorStop(1, "#0b0b0b");
@@ -59,18 +59,18 @@
     // glass window with the real stock (both halves share one window; it parts with the doors)
     var gx = mx + mw * .08, gy = my + mh * .09, gw = mw * .84, gh = mh * .58, cols = 2, rows = 4, tw = gw / cols, th = gh / rows;
     g.save(); g.beginPath(); g.rect(mx - sl, my, dw, mh); g.rect(mx + mw - dw + sl, my, dw, mh); g.clip();
-    g.fillStyle = "rgba(255,244,214,.06)"; rr(gx, gy, gw, gh, 12); g.fill(); g.strokeStyle = "rgba(201,162,74,.7)"; g.lineWidth = 1.5; rr(gx, gy, gw, gh, 12); g.stroke();
+    g.fillStyle = "rgba(255,244,214,.06)"; rr(gx, gy, gw, gh, 12); g.fill(); g.strokeStyle = "rgba(255,255,0,.7)"; g.lineWidth = 1.5; rr(gx, gy, gw, gh, 12); g.stroke();
     STOCK.forEach(function (s, i) { var c = i % cols, r = (i / cols) | 0, x = gx + c * tw, y = gy + r * th; g.strokeStyle = "rgba(244,240,230,.15)"; g.strokeRect(x + 6, y + 6, tw - 12, th - 12);
       g.fillStyle = "#f4f0e6"; g.textAlign = "center"; g.font = "700 " + Math.max(10, mw * .03) + "px Helvetica,Arial"; g.fillText(s.n, x + tw / 2, y + th * .46);
-      g.fillStyle = "#c9a24a"; g.font = "600 " + Math.max(9, mw * .026) + "px Helvetica,Arial"; g.fillText((s.d + (s.d && s.p ? " · " : "") + s.p) || " ", x + tw / 2, y + th * .72); });
+      g.fillStyle = "#FFFF00"; g.font = "600 " + Math.max(9, mw * .026) + "px Helvetica,Arial"; g.fillText((s.d + (s.d && s.p ? " · " : "") + s.p) || " ", x + tw / 2, y + th * .72); });
     g.restore();
     // slot + coin plate
-    g.fillStyle = "#050505"; rr(mx + mw * .14, my + mh * .72, mw * .72, mh * .09, 8); g.fill(); g.fillStyle = "#c9a24a"; g.font = "700 " + Math.max(10, mw * .028) + "px Helvetica,Arial"; g.textAlign = "center";
+    g.fillStyle = "#050505"; rr(mx + mw * .14, my + mh * .72, mw * .72, mh * .09, 8); g.fill(); g.fillStyle = "#FFFF00"; g.font = "700 " + Math.max(10, mw * .028) + "px Helvetica,Arial"; g.textAlign = "center";
     g.fillText("WALLET COINS · SPEND $50 OR MORE", mx + mw / 2, my + mh * .775);
     g.restore();
     // rim light that travels slowly down the glass
     var rim = (T * .12) % 1; g.save(); rr(mx, my, mw, mh, 20); g.clip(); var lg = g.createLinearGradient(mx, my + rim * mh - 60, mx + mw, my + rim * mh + 60); lg.addColorStop(0, "rgba(255,255,255,0)"); lg.addColorStop(.5, "rgba(255,255,255," + (reduce ? 0 : .07) + ")"); lg.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = lg; g.fillRect(mx, my, mw, mh); g.restore();
-    g.strokeStyle = "rgba(201,162,74,.55)"; g.lineWidth = 2; rr(mx, my, mw, mh, 20); g.stroke();
+    g.strokeStyle = "rgba(255,255,0,.55)"; g.lineWidth = 2; rr(mx, my, mw, mh, 20); g.stroke();
     hits = [{ k: "machine", x0: mx, y0: my, x1: mx + mw, y1: my + mh }];
   }
 
@@ -83,7 +83,7 @@
     function wy(Y, a2) { return cy - F * (Y - CAMH) / (R * Math.cos(a2)); }
     var fl = g.createLinearGradient(0, cy, 0, H); fl.addColorStop(0, "#1b1710"); fl.addColorStop(1, "#050403"); g.fillStyle = fl; g.fillRect(0, cy, W, H - cy);
     // curved floor line and ceiling line
-    [[0, "#c9a24a"], [3.2, "#6b5a2c"]].forEach(function (l) { g.beginPath(); for (i = 0; i <= N; i++) { var a2 = -1.15 + 2.3 * i / N, x = W / 2 + F * Math.tan(a2), y = wy(l[0], a2); if (i) g.lineTo(x, y); else g.moveTo(x, y); } g.strokeStyle = l[1]; g.lineWidth = 2; g.stroke(); });
+    [[0, "#FFFF00"], [3.2, "#8a8a00"]].forEach(function (l) { g.beginPath(); for (i = 0; i <= N; i++) { var a2 = -1.15 + 2.3 * i / N, x = W / 2 + F * Math.tan(a2), y = wy(l[0], a2); if (i) g.lineTo(x, y); else g.moveTo(x, y); } g.strokeStyle = l[1]; g.lineWidth = 2; g.stroke(); });
     hits = [];
     ex.forEach(function (e, k) {
       var c = (k - (n - 1) / 2) * span - (walk - .5) * span * (n - 1), hw = .55 / R, strips = 14, j, any = false, xs = [];
@@ -92,14 +92,14 @@
       for (j = 0; j < strips; j++) { var s0 = xs[j], s1 = xs[j + 1], sw = s1.x - s0.x + .6;
         if (e.ok) { try { g.drawImage(e.im, e.im.naturalWidth * j / strips, 0, e.im.naturalWidth / strips, e.im.naturalHeight, s0.x, s0.t, sw, s0.b - s0.t); any = true; } catch (er) { } } else { g.fillStyle = "#1c1912"; g.fillRect(s0.x, s0.t, sw, s0.b - s0.t); } }
       var mid = xs[strips >> 1]; if (!any) { g.fillStyle = "#9c957f"; g.font = "600 12px Helvetica,Arial"; g.textAlign = "center"; g.fillText(e.err ? "photo unavailable" : "loading photo", mid.x, (mid.t + mid.b) / 2); }
-      g.strokeStyle = "rgba(201,162,74,.7)"; g.lineWidth = 1.5; g.strokeRect(xs[0].x, Math.min(xs[0].t, xs[strips].t), xs[strips].x - xs[0].x, Math.max(xs[0].b, xs[strips].b) - Math.min(xs[0].t, xs[strips].t));
+      g.strokeStyle = "rgba(255,255,0,.7)"; g.lineWidth = 1.5; g.strokeRect(xs[0].x, Math.min(xs[0].t, xs[strips].t), xs[strips].x - xs[0].x, Math.max(xs[0].b, xs[strips].b) - Math.min(xs[0].t, xs[strips].t));
       g.fillStyle = "#f4f0e6"; g.font = "700 11px Helvetica,Arial"; g.textAlign = "center"; g.fillText(e.title.length > 26 ? e.title.slice(0, 25) + "…" : e.title, mid.x, mid.b + 18);
       hits.push({ k: "item", i: k, x0: xs[0].x, x1: xs[strips].x, y0: Math.min(xs[0].t, xs[strips].t), y1: Math.max(xs[0].b, xs[strips].b), near: Math.abs(c) < .09 });
     });
     // the walker (the Jester), seen from behind-and-below, at the bottom centre of the view
     var wh = H * .3, wx = W / 2, wyb = H * .94, bob = reduce || Math.abs(vel) < .02 ? 0 : Math.sin(T * 9) * 4;
     if (jester.ok) { var sc = wh / ji.naturalHeight; g.drawImage(ji, wx - ji.naturalWidth * sc / 2, wyb - wh + bob, ji.naturalWidth * sc, wh); }
-    else { g.strokeStyle = "rgba(201,162,74,.8)"; g.setLineDash([6, 5]); g.strokeRect(wx - wh * .22, wyb - wh + bob, wh * .44, wh); g.setLineDash([]); g.fillStyle = "#c9a24a"; g.font = "700 11px Helvetica,Arial"; g.textAlign = "center"; g.fillText("THE JESTER", wx, wyb - wh / 2 + bob); g.fillStyle = "#9c957f"; g.font = "600 10px Helvetica,Arial"; g.fillText("art owed", wx, wyb - wh / 2 + 16 + bob); }
+    else { g.strokeStyle = "rgba(255,255,0,.8)"; g.setLineDash([6, 5]); g.strokeRect(wx - wh * .22, wyb - wh + bob, wh * .44, wh); g.setLineDash([]); g.fillStyle = "#FFFF00"; g.font = "700 11px Helvetica,Arial"; g.textAlign = "center"; g.fillText("THE JESTER", wx, wyb - wh / 2 + bob); g.fillStyle = "#9c957f"; g.font = "600 10px Helvetica,Arial"; g.fillText("art owed", wx, wyb - wh / 2 + 16 + bob); }
   }
 
   function frame(now) {

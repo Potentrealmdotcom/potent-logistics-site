@@ -1,6 +1,6 @@
-/* POTENT Bodega — BLACK + POTENT YELLOW #f5b301 + white. No other brand colors. */
+/* Bodega: BLACK + ELECTRIC YELLOW #FFFF00 + white. No other brand colors. */
 :root{
-  --yellow:#f5b301;
+  --yellow:#FFFF00;
   --black:#000000;
   --bg:#050505;
   --panel:#111111;
@@ -256,3 +256,7 @@ th{color:var(--yellow)}
   60%{transform:translateX(-3px);filter:hue-rotate(-60deg);clip-path:inset(0)}
   100%{transform:none;filter:none;clip-path:inset(0)}}
 @media (prefers-reduced-motion:reduce){.tryon-glitch,.tryon-stage.is-working .tryon-msg{animation:none}}
+
+.placeholder img{width:46%;max-width:180px;opacity:.9;filter:none}
+.brand-griffin,.hero-griffin,.footer-griffin{object-fit:contain;background:transparent}
+.brand-griffin,.hero-griffin,.footer-griffin,.placeholder img{mix-blend-mode:screen}

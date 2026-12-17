@@ -95,7 +95,7 @@
     } catch (e) { return false; }
   }
   function placeholderHtml(cls) {
-    return '<div class="placeholder ' + esc(cls || "") + '"><span>POTENT</span></div>';
+    return '<div class="placeholder ' + esc(cls || "") + '"><img src="img/eye-gold.png" alt="" /></div>';
   }
   function mediaHtml(p, cls) {
     if (p && p.images && p.images.length) {
@@ -422,7 +422,7 @@
           '<div class="viewer-stage" id="viewerStage">' +
             (hasImages
               ? '<img id="mainFrame" class="main-frame" src="' + esc(p.images[0]) + '" alt="' + esc(p.title) + '" draggable="false" />'
-              : '<div class="placeholder viewer-placeholder"><span>POTENT</span></div>') +
+              : '<div class="placeholder viewer-placeholder"><img src="img/eye-gold.png" alt="" /></div>') +
             (sold ? '<span class="badge badge-soldout" style="position:absolute;right:10px;top:10px">SOLD OUT</span>' : "") +
             (hasImages && p.images.length >= 4 ? '<span class="badge badge-360" style="position:absolute;left:10px;top:10px">360°</span>' : "") +
           "</div>" +
@@ -441,7 +441,7 @@
           '<p class="detail-desc">' + esc(p.description || "") + "</p>" +
           (BOX_INFO[handle]
             ? '<div class="creator-line">MULTICITY × POTENT Mystery Box — contents are curated by hand from Vault stock. Boxes are not resale pieces: no ownership record is minted for a box.</div>'
-            : '<div class="creator-line">Creator: ' + esc(p.creator || "POTENT") + " · Resale floor " + fmt(floor) + "<br/>" +
+            : '<div class="creator-line">Creator: ' + esc(p.creator && p.creator !== "POTENT" ? p.creator : "['PRÄDƏKT]®") + " · Resale floor " + fmt(floor) + "<br/>" +
               '<span class="muted">Resale floor $' + esc(floor.toFixed ? floor.toFixed(2) : floor) + " — listings below the floor are not allowed.</span></div>") +
           (histCount > 0 ? '<p class="history-line">Verified resale history: ' + histCount + " recorded transfer" + (histCount === 1 ? "" : "s") + "</p>" : "") +
           '<div id="detailMarketStats">' + detailStatsHtml(handle) + "</div>" +
@@ -503,7 +503,7 @@
       var hasImages = p.images && p.images.length;
       stage.innerHTML = hasImages
         ? '<img id="mainFrame" class="main-frame" src="' + esc(p.images[state.viewer.index]) + '" alt="' + esc(p.title) + '" draggable="false" style="transform:scale(' + state.viewer.scale + ')" />'
-        : '<div class="placeholder viewer-placeholder"><span>POTENT</span></div>';
+        : '<div class="placeholder viewer-placeholder"><img src="img/eye-gold.png" alt="" /></div>';
       setupViewerInteractions(p, true);
     } else if (mode === "video") {
       stage.innerHTML = '<video src="media/products/' + esc(encodeURIComponent(p.handle)) + '.mp4" loop muted controls autoplay playsinline></video>';

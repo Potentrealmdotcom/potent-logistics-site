@@ -1,5 +1,5 @@
 /* POTENT Bodega: the Room (plain canvas, own perspective, no libraries; same standard as the World Room).
-   Built to the locked Bodega frame (#13, the Nike virtual store): a light dotted wall, a metal rail with garments hanging on real hangers, soft floor shadows,
+   Built to the locked Bodega frame (#13, the Nike virtual store): the locked dark presentation (black void, electric-yellow horizon): a metal rail with garments hanging on real hangers, soft floor glow,
    sideways glide, a motion ghost behind the piece you pass, and a pill bar at the bottom (Store / Clothing / Caps / Bags / Shoes) that moves to category walls in the SAME room:
    rail (clothing), pegboard (caps), display cubes (bags), shelf (shoes). Tap a piece and it pulls forward big and centred with its name under it and the product card
    (views, size buttons, Add to Cart through the shop's own bag). Every piece is its REAL photo (Tony's accuracy rule: never a stand-in); a photo that fails stays a labelled blank. */
@@ -39,13 +39,13 @@
     var o = { el: new Image(), ok: false, soft: null }; o.el.onload = function () { o.ok = true; }; o.el.onerror = function () { o.err = true; };
     o.el.src = srcOf(it, n); return (imgs[k] = o);
   }
-  // The photo with its edges feathered away, so no rectangle shows: with the multiply blend the white of the photo dissolves into the wall and the garment simply hangs there.
+  // The photo with its edges feathered away, so no rectangle shows: each piece is a softly lit photo, never a boxed card.
   function softOf(o) {
     if (o.soft) return o.soft; var w = o.el.naturalWidth, h = o.el.naturalHeight; if (!w || !h) return null;
     var sc = Math.min(1, 640 / Math.max(w, h)), c = document.createElement("canvas"); c.width = Math.max(2, Math.round(w * sc)); c.height = Math.max(2, Math.round(h * sc));
     var x = c.getContext("2d"); x.drawImage(o.el, 0, 0, c.width, c.height); x.globalCompositeOperation = "destination-in";
-    var gh = x.createLinearGradient(0, 0, c.width, 0); gh.addColorStop(0, "rgba(0,0,0,0)"); gh.addColorStop(.07, "#000"); gh.addColorStop(.93, "#000"); gh.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = gh; x.fillRect(0, 0, c.width, c.height);
-    var gv = x.createLinearGradient(0, 0, 0, c.height); gv.addColorStop(0, "rgba(0,0,0,0)"); gv.addColorStop(.05, "#000"); gv.addColorStop(.93, "#000"); gv.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = gv; x.fillRect(0, 0, c.width, c.height);
+    var gh = x.createLinearGradient(0, 0, c.width, 0); gh.addColorStop(0, "rgba(0,0,0,0)"); gh.addColorStop(.14, "#000"); gh.addColorStop(.86, "#000"); gh.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = gh; x.fillRect(0, 0, c.width, c.height);
+    var gv = x.createLinearGradient(0, 0, 0, c.height); gv.addColorStop(0, "rgba(0,0,0,0)"); gv.addColorStop(.10, "#000"); gv.addColorStop(.88, "#000"); gv.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = gv; x.fillRect(0, 0, c.width, c.height);
     o.soft = c; soft.push(o); if (soft.length > 70) { soft.shift().soft = null; } return c;
   }
   function items() { return rail.items; }
@@ -67,15 +67,15 @@
     var fy = Math.max(top + (hh * 2 + pad + .1) * kk, H * .8 * (1 - pe) + (top + hgt + pad * kk + 8) * pe);
     if (rail.wall === "rail" || rail.wall === "pegs") { fy = (rail.wall === "rail") ? H * .8 : top + hgt + pad * kk + 6; }
     var sw0 = hw * kk * (rail.wall === "rail" ? 1.1 : .9) * Math.abs(c) + 16, sg = g.createRadialGradient(mid.sx, fy, 2, mid.sx, fy, sw0);
-    sg.addColorStop(0, "rgba(0,0,0," + (.16 * (pe ? 1 : 1)) + ")"); sg.addColorStop(1, "rgba(0,0,0,0)");
+    sg.addColorStop(0, "rgba(255,255,255,.18)"); sg.addColorStop(1, "rgba(255,255,255,0)");
     if (rail.wall === "rail" || pe) { g.save(); g.fillStyle = sg; g.beginPath(); g.ellipse(mid.sx, fy, sw0, 10 + kk * .035, 0, 0, 6.283); g.fill(); g.restore(); }
     // the hanger (rail) or peg (pegboard): drawn first so the garment overlaps it
     if (rail.wall === "rail" && pe < .35) {
       var hx = mid.sx, hy = top - 2, ar = kk * .3 * Math.abs(c) + 2;
-      g.strokeStyle = "#8d8d8d"; g.lineWidth = Math.max(1, kk * .012); g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx, hy + kk * .06); g.stroke();
-      g.strokeStyle = "#b98d5a"; g.lineWidth = Math.max(2, kk * .028); g.lineCap = "round"; g.beginPath(); g.moveTo(hx - ar, y0 + kk * .12); g.lineTo(hx, hy + kk * .07); g.lineTo(hx + ar, y0 + kk * .12); g.stroke();
+      g.strokeStyle = "#bbb"; g.lineWidth = Math.max(1, kk * .012); g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx, hy + kk * .06); g.stroke();
+      g.strokeStyle = "#d8d8d8"; g.lineWidth = Math.max(2, kk * .028); g.lineCap = "round"; g.beginPath(); g.moveTo(hx - ar, y0 + kk * .12); g.lineTo(hx, hy + kk * .07); g.lineTo(hx + ar, y0 + kk * .12); g.stroke();
     } else if (rail.wall === "pegs" && pe < .35) {
-      g.fillStyle = "#6b6b6b"; g.beginPath(); g.arc(mid.sx, top, Math.max(2, kk * .03), 0, 6.283); g.fill(); g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(mid.sx - 1, top + 2, 2, kk * .08);
+      g.fillStyle = "#FFFF00"; g.beginPath(); g.arc(mid.sx, top, Math.max(2, kk * .03), 0, 6.283); g.fill(); g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(mid.sx - 1, top + 2, 2, kk * .08);
     }
     var drawn = false, src = im.ok ? softOf(im) : null;
     if (src) {      // the strips go onto a scratch layer first (source-over, so their seams never double-darken), then the layer is multiplied onto the wall once
@@ -84,48 +84,46 @@
         if (layer.width < lw || layer.height < lh) { layer.width = Math.max(layer.width, lw); layer.height = Math.max(layer.height, lh); }
         lg.setTransform(1, 0, 0, 1, 0, 0); lg.clearRect(0, 0, layer.width, layer.height);
         for (i = 0; i < N; i++) { var a = strips[i], b = strips[i + 1], sw = Math.max(1, b.sx - a.sx + .7); try { lg.drawImage(src, src.width * i / N, 0, src.width / N, src.height, a.sx - lx, y0 - ly, sw, hgt); drawn = true; } catch (e) { } }
-        g.globalCompositeOperation = "multiply"; g.drawImage(layer, 0, 0, lw, lh, lx, ly, lw, lh); g.globalCompositeOperation = "source-over";
+        g.shadowColor = "rgba(255,255,255,.28)"; g.shadowBlur = 28; g.drawImage(layer, 0, 0, lw, lh, lx, ly, lw, lh); g.shadowBlur = 0;
       }
     }
     if (!drawn) {
-      g.strokeStyle = "rgba(0,0,0,.18)"; g.setLineDash([4, 4]); g.strokeRect(strips[0].sx, y0, strips[N].sx - strips[0].sx, hgt); g.setLineDash([]);
-      g.fillStyle = "#8a8a8a"; g.font = "600 " + Math.max(10, kk * .05) + "px Helvetica,Arial"; g.textAlign = "center"; g.fillText(im.err ? "photo unavailable" : "loading photo", mid.sx, y0 + hgt / 2);
+      g.strokeStyle = "rgba(255,255,255,.3)"; g.setLineDash([4, 4]); g.strokeRect(strips[0].sx, y0, strips[N].sx - strips[0].sx, hgt); g.setLineDash([]);
+      g.fillStyle = "#bbb"; g.font = "600 " + Math.max(10, kk * .05) + "px Helvetica,Arial"; g.textAlign = "center"; g.fillText(im.err ? "photo unavailable" : "loading photo", mid.sx, y0 + hgt / 2);
     }
     if (tint) { g.globalCompositeOperation = "multiply"; g.globalAlpha = alpha * .5; g.fillStyle = tint; g.fillRect(strips[0].sx, y0, strips[N].sx - strips[0].sx, hgt); }
     g.restore();
     return { x0: strips[0].sx, x1: strips[N].sx, y0: y0, y1: y0 + hgt, k: kk, cx: mid.sx };
   }
 
+  var stars = []; for (var si = 0; si < 90; si++) stars.push({ x: Math.random(), y: Math.random() * .78, r: Math.random() * 1.2 + .3, a: Math.random() * .5 + .15 });
   function drawBackdrop() {
-    var peg = rail.wall === "pegs";
-    g.fillStyle = "#e9e7e2"; g.fillRect(0, 0, W, H);
-    var gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "rgba(255,255,255,.6)"); gr.addColorStop(.55, "rgba(255,255,255,0)"); gr.addColorStop(1, "rgba(0,0,0,.07)"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    var step = peg ? 18 : 26, ox = (-cam * FOC / DEPTH * (peg ? .9 : .35)) % step, fl = H * .8;      // dotted wall, drifting a little slower than the pieces (parallax)
-    g.fillStyle = peg ? "rgba(0,0,0,.16)" : "rgba(0,0,0,.075)"; var r = peg ? 2.1 : 1.4;
-    for (var x = ox - step; x < W + step; x += step) for (var y = step; y < fl; y += step) { if (peg) { g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); } else g.fillRect(x, y, r, r); }
-    // floor: a soft darker band with a reflection of light (the studio floor in the locked frame)
-    var fg = g.createLinearGradient(0, fl, 0, H); fg.addColorStop(0, "rgba(0,0,0,.09)"); fg.addColorStop(.12, "rgba(255,255,255,.35)"); fg.addColorStop(1, "rgba(0,0,0,.04)"); g.fillStyle = fg; g.fillRect(0, fl, W, H - fl);
-    g.fillStyle = "rgba(0,0,0,.10)"; g.fillRect(0, fl - 1, W, 2);
-    if (rail.wall === "rail") {   // the metal rail, with a bright top edge and a soft shadow on the wall under it
-      var rg = g.createLinearGradient(0, RAILY - 5, 0, RAILY + 3); rg.addColorStop(0, "#eee"); rg.addColorStop(.35, "#888"); rg.addColorStop(.7, "#2a2a2a"); rg.addColorStop(1, "#777"); g.fillStyle = rg; g.fillRect(0, RAILY - 5, W, 8);
-      var sh = g.createLinearGradient(0, RAILY + 3, 0, RAILY + 22); sh.addColorStop(0, "rgba(0,0,0,.16)"); sh.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = sh; g.fillRect(0, RAILY + 3, W, 19);
+    var peg = rail.wall === "pegs", fl = H * .8;
+    g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+    var gr = g.createRadialGradient(W / 2, H * .45, 10, W / 2, H * .45, Math.max(W, H) * .75); gr.addColorStop(0, "rgba(255,255,255,.10)"); gr.addColorStop(.5, "rgba(255,255,255,.03)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#fff"; stars.forEach(function (st) { g.globalAlpha = st.a; g.fillRect(((st.x * W - cam * 8) % W + W) % W, st.y * H, st.r, st.r); }); g.globalAlpha = 1;
+    if (peg) { var step = 22, ox = (-cam * FOC / DEPTH * .9) % step; g.fillStyle = "rgba(255,255,255,.14)"; for (var x = ox - step; x < W + step; x += step) for (var y = step; y < fl; y += step) { g.beginPath(); g.arc(x, y, 1.6, 0, 6.283); g.fill(); } }
+    // floor: dark glossy plane with a thin electric-yellow horizon line
+    var fg = g.createLinearGradient(0, fl, 0, H); fg.addColorStop(0, "rgba(255,255,255,.10)"); fg.addColorStop(.15, "rgba(255,255,255,.04)"); fg.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = fg; g.fillRect(0, fl, W, H - fl);
+    g.fillStyle = "#FFFF00"; g.globalAlpha = .55; g.fillRect(0, fl - 1, W, 1.5); g.globalAlpha = 1;
+    if (rail.wall === "rail") {   // the metal rail
+      var rg = g.createLinearGradient(0, RAILY - 5, 0, RAILY + 3); rg.addColorStop(0, "#fff"); rg.addColorStop(.4, "#9a9a9a"); rg.addColorStop(1, "#333"); g.fillStyle = rg; g.fillRect(0, RAILY - 5, W, 8);
+      var sh = g.createLinearGradient(0, RAILY + 3, 0, RAILY + 24); sh.addColorStop(0, "rgba(255,255,255,.12)"); sh.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = sh; g.fillRect(0, RAILY + 3, W, 21);
     }
-    if (rail.wall === "shelf") {   // two shelf boards across the wall
+    if (rail.wall === "shelf") {
       var wl = WALLS.shelf, kk = FOC / DEPTH;
       for (var rr = 0; rr < wl.R; rr++) { var by = RAILY + (wl.wy + rr * wl.rowGap + hhShelf(wl) * 2 + .08) * kk;
-        g.fillStyle = "rgba(0,0,0,.14)"; g.fillRect(0, by + 6, W, 14);
-        var bg = g.createLinearGradient(0, by - 4, 0, by + 8); bg.addColorStop(0, "#fff"); bg.addColorStop(1, "#d9d6cf"); g.fillStyle = bg; g.fillRect(0, by - 4, W, 12); }
+        var bg = g.createLinearGradient(0, by - 4, 0, by + 8); bg.addColorStop(0, "#fff"); bg.addColorStop(1, "#3a3a3a"); g.fillStyle = bg; g.fillRect(0, by - 4, W, 12); g.fillStyle = "rgba(255,255,0,.5)"; g.fillRect(0, by + 8, W, 1.5); }
     }
   }
   function hhShelf(wl) { return wl.hh; }
   // display cubes (bags): a white block under each piece, front face + top + side
   function drawCube(x) {
     var wl = WALLS.cubes, Z = DEPTH, k = FOC / Z, cx = W / 2 + x * k, w = 1.0 * k, top = RAILY + (wl.wy + wl.hh * 2 + .06) * k, hgt = .85 * k, d = .22 * k;
-    g.save(); g.fillStyle = "rgba(0,0,0,.12)"; g.beginPath(); g.ellipse(cx, top + hgt + 4, w * .62, 9, 0, 0, 6.283); g.fill();
-    g.fillStyle = "#f6f4ef"; g.fillRect(cx - w / 2, top, w, hgt);
-    g.fillStyle = "#fff"; g.beginPath(); g.moveTo(cx - w / 2, top); g.lineTo(cx - w / 2 + d, top - d * .6); g.lineTo(cx + w / 2 + d, top - d * .6); g.lineTo(cx + w / 2, top); g.closePath(); g.fill();
-    g.fillStyle = "#dcd8d0"; g.beginPath(); g.moveTo(cx + w / 2, top); g.lineTo(cx + w / 2 + d, top - d * .6); g.lineTo(cx + w / 2 + d, top + hgt - d * .6); g.lineTo(cx + w / 2, top + hgt); g.closePath(); g.fill();
-    g.strokeStyle = "rgba(0,0,0,.08)"; g.strokeRect(cx - w / 2, top, w, hgt); g.restore();
+    g.save(); g.fillStyle = "#16161a"; g.fillRect(cx - w / 2, top, w, hgt);
+    g.fillStyle = "#2a2a30"; g.beginPath(); g.moveTo(cx - w / 2, top); g.lineTo(cx - w / 2 + d, top - d * .6); g.lineTo(cx + w / 2 + d, top - d * .6); g.lineTo(cx + w / 2, top); g.closePath(); g.fill();
+    g.fillStyle = "#0b0b0d"; g.beginPath(); g.moveTo(cx + w / 2, top); g.lineTo(cx + w / 2 + d, top - d * .6); g.lineTo(cx + w / 2 + d, top + hgt - d * .6); g.lineTo(cx + w / 2, top + hgt); g.closePath(); g.fill();
+    g.strokeStyle = "rgba(255,255,0,.55)"; g.lineWidth = 1.2; g.strokeRect(cx - w / 2, top, w, hgt); g.restore();
   }
 
   function posOf(i) { var wl = W_(); return { col: Math.floor(i / wl.R), row: i % wl.R }; }
@@ -144,7 +142,7 @@
     order.forEach(function (i) {
       var ps = posOf(i), dx = ps.col * SP - cam, yaw = clamp(dx * .42, -1.25, 1.25), a = 1 - clamp((Math.abs(dx) - 3.2) / 2.2, 0, 1), sway = reduce || rail.wall !== "rail" ? 0 : Math.sin((now - t0) / 1400 + i) * .015, wy = wl.wy + ps.row * wl.rowGap, box;
       if (rail.wall === "rail" && i === centre && !reduce && Math.abs(speed) > .7) {      // the motion ghost behind the piece you are gliding past (locked frame: the orange jacket's red trail)
-        var gh = clamp(speed * .035, -.3, .3); drawPiece(list[i], dx - gh * 1.6, yaw + sway, .5, "rgba(255,70,40,1)", { wy: wy }); drawPiece(list[i], dx - gh, yaw + sway, .55, "rgba(255,70,40,1)", { wy: wy });
+        var gh = clamp(speed * .035, -.3, .3); drawPiece(list[i], dx - gh * 1.6, yaw + sway, .5, "rgba(255,255,0,1)", { wy: wy }); drawPiece(list[i], dx - gh, yaw + sway, .55, "rgba(255,255,0,1)", { wy: wy });
       }
       if (pull && pull.i === i) return;
       box = drawPiece(list[i], dx, yaw + sway, a * (pull ? 1 - pull.p * .85 : 1), null, { wy: wy }); if (box) hits.push({ i: i, b: box });
@@ -153,7 +151,7 @@
       var pit = list[pull.i], e = pull.p * pull.p * (3 - 2 * pull.p), pps = posOf(pull.i), shiftPx = WIDE ? -W * .16 : 0;
       var pb = drawPiece(pit, (pps.col * SP - cam) * (1 - e), pull.tilt * e, 1, null, { pull: e, photo: pull.photo, wy: wl.wy + pps.row * wl.rowGap, shift: shiftPx });
       hits = pb ? [{ i: pull.i, b: pb, pulled: true }] : [];
-      if (pb && e > .6) { g.save(); g.globalAlpha = (e - .6) / .4; g.fillStyle = "#111"; g.textAlign = "center"; g.font = "700 " + (WIDE ? 18 : 14) + "px 'Helvetica Neue',Arial"; var tt = pit.title; if (tt.length > 46) tt = tt.slice(0, 44) + "…"; g.fillText(tt, pb.cx, pb.y1 + 26); g.restore(); }
+      if (pb && e > .6) { g.save(); g.globalAlpha = (e - .6) / .4; g.fillStyle = "#fff"; g.textAlign = "center"; g.font = "700 " + (WIDE ? 18 : 14) + "px 'Helvetica Neue',Arial"; var tt = pit.title; if (tt.length > 46) tt = tt.slice(0, 44) + "…"; g.fillText(tt, pb.cx, pb.y1 + 26); g.restore(); }
     }
     if (pull) labelEl.innerHTML = ""; else if (wl.R === 1) { var cur = list[centre]; labelEl.innerHTML = cur ? "<b>" + esc(cur.title) + "</b> · $" + esc(Number(cur.price).toFixed(2)) + " · " + (centre + 1) + " of " + n : ""; }
     else labelEl.innerHTML = "<b>" + esc(rail.label) + "</b> · " + n + (n === 1 ? " piece" : " pieces") + " · tap one to pull it forward";

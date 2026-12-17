@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>POTENT — LIVE DROPS | Bodega</title>
-<meta name="description" content="POTENT Bodega Live Drops — live bidding on verified pieces. Highest bid when the countdown ends takes it." />
+<title>LIVE DROPS | Bodega</title>
+<meta name="description" content="Bodega Live Drops — live bidding on verified pieces. Highest bid when the countdown ends takes it." />
 <link rel="stylesheet" href="bodega.css" />
 <style>
   .room{max-width:1240px;margin:0 auto;padding:1.2rem 1rem 3rem}
@@ -47,10 +47,10 @@
 <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
 
 <header class="site-header">
-  <a class="brand" href="./#/shop" aria-label="POTENT Bodega home">
-    <img src="https://voice.potentworld.online/static/bodega/griffin.png" alt="POTENT Griffin" class="brand-griffin" onerror="this.style.display='none'" />
+  <a class="brand" href="./#/shop" aria-label="Bodega home">
+    <img src="img/eye-gold.png" alt="" class="brand-griffin" />
     <span class="brand-text">
-      <span class="brand-word">POTENT</span>
+      <span class="brand-word">['PRÄDƏKT]®</span>
       <span class="brand-tag">LIVE DROPS</span>
     </span>
   </a>
@@ -78,7 +78,7 @@
     <div class="room-grid">
       <section class="stage-card" aria-label="Current piece">
         <div class="stage-media" id="stageMedia">
-          <div class="placeholder"><span>POTENT</span></div>
+          <div class="placeholder"><img src="img/eye-gold.png" alt="" /></div>
           <div class="countdown" id="countdown" hidden>0:00</div>
         </div>
         <div class="stage-body">
@@ -97,7 +97,7 @@
           <div class="av-box">
             <button type="button" class="btn" id="avJoin">Join the Host Video Room</button>
             <div id="avFrame" style="margin-top:.6rem"></div>
-            <p class="tiny muted">The video room runs on POTENT's own server (meet.potentworld.online). Cameras and mics start off. POTENT does not record it.</p>
+            <p class="tiny muted">The video room runs on our own server (meet.potentworld.online). Cameras and mics start off. We do not record it.</p>
           </div>
         </div>
       </section>
@@ -146,8 +146,8 @@
 
 <footer class="site-footer">
   <div class="footer-brand">
-    <img src="https://voice.potentworld.online/static/bodega/griffin.png" alt="" class="footer-griffin" onerror="this.style.display='none'" />
-    <span>POTENT — THE VAULT</span>
+    <img src="img/eye-gold.png" alt="" class="footer-griffin" />
+    <span>['PRÄDƏKT]® — THE VAULT</span>
   </div>
   <p class="footer-final">ALL SALES FINAL — no refunds</p>
 </footer>
@@ -257,7 +257,7 @@
       $("pieceMeta").textContent = (cur.editionLabel ? cur.editionLabel + " · " : "") + "Starting bid " + fmtCents(cur.startingBidCents) + " · " + (cur.bidCount || 0) + " bid" + (cur.bidCount === 1 ? "" : "s");
       media.innerHTML = (p && p.images && p.images.length
         ? '<img src="' + esc(p.images[0]) + '" alt="' + esc(title) + '" />'
-        : '<div class="placeholder"><span>POTENT</span></div>') +
+        : '<div class="placeholder"><img src="img/eye-gold.png" alt="" /></div>') +
         '<div class="countdown" id="countdown">0:00</div>';
       cd = $("countdown");
       $("currentBid").textContent = cur.currentBidCents ? fmtCents(cur.currentBidCents) : fmtCents(cur.startingBidCents);
@@ -271,7 +271,7 @@
       $("pieceMeta").textContent = "";
       $("currentBid").textContent = "—";
       $("bidMeta").textContent = "";
-      media.innerHTML = '<div class="placeholder"><span>POTENT</span></div>';
+      media.innerHTML = '<div class="placeholder"><img src="img/eye-gold.png" alt="" /></div>';
       currentItemId = null;
     }
 
@@ -353,7 +353,7 @@
     } catch (err) { toast("Bid failed: " + err.message, true); }
   });
 
-  // Host video (Jitsi on POTENT's own server) — same embed pattern as Smoke Sessions.
+  // Host video (Jitsi on our own server) — same embed pattern as Smoke Sessions.
   var avDone = false;
   $("avJoin").addEventListener("click", async function () {
     try {
