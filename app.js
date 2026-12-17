@@ -3922,7 +3922,7 @@ function OpsCharts(props) {
 var PL_OFFERINGS = [
     { id: "ccml", icon: "💳", name: "Credit Changed My Life", tag: "Credit repair course + done-for-you funding prep", url: "/ccml/",
       lines: ["DIY Course - $79 (course, 26 letter and motion templates, tracker, 4 bonus tools)", "Done-For-You - $2,999 (we prepare your documents and funding plan)", "Certified mail letters - 1 for $20, 5 for $90, 10 for $170, 25 for $400"] },
-    { id: "kids", icon: "🧸", name: "AceHeals Kids App", tag: "Manny & Maverick's World - 22 games, beat studio, learning fun", url: "/aceheals/", lines: ["22 interactive games", "Beat Studio & Song Studio", "Parent controls & PIN gate"] },
+    { id: "kids", icon: "🧸", name: "AceHeals Kids App", tag: "Manny's World and Maverick's World — built for two real kids", url: "/aceheals/", lines: ["Maverick's World: calm corner, timer, tokens, schedule, talk board, trackers, ASL", "Manny's World: the 22-game list, addition, stars, report card", "Food and Red Light scanner"] },
     { id: "playbook", icon: "👕", name: "Potent Playbook", tag: "Build a real clothing brand with $0 in inventory", url: "/playbook/",
       lines: ["Regular - $100 (14-part $0-inventory system)", "Deluxe - $297 (secret suppliers, AI campaign tools, templates — $3,000 value)", "Add-ons: website themes, launch calendar, profit calculator, tech pack"] },
     { id: "bodega", icon: "🛍️", name: "POTENT Bodega", tag: "The Vault - collectible fashion with verified ownership and resale royalties", url: "/bodega/",

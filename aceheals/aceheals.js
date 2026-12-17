@@ -2,8 +2,13 @@
 (function () {
   "use strict";
   var $ = function (s) { return document.querySelector(s); }, E = window.AceEngine, D = window.AceDisclaimer, WHY = window.AceWhy;
-  var CAST = [["Manny", "Manny's World", "#FFFF00"], ["Maverick", "Maverick's World", "#4fd1c5"], ["Pina", "Pina", "#ff6b35"]];
-  $("#cast").innerHTML = CAST.map(function (c) { return '<article class="kid" style="--c:' + c[2] + '"><div class="face">' + c[0].charAt(0) + "</div><b>" + c[0].toUpperCase() + "</b><span>" + (c[1] === c[0] ? "Being remade" : c[1] + " · being remade") + "</span></article>"; }).join("");
+  var CAST = [["Manny", "Manny's World", "#FFFF00", "manny.html"], ["Maverick", "Maverick's World", "#4fd1c5", "maverick.html"], ["Pina", "Meet Pina", "#ff6b35", "#crew"]];
+  $("#cast").innerHTML = CAST.map(function (c) { return '<a class="kid" href="' + c[3] + '" style="--c:' + c[2] + '"><div class="face">' + c[0].charAt(0) + "</div><b>" + c[0].toUpperCase() + "</b><span>" + c[1] + "</span></a>"; }).join("");
+  var CA = window.AceCast, esc0 = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  function rcard(n, line, extra) { return '<article class="rc"' + (n === "Pina" ? ' id="pina"' : "") + "><b>" + esc0(n) + "</b>" + (line ? "<p>" + esc0(line) + "</p>" : "") + (extra || "") + "</article>"; }
+  $("#mascots").innerHTML = CA.MASCOTS.map(function (m) { return rcard(m.name, m.line); }).join("");
+  $("#crew").innerHTML = CA.CREW.map(function (c) { return rcard(c.name, c.role, (c.catch ? "<q>" + esc0(c.catch) + "</q>" : "") + '<small>Special move: ' + esc0(c.move) + "</small>" + (c.guard ? '<small class="g">' + esc0(c.guard) + "</small>" : "")); }).join("");
+  $("#family").innerHTML = CA.FAMILY.map(function (m) { return rcard(m.name, m.line); }).join("") + CA.NAME_ONLY.map(function (n) { return rcard(n, ""); }).join("");
   $("#line").textContent = D.FOOTER_LINE;
   function modal(t, b) { $("#mt").textContent = t; $("#mb").textContent = b; $("#modal").hidden = false; $("#mx").focus(); }
   $("#disc").onclick = function () { modal("Important to Know", D.DISCLAIMER); };
