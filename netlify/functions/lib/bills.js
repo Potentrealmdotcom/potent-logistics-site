@@ -5,12 +5,12 @@ const TITLE = "Bills \u2014 Laura's cards";
 const LOGO_DIR = "/world/bills-logos/";
 // Exactly the six Tony dictated (Dec 17 2026). paidMonth marks which month a card was paid, so PAID clears itself next month.
 const SEED = [
-  { id: "childrens-place", name: "Children's Place", dueDay: 20, approx: true, note: "", amountCents: 1293, paidMonth: "", waiting: false, logo: LOGO_DIR + "childrens-place.png" },
-  { id: "quicksilver", name: "Quicksilver", dueDay: 9, approx: true, note: "", amountCents: 15000, paidMonth: "2026-12", waiting: false, logo: LOGO_DIR + "quicksilver.png" },
-  { id: "apple-card", name: "Apple Card", dueDay: 31, approx: false, note: "last day of the month", amountCents: 20300, paidMonth: "", waiting: false, logo: LOGO_DIR + "apple-card.png" },
-  { id: "hilton-honors", name: "Hilton Honors", dueDay: 1, approx: true, note: "", amountCents: 4000, paidMonth: "", waiting: false, logo: LOGO_DIR + "hilton-honors.png" },
-  { id: "discover", name: "Discover", dueDay: 24, approx: false, note: "due December 24th", amountCents: 10900, paidMonth: "", waiting: false, logo: LOGO_DIR + "discover.png" },
-  { id: "bank-of-america", name: "Bank of America", dueDay: null, approx: false, note: "", amountCents: null, paidMonth: "", waiting: false, nothingDue: true, lastDay: 27, lastCents: 8800, logo: LOGO_DIR + "bank-of-america.png" }
+  { id: "childrens-place", name: "Children's Place", dueDay: 20, approx: true, note: "", amountCents: 1293, paidMonth: "", waiting: false, logo: LOGO_DIR + "childrens-place.svg" },
+  { id: "quicksilver", name: "Quicksilver", dueDay: 9, approx: true, note: "", amountCents: 15000, paidMonth: "2026-12", waiting: false, logo: LOGO_DIR + "quicksilver.svg" },
+  { id: "apple-card", name: "Apple Card", dueDay: 31, approx: false, note: "last day of the month", amountCents: 20300, paidMonth: "", waiting: false, logo: LOGO_DIR + "apple-card.svg" },
+  { id: "hilton-honors", name: "Hilton Honors", dueDay: 1, approx: true, note: "", amountCents: 4000, paidMonth: "", waiting: false, logo: LOGO_DIR + "hilton-honors.svg" },
+  { id: "discover", name: "Discover", dueDay: 24, approx: false, note: "due December 24th", amountCents: 10900, paidMonth: "", waiting: false, logo: LOGO_DIR + "discover.svg" },
+  { id: "bank-of-america", name: "Bank of America", dueDay: null, approx: false, note: "", amountCents: null, paidMonth: "", waiting: false, nothingDue: true, lastDay: 27, lastCents: 8800, logo: LOGO_DIR + "bank-of-america.svg" }
 ];
 const clip = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001F<>"]/g, "").trim().slice(0, n);
 function monthOf(now) { // Tony's wall-clock month, America/New_York

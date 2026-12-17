@@ -16,5 +16,5 @@ Children's Place around the 20th $12.93 due · Quicksilver around the 9th $150 P
 - PAID is stored with its month, so it clears itself next month (monthly bills). Quicksilver is PAID for December.
 - Tapping the mark flips PAID / NOT PAID; on the waiting card the first tap clears "waiting".
 - "Still to pay this month" total shown at the top (unpaid cards with an amount).
-## Logos — OPEN
-Logo files are not in the repo and this workspace cannot download brand logos. Each card has a logo slot at `world/bills-logos/<name>.png` (names in README.txt there). Until the real files are dropped in, a card shows its initials on a black tile; nothing is hand-drawn or invented.
+## Logos — DONE (Dec 17, 6:2x PM)
+The six real brand SVGs Tony supplied are in `world/bills-logos/`, copied byte for byte (verified with cmp), not redrawn: childrens-place.svg, quicksilver.svg (the Capital One file), apple-card.svg, hilton-honors.svg, discover.svg, bank-of-america.svg. Seed cards point at them (.svg). A card Tony adds with no logo shows initials on a black tile.

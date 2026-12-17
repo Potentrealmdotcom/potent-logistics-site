@@ -30,7 +30,7 @@ const fake = async (p, o) => { o = o || {};
   ok(by("Quicksilver").paidMonth === "2026-12", "Quicksilver seeded PAID for December");
   ok(L.pub(L.SEED, new Date("2026-12-17T12:00:00Z")).find(x => x.id === "quicksilver").paid === true, "paid in December");
   ok(L.pub(L.SEED, new Date("2027-01-17T12:00:00Z")).find(x => x.id === "quicksilver").paid === false, "PAID clears itself in January");
-  ok(c.every(x => /^\/world\/bills-logos\/[a-z-]+\.png$/.test(x.logo)), "every seed card has a logo slot");
+  ok(c.every(x => /^\/world\/bills-logos\/[a-z-]+\.svg$/.test(x.logo)), "every seed card has a logo slot");
   // add / edit / flip / remove all go through save
   let list = JSON.parse(JSON.stringify(d.cards)); list.push({ name: "Target Card", dueDay: 15, amountCents: 2500, logo: "" });
   let s = JSON.parse((await call("POST", own, { cards: list })).body); ok(s.ok && s.cards.length === 7 && writes[0] === "PATCH", "add a card");
