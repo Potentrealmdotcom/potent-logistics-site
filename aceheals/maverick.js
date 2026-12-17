@@ -1,7 +1,7 @@
 /* MAVERICK'S WORLD — built only from the locked MASTER FEATURE SPEC (package §3.1). Gaps are NOT filled: see the report to Quill. */
 (function () {
   "use strict";
-  var $ = function (s, r) { return (r || document).querySelector(s); }, S = window.AceStore, L = window.AceLogic, D = window.AceDisclaimer;
+  var $ = function (s, r) { return (r || document).querySelector(s); }, S = window.AceStore, L = window.AceLogic, D = window.AceDisclaimer, C = window.AceContent;
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   $("#line").textContent = D.FOOTER_LINE;
   function modal(t, b) { $("#mt").textContent = t; $("#mb").textContent = b; $("#modal").hidden = false; $("#mx").focus(); }
@@ -10,7 +10,7 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") $("#modal").hidden = true; });
 
   var P = {}; // pane id -> { label, html(), init() }
-  var ORDER = ["calm", "timer", "tokens", "schedule", "aac", "meltdown", "sensory", "speech", "asl"];
+  var ORDER = ["calm", "timer", "tokens", "schedule", "aac", "stories", "hiphop", "meltdown", "sensory", "speech", "asl"];
 
   // ---- Calm Down Corner ----
   var breathT = null;
@@ -78,6 +78,26 @@
       paint();
     } };
 
+  // ---- Social Stories (8 pre-built, panel text from the old app's content.js) ----
+  P.stories = { label: "STORIES", html: function () { return '<h2>SOCIAL STORIES</h2><div class="grid" id="sl"></div><div id="sv"></div><div class="panel"><h3>Make my own story</h3><label class="fld">Title<input id="cst"/></label><label class="fld">Panels, one line each<textarea id="csp" rows="4"></textarea></label><button id="csa" class="btn alt">SAVE STORY</button></div>'; },
+    init: function () {
+      var mine = S.get("mav:stories", []), fav = S.get("mav:storyfav", []), all = function () { return C.SOCIAL_STORIES.concat(mine.map(function (m, i) { return { id: "my" + i, title: m.title, emoji: "★", panels: m.panels.map(function (t) { return ["★", t]; }) }; })); };
+      function list() { $("#sl").innerHTML = all().sort(function (a, b) { return (fav.indexOf(b.id) >= 0) - (fav.indexOf(a.id) >= 0); }).map(function (s) { return '<button class="big-btn' + (fav.indexOf(s.id) >= 0 ? " on" : "") + '" data-id="' + esc(s.id) + '"><span style="font-size:30px">' + s.emoji + "</span><br>" + esc(s.title) + "</button>"; }).join(""); document.querySelectorAll("#sl .big-btn").forEach(function (b) { b.onclick = function () { read(b.getAttribute("data-id"), 0); }; }); }
+      function read(id, i) { var st = all().filter(function (s) { return s.id === id; })[0], pn = st.panels[i]; $("#sv").innerHTML = '<div class="panel"><h3>' + esc(st.title) + " · " + (i + 1) + " of " + st.panels.length + '</h3><div class="star" style="font-size:90px">' + pn[0] + '</div><div class="nowbox" style="font-size:20px">' + esc(pn[1]) + '</div><div class="row"><button id="sb" class="btn alt">‹ BACK</button><button id="ss" class="btn alt">READ ALOUD</button><button id="sn" class="btn alt">' + (i + 1 < st.panels.length ? "NEXT ›" : "THE END") + '</button></div><button id="sf" class="btn alt" style="margin-top:8px">' + (fav.indexOf(id) >= 0 ? "★ FAVORITE" : "☆ MAKE FAVORITE") + "</button></div>";
+        $("#sb").onclick = function () { if (i > 0) read(id, i - 1); }; $("#ss").onclick = function () { S.speak(pn[1], 0.85); }; $("#sn").onclick = function () { if (i + 1 < st.panels.length) read(id, i + 1); else $("#sv").innerHTML = ""; };
+        $("#sf").onclick = function () { fav = fav.indexOf(id) >= 0 ? fav.filter(function (x) { return x !== id; }) : fav.concat([id]); S.set("mav:storyfav", fav); list(); read(id, i); }; $("#sv").scrollIntoView({ behavior: "smooth" }); }
+      $("#csa").onclick = function () { var t = $("#cst").value.trim(), ps = $("#csp").value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean); if (!t || !ps.length) return; mine.push({ title: t, panels: ps }); S.set("mav:stories", mine); $("#cst").value = ""; $("#csp").value = ""; list(); };
+      list();
+    } };
+
+  // ---- Hip Hop Therapy Sessions (5 guided sessions, cues from content.js; 3/5/10 min) ----
+  var hhT = null;
+  P.hiphop = { label: "MOVE", html: function () { return '<h2>HIP HOP SESSIONS</h2><div class="modes" id="hm">' + [3, 5, 10].map(function (m, i) { return '<button class="mode' + (i === 1 ? " on" : "") + '" data-m="' + m + '">' + m + " MIN</button>"; }).join("") + '</div><div class="grid" id="hs">' + C.HIP_HOP_SESSIONS.map(function (h) { return '<button class="big-btn" data-id="' + h.id + '"><span style="font-size:30px">' + h.emoji + "</span><br>" + esc(h.name) + "</button>"; }).join("") + '</div><div id="hv"></div>'; },
+    init: function () {
+      var mins = 5; document.querySelectorAll("#hm .mode").forEach(function (b) { b.onclick = function () { mins = +b.getAttribute("data-m"); document.querySelectorAll("#hm .mode").forEach(function (x) { x.classList.toggle("on", x === b); }); }; });
+      document.querySelectorAll("#hs .big-btn").forEach(function (b) { b.onclick = function () { clearInterval(hhT); var h = C.HIP_HOP_SESSIONS.filter(function (x) { return x.id === b.getAttribute("data-id"); })[0], n = 0, end = Date.now() + mins * 60000; function tick() { if (Date.now() >= end) { clearInterval(hhT); $("#hv").innerHTML = '<div class="panel"><div class="cele">ALL DONE ★</div></div>'; return; } var cue = h.cues[n++ % h.cues.length]; $("#hv").innerHTML = '<div class="panel"><h3>' + esc(h.name) + '</h3><div class="nowbox">' + esc(cue) + '</div><button id="hx" class="btn alt">STOP</button></div>'; $("#hx").onclick = function () { clearInterval(hhT); $("#hv").innerHTML = ""; }; } tick(); hhT = setInterval(tick, 10000); }; });
+    } };
+
   // ---- Meltdown & Behavior Tracker ----
   P.meltdown = { label: "TRACKER", html: function () { return '<h2>MELTDOWN &amp; BEHAVIOR TRACKER</h2><div class="panel"><label class="fld">Location<input id="ml"/></label><label class="fld">Trigger<select id="mt2">' + L.TRIGGERS.map(function (t) { return "<option>" + t + "</option>"; }).join("") + '</select></label><label class="fld">How big (1–5)<select id="mi">' + [1, 2, 3, 4, 5].map(function (n) { return "<option>" + n + "</option>"; }).join("") + '</select></label><label class="fld">What helped<textarea id="mh" rows="2"></textarea></label><button id="msv" class="btn alt">SAVE ENTRY</button></div><div class="panel printable"><h3>Patterns</h3><div id="mp"></div><h3>Log</h3><div id="mlg"></div></div><button id="mpr" class="btn alt">PRINT / SAVE AS PDF FOR THE DOCTOR OR THERAPIST</button>'; },
     init: function () {
@@ -120,7 +140,7 @@
   var tabs = $("#tabs"), panes = $("#panes");
   ORDER.forEach(function (id) { var b = document.createElement("button"); b.textContent = P[id].label; b.setAttribute("data-t", id); tabs.appendChild(b); var s = document.createElement("div"); s.className = "pane"; s.id = "pane-" + id; s.hidden = true; panes.appendChild(s); });
   var inited = {};
-  function open(id) { clearInterval(breathT); breathT = null; clearInterval(timerT); timerT = null; ORDER.forEach(function (k) { $("#pane-" + k).hidden = k !== id; }); tabs.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-t") === id); }); var pn = $("#pane-" + id); pn.innerHTML = P[id].html(); P[id].init(); window.scrollTo(0, 0); }
+  function open(id) { clearInterval(hhT); clearInterval(breathT); breathT = null; clearInterval(timerT); timerT = null; ORDER.forEach(function (k) { $("#pane-" + k).hidden = k !== id; }); tabs.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-t") === id); }); var pn = $("#pane-" + id); pn.innerHTML = P[id].html(); P[id].init(); window.scrollTo(0, 0); }
   tabs.addEventListener("click", function (e) { var t = e.target.getAttribute && e.target.getAttribute("data-t"); if (t) open(t); });
   $("#brk").onclick = function () { open("calm"); };   // big red "I NEED A BREAK" — visible from any screen
   open("calm");

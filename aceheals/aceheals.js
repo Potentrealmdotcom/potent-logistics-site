@@ -32,6 +32,7 @@
       h = "<h3>" + esc(r.name) + '</h3><div class="brand">' + esc(r.brand) + '</div><div class="big" style="color:' + col + '">' + r.score + ' <small style="font-size:14px;color:var(--m)">Clean Score · ' + E.scoreWords(r.score) + '</small></div><div class="bar"><i style="width:' + r.score + "%;background:" + col + '"></i></div><div class="pills">' +
         (r.flags.length ? r.flags.map(function (f) { return '<span class="pill r">' + esc(f) + "</span>"; }).join("") : '<span class="pill g">No flags</span>') + "</div>" + whyHtml(r.flags);
     }
+    if (mode !== "red" && r.score < 70 && window.AceContent) { var cat = String(r.category || "").toLowerCase(), W2 = window.AceContent.SWAPS, key = /cereal/.test(cat) ? "cereal" : /(beverage|drink|soda|juice)/.test(cat) ? "drink" : /(candy|dessert|sweet|cookie|chocolate)/.test(cat) ? "treat" : /snack/.test(cat) ? "snack" : "default"; h += '<div class="why"><b>Cleaner swaps.</b> ' + W2[key].map(esc).join(" · ") + "</div>"; }
     el.innerHTML = h + '<p class="tiny">Our family\'s preference, not medical advice.</p>'; el.hidden = false;
   }
   function paintHist() { $("#history").innerHTML = hist.slice(0, 8).map(function (h, i) { return '<div class="h" data-i="' + i + '"><div class="n" style="color:' + E.scoreColor(h.score) + '">' + h.score + '</div><div style="flex:1"><b>' + esc(h.name) + '</b><div class="tiny">' + esc(h.code) + "</div></div>›</div>"; }).join(""); $("#history").querySelectorAll(".h").forEach(function (n) { n.onclick = function () { show(hist[+n.getAttribute("data-i")]); }; }); }

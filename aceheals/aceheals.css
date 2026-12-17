@@ -44,3 +44,4 @@ video{width:100%;border-radius:12px;margin-top:8px}.tiny{font-size:12px;color:va
 .kid{display:block;color:inherit;text-decoration:none}
 .roster .sub{letter-spacing:.2em;font-size:12px;color:var(--m);margin:18px 0 8px}.rost{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .rc{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--panel)}.rc b{letter-spacing:.1em;color:var(--y)}.rc p{margin:6px 0;font-size:13.5px;line-height:1.5}.rc q{display:block;font-style:italic;font-size:13px;color:var(--t);margin:4px 0}.rc small{display:block;color:var(--m);font-size:12px;margin-top:4px}.rc small.g{color:var(--o)}
+.healrow{margin:0 0 6px}.healrow a{display:block;text-align:center;text-decoration:none}
