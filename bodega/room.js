@@ -18,6 +18,8 @@
     cubes: { SP: 1.5, R: 1, hw: .46, hh: .46, wy: .15, rowGap: 0 },
     shelf: { SP: 1.45, R: 2, hw: .46, hh: .36, wy: .05, rowGap: 1.05 }
   };
+  var models = {}, mvWrap = document.createElement("div"), mvPool = {}, mvReady = false;
+  mvWrap.style.cssText = "position:fixed;inset:0;pointer-events:none;overflow:hidden"; document.body.insertBefore(mvWrap, document.getElementById("label"));
   var layer = document.createElement("canvas"), lg = layer.getContext("2d"); layer.width = 8; layer.height = 8;
   var pull = null, panel = document.getElementById("pull"), data = null, tab = 0, rail = null, cam = 0, camT = 0, vel = 0, hits = [], imgs = {}, soft = [], dragging = null, lastT = performance.now(), moved = 0, t0 = performance.now(), size = null, added = false;
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -77,7 +79,7 @@
     } else if (rail.wall === "pegs" && pe < .35) {
       g.fillStyle = "#FFFF00"; g.beginPath(); g.arc(mid.sx, top, Math.max(2, kk * .03), 0, 6.283); g.fill(); g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(mid.sx - 1, top + 2, 2, kk * .08);
     }
-    var drawn = false, src = im.ok ? softOf(im) : null;
+    var has3d = !!(o.skip), drawn = has3d, src = (!has3d && im.ok) ? softOf(im) : null;
     if (src) {      // the strips go onto a scratch layer first (source-over, so their seams never double-darken), then the layer is multiplied onto the wall once
       var lx = Math.floor(Math.min(strips[0].sx, strips[N].sx)) - 2, lw = Math.ceil(Math.abs(strips[N].sx - strips[0].sx)) + 6, ly = Math.floor(y0) - 2, lh = Math.ceil(hgt) + 4;
       if (lw > 0 && lh > 0 && lw < 4000 && lh < 4000) {
@@ -87,7 +89,7 @@
         g.shadowColor = "rgba(255,255,255,.28)"; g.shadowBlur = 28; g.drawImage(layer, 0, 0, lw, lh, lx, ly, lw, lh); g.shadowBlur = 0;
       }
     }
-    if (!drawn) {
+    if (!drawn && !has3d) {
       g.strokeStyle = "rgba(255,255,255,.3)"; g.setLineDash([4, 4]); g.strokeRect(strips[0].sx, y0, strips[N].sx - strips[0].sx, hgt); g.setLineDash([]);
       g.fillStyle = "#bbb"; g.font = "600 " + Math.max(10, kk * .05) + "px Helvetica,Arial"; g.textAlign = "center"; g.fillText(im.err ? "photo unavailable" : "loading photo", mid.sx, y0 + hgt / 2);
     }
@@ -126,6 +128,35 @@
     g.strokeStyle = "rgba(255,255,0,.55)"; g.lineWidth = 1.2; g.strokeRect(cx - w / 2, top, w, hgt); g.restore();
   }
 
+
+  // TRUE 3D: when Chat's .glb for a piece is in bodega/models/ (listed in models/index.json) the piece's slot on the rail shows that model in place of the photo card.
+  // The model is a <model-viewer> laid over the canvas at the slot's box; the pulled piece becomes a drag-to-turn model. No model = the real photo, as before.
+  function has3(it) { return !!(mvReady && models[it.handle]); }
+  function viewerFor(it) {
+    var v = mvPool[it.handle]; if (v) return v;
+    v = document.createElement("model-viewer"); v.setAttribute("src", "models/" + encodeURIComponent(it.handle) + ".glb"); v.setAttribute("alt", it.title); v.setAttribute("interaction-prompt", "none"); v.setAttribute("shadow-intensity", "1"); v.setAttribute("environment-image", "neutral"); v.setAttribute("loading", "lazy");
+    v.style.cssText = "position:absolute;background:transparent;pointer-events:none;--poster-color:transparent;display:none"; mvWrap.appendChild(v); return (mvPool[it.handle] = v);
+  }
+  function syncModels(list, one, now) {
+    if (!mvReady) return; var used = {};
+    (list || []).forEach(function (h) { var it = items()[h.i]; if (!models[it.handle]) return; used[it.handle] = 1; place(viewerFor(it), h.b, false); });
+    if (one && one.box && models[one.it.handle]) { used[one.it.handle] = 1; var v = viewerFor(one.it); place(v, one.box, one.p > .95); }
+    Object.keys(mvPool).forEach(function (k) { if (!used[k]) { mvPool[k].style.display = "none"; if (Object.keys(mvPool).length > 14) { mvWrap.removeChild(mvPool[k]); delete mvPool[k]; } } });
+  }
+  function place(v, b, live) {
+    v.style.display = "block"; v.style.left = b.x0 + "px"; v.style.top = b.y0 + "px"; v.style.width = Math.max(10, b.x1 - b.x0) + "px"; v.style.height = Math.max(10, b.y1 - b.y0) + "px";
+    if (live) { v.setAttribute("camera-controls", ""); v.setAttribute("auto-rotate", ""); v.style.pointerEvents = "auto"; } else { v.removeAttribute("camera-controls"); v.removeAttribute("auto-rotate"); v.style.pointerEvents = "none"; }
+  }
+  function loadModels() {
+    fetch("models/index.json").then(function (r) { return r.ok ? r.json() : { handles: [] }; }).then(function (j) {
+      (j.handles || []).forEach(function (h) { models[h] = 1; }); if (!(j.handles || []).length) return;
+      var go = function () { mvReady = true; };
+      if (window.customElements && window.customElements.get("model-viewer")) return go();
+      var sc = document.createElement("script"); sc.type = "module"; sc.src = "https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"; document.head.appendChild(sc);
+      var tries = 0, iv = setInterval(function () { tries++; if (window.customElements && window.customElements.get("model-viewer")) { clearInterval(iv); go(); } else if (tries > 60) clearInterval(iv); }, 150);      // viewer script never loads = photos stay
+    }).catch(function () { });
+  }
+
   function posOf(i) { var wl = W_(); return { col: Math.floor(i / wl.R), row: i % wl.R }; }
   function frame(now) {
     var dt = Math.min(.05, (now - lastT) / 1000); lastT = now; var wl = W_(), SP = wl.SP;
@@ -145,14 +176,15 @@
         var gh = clamp(speed * .035, -.3, .3); drawPiece(list[i], dx - gh * 1.6, yaw + sway, .5, "rgba(255,255,0,1)", { wy: wy }); drawPiece(list[i], dx - gh, yaw + sway, .55, "rgba(255,255,0,1)", { wy: wy });
       }
       if (pull && pull.i === i) return;
-      box = drawPiece(list[i], dx, yaw + sway, a * (pull ? 1 - pull.p * .85 : 1), null, { wy: wy }); if (box) hits.push({ i: i, b: box });
+      box = drawPiece(list[i], dx, yaw + sway, a * (pull ? 1 - pull.p * .85 : 1), null, { wy: wy, skip: has3(list[i]) }); if (box) hits.push({ i: i, b: box });
     });
     if (pull) {
       var pit = list[pull.i], e = pull.p * pull.p * (3 - 2 * pull.p), pps = posOf(pull.i), shiftPx = WIDE ? -W * .16 : 0;
-      var pb = drawPiece(pit, (pps.col * SP - cam) * (1 - e), pull.tilt * e, 1, null, { pull: e, photo: pull.photo, wy: wl.wy + pps.row * wl.rowGap, shift: shiftPx });
+      var pb = drawPiece(pit, (pps.col * SP - cam) * (1 - e), pull.tilt * e, 1, null, { pull: e, photo: pull.photo, wy: wl.wy + pps.row * wl.rowGap, shift: shiftPx, skip: has3(pit) });
       hits = pb ? [{ i: pull.i, b: pb, pulled: true }] : [];
       if (pb && e > .6) { g.save(); g.globalAlpha = (e - .6) / .4; g.fillStyle = "#fff"; g.textAlign = "center"; g.font = "700 " + (WIDE ? 18 : 14) + "px 'Helvetica Neue',Arial"; var tt = pit.title; if (tt.length > 46) tt = tt.slice(0, 44) + "…"; g.fillText(tt, pb.cx, pb.y1 + 26); g.restore(); }
     }
+    syncModels(pull ? null : hits, pull ? { it: list[pull.i], box: hits[0] && hits[0].b, p: pull.p } : null, now);
     if (pull) labelEl.innerHTML = ""; else if (wl.R === 1) { var cur = list[centre]; labelEl.innerHTML = cur ? "<b>" + esc(cur.title) + "</b> · $" + esc(Number(cur.price).toFixed(2)) + " · " + (centre + 1) + " of " + n : ""; }
     else labelEl.innerHTML = "<b>" + esc(rail.label) + "</b> · " + n + (n === 1 ? " piece" : " pieces") + " · tap one to pull it forward";
     requestAnimationFrame(frame);
@@ -236,7 +268,7 @@
     pillsEl.innerHTML = data.TABS.map(function (t, i) { return '<button type="button" data-t="' + i + '" aria-pressed="' + (i === 0) + '">' + esc(t.label) + "</button>"; }).join("") + '<button type="button" class="i" id="infoBtn" aria-label="About this store">i</button><a class="machine" href="vault.html">THE MACHINE</a>';
     pillsEl.addEventListener("click", function (e) { var b = e.target.closest("button[data-t]"); if (b) { setTab(+b.dataset.t); return; } if (e.target.id === "infoBtn") infoEl.hidden = !infoEl.hidden; });
     subsEl.addEventListener("click", function (e) { var b = e.target.closest("button[data-r]"); if (b) setTab(tab, +b.dataset.r); });
-    setTab(0);
+    setTab(0); loadModels();
     window.__room = { data: data, setTab: setTab, setRail: setRail, go: go, pullOff: pullOff, view: function () { return { tab: tab, rail: rail.key, wall: rail.wall, n: rail.items.length }; } };
     requestAnimationFrame(frame);
   }).catch(function () { labelEl.textContent = "The Room could not load. Open the shop instead."; });
