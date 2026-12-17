@@ -4,18 +4,26 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>POTENT Bodega · The Room</title>
-<meta name="description" content="Walk the POTENT Bodega. Every piece hangs on the rail as its real photo." />
+<meta name="description" content="Walk the POTENT Bodega. Every piece hangs in the room as its real photo." />
 <meta name="theme-color" content="#e9e7e2" />
 <link rel="stylesheet" href="room.css" />
 </head>
 <body>
-<canvas id="stage" aria-label="The Bodega room. Drag, scroll or use the arrow keys to glide along the rail."></canvas>
+<canvas id="stage" aria-label="The Bodega room. Drag, scroll or use the arrow keys to glide along the wall."></canvas>
 <header class="mark"><span class="small">BODEGA · VIRTUAL STORE</span><span class="big">POTENT</span></header>
 <div class="label" id="label" aria-live="polite"></div>
-<nav class="pills" id="pills" aria-label="Rails"></nav>
+<nav class="subs" id="subs" aria-label="Clothing rails" hidden></nav>
+<nav class="pills" id="pills" aria-label="Store tabs"></nav>
+<div class="info" id="info" hidden><b>THE FIRST FASHION LINE WITH ROYALTIES</b><br>Drag to glide along the wall. Tap a piece to pull it forward. Every piece is its real photo.</div>
 <a class="shopLink" href="index.html">OPEN THE SHOP</a>
-<aside class="pull" id="pull" hidden><div class="pt"></div><div class="pp"></div><div class="pn"></div><div class="pa"><a class="go" href="index.html">VIEW DETAILS &amp; BUY</a><a class="try" href="index.html">TRY IT ON</a><button class="back" type="button">PUT BACK ON THE RAIL</button></div></aside>
-<div class="hint" id="hint">DRAG TO GLIDE · TAP A PIECE TO PULL IT OFF THE RAIL</div>
+<aside class="pull" id="pull" hidden>
+  <div class="pt"></div><div class="pp"></div>
+  <div class="views" id="views"></div><div class="pn"></div>
+  <div class="sizes" id="sizes" role="group" aria-label="Size"></div>
+  <button class="add" id="add" type="button">ADD TO CART</button>
+  <div class="pa"><a class="cart" href="index.html?bag=1">View cart</a><a class="go" href="index.html">VIEW DETAILS &amp; BUY</a><a class="try" href="index.html?tryon=1">TRY IT ON</a><button class="back" type="button">PUT BACK</button></div>
+</aside>
+<div class="hint" id="hint">DRAG TO GLIDE · TAP A PIECE TO PULL IT FORWARD</div>
 <noscript><p style="padding:24px">The Room needs JavaScript. <a href="index.html">Open the shop</a>.</p></noscript>
 <script src="room-data.js"></script>
 <script src="room.js"></script>

@@ -1,0 +1,12 @@
+const fs = require("fs"), assert = require("assert"), R = require("../bodega/room-data");
+const cat = JSON.parse(fs.readFileSync(__dirname + "/../bodega/catalog.json", "utf8")), fam = JSON.parse(fs.readFileSync(__dirname + "/../bodega/families.json", "utf8")), r = R.build(cat, fam);
+assert.deepStrictEqual(R.TABS.map(t => t.label), ["Store", "Clothing", "Caps", "Bags", "Shoes"], "the five locked bottom tabs");
+const keys = r.rails.map(x => x.key); R.TABS.forEach(t => (t.rails || []).forEach(k => assert(keys.includes(k), "tab rail exists: " + k)));
+const inTabs = [].concat(...R.TABS.filter(t => t.rails).map(t => t.rails)); keys.forEach(k => assert(inTabs.includes(k), "every rail is reachable from a tab: " + k));
+assert.deepStrictEqual(R.TABS.map(t => t.wall), ["rail", "rail", "pegs", "cubes", "shelf"], "walls: rail, rail, pegboard, cubes, shelf");
+const js = fs.readFileSync(__dirname + "/../bodega/room.js", "utf8");
+assert(/multiply/.test(js) && /softOf/.test(js), "garments hang free (white dissolves into the wall)");
+assert(/drag or pick a view to turn/.test(js) && /Added to cart/.test(js) && /potent-bodega-bag/.test(js), "Nike card: views, Added to cart, the shop's own bag");
+assert(/SIZES = \["XS", "S", "M", "L", "XL", "XXL"\]/.test(js), "size buttons XS to XXL");
+assert(/FIRST FASHION LINE WITH ROYALTIES/.test(fs.readFileSync(__dirname + "/../bodega/index.html", "utf8")) && /FIRST FASHION LINE WITH ROYALTIES/.test(fs.readFileSync(__dirname + "/../bodega/room.html", "utf8")), "Tony's locked line stays");
+console.log("bodega-room-walls: PASS");

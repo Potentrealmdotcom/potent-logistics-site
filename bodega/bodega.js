@@ -1242,6 +1242,7 @@
     loadMarket();
     loadLiveDrops();
     renderBag();
+    try { if (/[?&]bag=1/.test(location.search)) openBag(); } catch (e) { }   // the Room's View cart link
     // initial route (loadCatalog will re-run handleHash when ready)
     handleHash();
   }
