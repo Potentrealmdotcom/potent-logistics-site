@@ -139,6 +139,10 @@
     if ($("#exBtn")) return; var b = document.createElement("button"); b.id = "exBtn"; b.type = "button"; b.setAttribute("aria-label", "Open the Exchange"); b.innerHTML = '<img src="/exchange/img/jester-head-64.png" alt="" width="18" height="18" style="vertical-align:-4px;margin-right:7px;border-radius:5px">EXCHANGE';
     b.addEventListener("click", function () { goInside("/exchange/"); }); $("#room").appendChild(b);
   }
+  function billsButton() {
+    if ($("#billsBtn")) return; var b = document.createElement("button"); b.id = "billsBtn"; b.type = "button"; b.setAttribute("aria-label", "Open BILLS"); b.textContent = "BILLS";
+    b.addEventListener("click", function () { goInside("/world/bills.html"); }); $("#room").appendChild(b);
+  }
   function membersButton(owner) {
     if ($("#memBtn")) return; var b = document.createElement("button"); b.id = "memBtn"; b.type = "button"; b.setAttribute("aria-label", "Open the members"); b.textContent = "MEMBERS";
     if (owner) b.style.top = "calc(max(14px,env(safe-area-inset-top)) + 124px)";
@@ -146,7 +150,7 @@
   }
   function startWall(s) {
     if (s.tier !== "owner" || !s.pass) return;
-    listButton(); exchangeButton(); nexusButton(); wall.tok = s.pass; listLoad(s.pass); $("#wall").hidden = false; wallPoll(); wall.timer = setInterval(wallPoll, 60000); requestAnimationFrame(wallFrame);
+    listButton(); exchangeButton(); billsButton(); nexusButton(); wall.tok = s.pass; listLoad(s.pass); $("#wall").hidden = false; wallPoll(); wall.timer = setInterval(wallPoll, 60000); requestAnimationFrame(wallFrame);
   }
 
   function openRoom(s) {

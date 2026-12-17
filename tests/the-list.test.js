@@ -30,6 +30,6 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; con
   ok(!/POTENT/.test(html.replace(/<title>.*?<\/title>/, "")) && !/POTENT/.test(js + css), "no POTENT wordmark on the surface"); ok(/eye-gold/.test(html) && /PRÄDƏKT/.test(html), "gold eye + ['PRÄDƏKT]®");
   ok(!/#[0-9a-f]{3,6}/i.test(css.replace(/#(FFFF00|fff|000|070707|080808|0a0a0a|6b6b00)\b/gi, "").replace(/\d+,\d+,\d+/g, "")), "palette: black / #FFFF00 / white only");
   ok(/noindex/.test(html), "noindex"); ok(!j.items.some(i => /POTENT/.test(i.groupName)), "section headings carry no POTENT wordmark");
-  ok(/tier === "owner"/.test(js) && /listButton\(\); exchangeButton\(\); nexusButton\(\)/.test(rd("world/world.js")), "button only inside the owner branch of the World");
+  ok(/tier === "owner"/.test(js) && /listButton\(\); exchangeButton\(\); billsButton\(\); nexusButton\(\)/.test(rd("world/world.js")), "button only inside the owner branch of the World");
   console.log("the-list:", pass, "passed", fail, "failed"); if (fail) process.exitCode = 1;
 })();
