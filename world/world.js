@@ -135,9 +135,13 @@
     if ($("#listBtn")) return; var b = document.createElement("button"); b.id = "listBtn"; b.type = "button"; b.setAttribute("aria-label", "Open THE LIST"); b.textContent = "THE LIST";
     b.addEventListener("click", function () { goInside("/world/list.html"); }); $("#room").appendChild(b);
   }
+  function exchangeButton() {
+    if ($("#exBtn")) return; var b = document.createElement("button"); b.id = "exBtn"; b.type = "button"; b.setAttribute("aria-label", "Open the Exchange"); b.textContent = "EXCHANGE";
+    b.addEventListener("click", function () { goInside("/exchange/"); }); $("#room").appendChild(b);
+  }
   function startWall(s) {
     if (s.tier !== "owner" || !s.pass) return;
-    listButton(); nexusButton(); wall.tok = s.pass; listLoad(s.pass); $("#wall").hidden = false; wallPoll(); wall.timer = setInterval(wallPoll, 60000); requestAnimationFrame(wallFrame);
+    listButton(); exchangeButton(); nexusButton(); wall.tok = s.pass; listLoad(s.pass); $("#wall").hidden = false; wallPoll(); wall.timer = setInterval(wallPoll, 60000); requestAnimationFrame(wallFrame);
   }
 
   function openRoom(s) {

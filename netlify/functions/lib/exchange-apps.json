@@ -1,0 +1,24 @@
+{
+  "note": "POTENT EXCHANGE catalog (Tony's ruling, Dec 17). An app is shown ONLY while its THE LIST item (listId) is DONE: flip the item on THE LIST and the Exchange adds or removes it. Name, tagline and the record line are read from THE LIST at serve time, so the Exchange never says more than the locked list does.",
+  "categories": ["Business & Trucking", "AI & Assistants", "Music & Creators", "Dating & People", "Rides", "Learn & Books"],
+  "featured": "B5",
+  "apps": [
+    { "listId": "B1",  "glyph": "OS",  "category": "Business & Trucking", "open": { "url": "/os.html", "label": "OPEN" } },
+    { "listId": "B2",  "glyph": "LB",  "category": "Business & Trucking", "open": { "url": "https://potentloadboard.netlify.app", "label": "OPEN", "external": true } },
+    { "listId": "B4",  "glyph": "VC",  "category": "Business & Trucking", "open": { "url": "/voice/", "label": "OPEN" } },
+    { "listId": "B39", "glyph": "AE",  "category": "Business & Trucking", "open": { "url": "/os.html", "label": "OPEN IN OS" }, "note": "Lives inside POTENT OS. Flagged on THE LIST as the wrong product (it duplicates the real email system); listed because Tony named it." },
+    { "listId": "B5",  "glyph": "GF",  "category": "AI & Assistants", "open": { "url": "/elevate/", "label": "OPEN ƏLEVATE" }, "note": "Griffin works behind ƏLEVATE; you reach him through her." },
+    { "listId": "B10", "glyph": "LI",  "category": "AI & Assistants", "open": { "url": "/life/", "label": "OPEN" } },
+    { "listId": "B22", "glyph": "PL",  "category": "AI & Assistants", "open": { "url": "/player/", "label": "OPEN" } },
+    { "listId": "B17", "glyph": "MU",  "category": "Music & Creators", "open": { "url": "/music/", "label": "OPEN" }, "note": "One listing for POTENT MUSIC and the Music room in the World: the same place." },
+    { "listId": "B18", "glyph": "BT",  "category": "Music & Creators", "open": { "url": "/beats/", "label": "OPEN" } },
+    { "listId": "B19", "glyph": "BM",  "category": "Music & Creators", "open": { "url": "/beatman/", "label": "OPEN" } },
+    { "listId": "B20", "glyph": "ST",  "category": "Music & Creators", "open": { "url": "/studio/", "label": "OPEN" } },
+    { "listId": "B21", "glyph": "360", "category": "Music & Creators", "open": { "url": "/music/live.html", "label": "OPEN" } },
+    { "listId": "B9",  "glyph": "LG",  "category": "Dating & People", "open": { "url": "/legit/", "label": "OPEN" }, "note": "One listing for LEGIT and its room in the World." },
+    { "listId": "B7",  "glyph": "NO",  "category": "Rides", "open": { "url": "/noir/cabin.html", "label": "OPEN" }, "note": "The in-car tablet face. Built to run in the car." },
+    { "listId": "A11", "glyph": "CC",  "category": "Learn & Books", "open": { "url": "/ccml/", "label": "OPEN" } },
+    { "listId": "C3",  "glyph": "PB",  "category": "Learn & Books", "open": { "url": "/playbook/", "label": "OPEN" } },
+    { "listId": "C4",  "glyph": "MS",  "category": "Learn & Books", "open": { "url": null, "label": "INSIDE ƏLEVATE" }, "note": "The sales framework that runs inside ƏLEVATE. It is not a page you open." }
+  ]
+}
