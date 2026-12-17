@@ -9,14 +9,18 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; con
   ok((await get()).statusCode === 403, "no pass: refused"); ok((await get(prev)).statusCode === 403, "preview/member pass: refused"); ok((await get("garbage")).statusCode === 403, "bad token refused");
   const r = await get(owner), j = JSON.parse(r.body);
   ok(r.statusCode === 200 && j.ok, "owner pass: served");
-  ok(j.items.length === 142 && j.summary.total === 142, "142 items");
-  ok(j.items.filter(i => i.part === 2).length === 98 && j.items.filter(i => i.part === 3).length === 44, "98 builds + 44 back-end pieces");
+  ok(j.items.length === 139 && j.summary.total === 139, "139 items (Tony's phone list)");
+  ok(j.items.filter(i => i.part === 2).length === 95 && j.items.filter(i => i.part === 3).length === 44, "95 builds + 44 back-end pieces");
   const by = g => j.items.filter(i => i.group === g).length;
-  ok(by("A") === 26 && by("B") === 45 && by("C") === 11 && by("D") === 16, "Part 2 groups 26/45/11/16");
+  ok(by("A") === 26 && by("B") === 42 && by("C") === 11 && by("D") === 16, "Part 2 groups 26/42/11/16");
   ok([9, 5, 10, 6, 5, 6, 1, 2].every((n, k) => by("§" + (k + 1)) === n), "Part 3 sections 9/5/10/6/5/6/1/2");
   ok(j.items.every(i => D.statuses.includes(i.status) && i.name && i.plain && i.source), "every item: name, plain line, source, valid status");
-  ok(new Set(j.items.map(i => i.id)).size === 142, "ids unique");
-  ok(Object.values(j.summary.counts).reduce((a, b) => a + b, 0) === 142 && j.summary.done === j.summary.counts.DONE, "summary adds up");
+  ok(!j.items.some(i => /Limitless Mode|ELD digital log app|^Driver app$/.test(i.name)), "the three apps Tony deleted Dec 17 are gone");
+  const st = id => j.items.find(i => i.id === id).status;
+  ok(st("A17") === "BEING BUILT" && st("A19") === "WAITING ON TONY" && st("P3-21") === "WAITING ON TONY" && st("A15") === "BEING BUILT" && st("P3-11") === "BEING BUILT", "phone-list statuses: Exchange, Keepers x2, Casino, schema files");
+  ok(["A16", "A22", "B44", "P3-28", "P3-29"].every(id => st(id) === "NOT STARTED") && st("P3-04") === "BEING BUILT" && st("D15") === "BEING BUILT" && st("P3-30") === "DONE", "phone-list statuses: Vault, Master World, Foundation, Finix, Vault money, Voice bridge, LiDAR, Creation-credits");
+  ok(new Set(j.items.map(i => i.id)).size === 139, "ids unique");
+  ok(Object.values(j.summary.counts).reduce((a, b) => a + b, 0) === 139 && j.summary.done === j.summary.counts.DONE, "summary adds up");
   ok(D.statuses.join() === "DONE,BEING BUILT,WAITING ON TONY,NOT STARTED,PARKED", "the five statuses");
   // flipping a status moves the bar
   const items = JSON.parse(JSON.stringify(D.items)); items.find(i => i.id === "B8").status = "DONE"; ok(F.summarize(items).done === F.summarize(D.items).done + 1, "flip one -> done count +1");
