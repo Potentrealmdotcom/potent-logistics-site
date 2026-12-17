@@ -24,9 +24,12 @@
   var ji = new Image(); ji.onload = function () { jester.ok = true; }; ji.src = "assets/jester.webp";
 
   // exhibits: the Potent Misfits catalog items (real photos); text is Tony's own catalog copy, nothing added
-  Promise.all([fetch("catalog.json").then(function (r) { return r.json(); }), fetch("families.json").then(function (r) { return r.json(); })]).then(function (a) {
-    ex = a[0].filter(function (p) { return a[1][p.handle] && a[1][p.handle].family === "jar"; }).map(function (p) { return { handle: p.handle, title: p.title, price: p.price, desc: p.description || "", img: p.images && p.images[0] || "", im: null }; });
-    ex.forEach(function (e) { e.im = new Image(); e.im.onload = function () { e.ok = true; }; e.im.onerror = function () { e.err = true; }; if (e.img) e.im.src = IMG_BASE + e.img; });
+  // Tony's own art pieces (gallery-art.json) hang first, shown whole: never stretched, cropped or recolored. No price, no invented copy.
+  var artPieces = fetch("gallery-art.json").then(function (r) { return r.json(); }).catch(function () { return []; });
+  Promise.all([fetch("catalog.json").then(function (r) { return r.json(); }), fetch("families.json").then(function (r) { return r.json(); }), artPieces]).then(function (a) {
+    var arts = (a[2] || []).map(function (p) { return { handle: p.handle, title: p.title, price: "", desc: "", img: p.img, src: p.img, art: true, im: null }; });
+    ex = arts.concat(a[0].filter(function (p) { return a[1][p.handle] && a[1][p.handle].family === "jar"; }).map(function (p) { return { handle: p.handle, title: p.title, price: p.price, desc: p.description || "", img: p.images && p.images[0] || "", im: null }; }));
+    ex.forEach(function (e) { e.im = new Image(); e.im.onload = function () { e.ok = true; }; e.im.onerror = function () { e.err = true; }; if (e.img) e.im.src = e.art ? e.img : IMG_BASE + e.img; });
   }).catch(function () { });
 
   function pass() { try { var j = JSON.parse(sessionStorage.getItem("pw_pass") || "null"); return j && j.pass || ""; } catch (e) { return ""; } }
@@ -88,7 +91,8 @@
     ex.forEach(function (e, k) {
       var c = (k - (n - 1) / 2) * span - (walk - .5) * span * (n - 1), hw = .55 / R, strips = 14, j, any = false, xs = [];
       if (Math.abs(c) > 1.2) return;
-      for (j = 0; j <= strips; j++) { a = c - hw + 2 * hw * j / strips; xs.push({ x: W / 2 + F * Math.tan(a), t: wy(2.3, a), b: wy(.55, a), a: a }); }
+      var yT = 2.3, yB = .55; if (e.art && e.ok) { var fh = 2 * hw * R * e.im.naturalHeight / e.im.naturalWidth, cm = (yT + yB) / 2; yT = cm + fh / 2; yB = cm - fh / 2; }
+      for (j = 0; j <= strips; j++) { a = c - hw + 2 * hw * j / strips; xs.push({ x: W / 2 + F * Math.tan(a), t: wy(yT, a), b: wy(yB, a), a: a }); }
       for (j = 0; j < strips; j++) { var s0 = xs[j], s1 = xs[j + 1], sw = s1.x - s0.x + .6;
         if (e.ok) { try { g.drawImage(e.im, e.im.naturalWidth * j / strips, 0, e.im.naturalWidth / strips, e.im.naturalHeight, s0.x, s0.t, sw, s0.b - s0.t); any = true; } catch (er) { } } else { g.fillStyle = "#1c1912"; g.fillRect(s0.x, s0.t, sw, s0.b - s0.t); } }
       var mid = xs[strips >> 1]; if (!any) { g.fillStyle = "#9c957f"; g.font = "600 12px Helvetica,Arial"; g.textAlign = "center"; g.fillText(e.err ? "photo unavailable" : "loading photo", mid.x, (mid.t + mid.b) / 2); }
@@ -116,8 +120,8 @@
     opening = true; say(""); jsay("");
   }
   function showDetail(e) {
-    document.getElementById("dt").textContent = e.title; document.getElementById("dp").textContent = "$" + Number(e.price).toFixed(2); document.getElementById("dd").textContent = e.desc;
-    var art = document.getElementById("dart"); art.innerHTML = e.ok ? '<img alt="' + esc(e.title) + '" src="' + esc(IMG_BASE + e.img) + '">' : '<div class="blank">photo not available yet</div>'; det.hidden = false;
+    document.getElementById("dt").textContent = e.title; document.getElementById("dp").textContent = e.art ? "" : "$" + Number(e.price).toFixed(2); document.getElementById("dd").textContent = e.desc;
+    var art = document.getElementById("dart"); art.innerHTML = e.ok ? '<img alt="' + esc(e.title) + '" src="' + esc(e.art ? e.img : IMG_BASE + e.img) + '"' + (e.art ? ' style="border-radius:0"' : "") + ">" : '<div class="blank">photo not available yet</div>'; det.hidden = false;
   }
   cv.addEventListener("pointerdown", function (e) { cv.setPointerCapture(e.pointerId); dragging = { x: e.clientX, w0: walkT, lx: e.clientX, lt: performance.now() }; moved = 0; });
   cv.addEventListener("pointermove", function (e) { if (!dragging || phase !== "gallery") return; var dx = e.clientX - dragging.x; moved = Math.max(moved, Math.abs(dx)); var per = Math.max(1, (ex.length - 1)) * W * .45; walkT = clamp(dragging.w0 - dx / per, 0, 1); var now = performance.now(), dtm = (now - dragging.lt) / 1000; if (dtm > 0) { vel = clamp(-(e.clientX - dragging.lx) / per / dtm, -2, 2); dragging.lx = e.clientX; dragging.lt = now; } });
