@@ -1,0 +1,13 @@
+{
+  "source": "Tony's Nov 18, 2026 flavor catalog (the data source for the vending detail views), as compiled in BODEGA-FULL-BUILD-for-chat-2026-12-17 §3.3-3.4. Data only: not wired to any page until a detail-view spec exists.",
+  "disclaimer": "Figures are supplied listings, not independently verified laboratory results; actual values require the product COA / batch lab verification.",
+  "jarWeight": "3.5 g",
+  "flavors": [
+    { "n": 1, "name": "GRIFFIN'S BREATH", "genetics": "Jelly Breath × Permanent Marker", "thc": "38%", "priceUsd": 150, "note": "The catalog governs (Tony, Nov 18). The label artwork still prints the old Mendo Breath line: its text fix is owed; the art is not altered here." },
+    { "n": 2, "name": "JAPANESE CHEESECAKE", "genetics": "Haze × Gelato 44", "thc": "33%", "priceUsd": 100 },
+    { "n": 3, "name": "GUMBO", "genetics": "NYC Gumbo", "thc": "31%", "priceUsd": 100, "note": "Aroma profile awaits batch-specific confirmation." },
+    { "n": 4, "name": "WHITE CHERRY SLUSHIE", "genetics": "Gelato 33 × White Shark", "thc": "33% / 27% (two figures listed)", "priceUsd": 100 },
+    { "n": 5, "name": "PINK BUBBLEGUM SLUSHIE", "genetics": "Bubblegum Gelato", "thc": "34%", "priceUsd": 100 }
+  ],
+  "grabba": { "note": "Tobacco, its own product, not a flavor.", "tubeUsd": 2.5, "tenPackUsd": 25 }
+}
