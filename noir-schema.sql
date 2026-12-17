@@ -1,6 +1,6 @@
 -- NOIR Phase 1 schema. PROPOSED, NOT APPLIED. Applies only after Tony says "apply it".
 -- Plain words: five NEW tables (nothing existing is touched, nothing is dropped or deleted).
---   noir_vehicles        the fleet roster (Buick Envista = standard working car; Alfa Romeo Stelvio Quadrifoglio = luxury, COMING SOON)
+--   noir_vehicles        the fleet roster (Alfa Romeo Stelvio Quadrifoglio, Alfa Rosso = the face car since Dec 17, COMING SOON; Buick Envista = no longer the face car; display text is code-owned, see lib/noir.js DISPLAY)
 --   noir_interest        people who want to hear first about a coming-soon car or the launch
 --   noir_routes          a rider's standing (recurring) route: the rule, who it is for
 --   noir_bookings        every advance booking, single trips and each occurrence of a recurring route

@@ -47,7 +47,7 @@
   function load(){call("GET").then(function(d){
     if(!d.ok){$("#gate").hidden=false;return}
     $("#app").hidden=false;$("#bn").textContent=d.brand.name;$("#bc").textContent=d.brand.credit;$("#warn").hidden=!!d.schemaApplied;
-    $("#fleet").innerHTML=d.fleet.map(function(v){return '<div class="k"><div><b>'+esc(v.name)+'</b> · '+esc(v.klass)+' · '+esc(v.status.replace("_"," "))+(v.dispatchable?' · <span style="color:var(--ok)">DISPATCHABLE</span>':' · not dispatchable')+'</div><div>'+
+    $("#fleet").innerHTML=d.fleet.map(function(v){return '<div class="k"><div><b>'+esc(v.name)+'</b>'+(v.face?' · <b>FACE CAR</b>':'')+(v.note?' · '+esc(v.note):'')+' · '+esc(v.klass)+' · '+esc(v.status.replace("_"," "))+(v.dispatchable?' · <span style="color:var(--ok)">DISPATCHABLE</span>':' · not dispatchable')+'</div><div>'+
       ["purchased","insured","verified","approved"].map(function(g){return '<button class="gate" data-v="'+esc(v.id)+'" data-g="'+g+'" aria-pressed="'+(v.gates&&v.gates[g]===true)+'">'+g.toUpperCase()+'</button> '}).join("")+
       '<select class="mini" data-vs="'+esc(v.id)+'">'+["active","coming_soon","retired"].map(function(s){return '<option value="'+s+'"'+(s===v.status?" selected":"")+">"+s.replace("_"," ")+"</option>"}).join("")+"</select></div></div>"}).join("");
     $("#drvWarn").hidden=!!d.driverTablesApplied;

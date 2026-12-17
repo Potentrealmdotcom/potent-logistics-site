@@ -12,9 +12,9 @@ const BRAND = { name: "NOIR", credit: "by " + MARK };
 // ---- fleet seed (Tony, Dec 9): the Buick Envista is the working standard car; the Stelvio Quadrifoglio is the luxury line, COMING SOON ----
 const GATES = ["purchased", "insured", "verified", "approved"];
 const FLEET_SEED = [
-  { id: "envista-2024", name: "Buick Envista", make: "Buick", model: "Envista", trim: null, year: 2024, color: "Black", klass: "standard", status: "active", gates: { purchased: true, insured: false, verified: false, approved: false }, sort: 1,
+  { id: "envista-2024", name: "Buick Envista", make: "Buick", model: "Envista", trim: null, year: 2024, color: "Black", klass: "standard", status: "active", gates: { purchased: true, insured: false, verified: false, approved: false }, sort: 2,
     blurb: "The standard car. Clean, quiet, on time." },
-  { id: "stelvio-quadrifoglio", name: "Alfa Romeo Stelvio Quadrifoglio", make: "Alfa Romeo", model: "Stelvio", trim: "Quadrifoglio", year: 2018, color: "Alfa Rosso", klass: "luxury", status: "coming_soon", gates: { purchased: false, insured: false, verified: false, approved: false }, sort: 2,
+  { id: "stelvio-quadrifoglio", name: "Alfa Romeo Stelvio Quadrifoglio", make: "Alfa Romeo", model: "Stelvio", trim: "Quadrifoglio", year: 2018, color: "Alfa Rosso", klass: "luxury", status: "coming_soon", gates: { purchased: false, insured: false, verified: false, approved: false }, sort: 1,
     blurb: "The luxury line. 505 HP, 2.9L twin-turbo V6, Q4 all-wheel drive. Coming soon: join the list to hear first." }
 ];
 // ARRIVAL DATES (Tony, Dec 9): the Stelvio Quadrifoglio arrives FEBRUARY 1, 2027. It stays COMING SOON until then, and PRE-BOOKINGS ARE OPEN NOW for ride dates on or after that day (the deposit's funding engine).
@@ -24,6 +24,12 @@ const HEROES = { "stelvio-quadrifoglio": "/noir/img/stelvio-4672274-engine.webp"
 const PHOTOS = { "stelvio-quadrifoglio": [{ src: "/noir/img/stelvio-4672274-engine.webp", alt: "Engine bay, 2.9L twin-turbo V6, Alfa Rosso paint" }, { src: "/noir/img/stelvio-4672274-interior.webp", alt: "Rear seat, red and black interior" }] };
 // THE PLAN CAR (Tony, Dec 17): the 2018 Alfa Romeo Stelvio Quadrifoglio on Carvana, vehicle 4672274. Specs as Tony gave them.
 // Colour and interior come from the listing (Tony/Quill, Dec 17); the page gives no VIN, so none is recorded. Price and mileage stay private (not public data).
+// THE FACE CAR (Tony, Dec 17): the red Stelvio Quadrifoglio replaces the black Buick Envista as the car NOIR shows. The Envista stays on the roster
+// (its gates and existing dispatch rules are untouched) but is no longer shown to the public and is listed last in admin.
+// The live noir_vehicles table still holds the old display text, so these code-owned display fields are laid over the rows by id (no database change).
+const FACE_ID = "stelvio-quadrifoglio", NOT_FACE = { "envista-2024": true };
+const DISPLAY = { "stelvio-quadrifoglio": { year: 2018, color: "Alfa Rosso", sort: 1, face: true, blurb: "The luxury line. 505 HP, 2.9L twin-turbo V6, Q4 all-wheel drive. Coming soon: join the list to hear first." }, "envista-2024": { sort: 2, face: false, note: "No longer the face car (Tony, Dec 17)" } };
+function faced(list) { return (list || []).map(function (v) { return Object.assign({}, v, DISPLAY[v.id] || {}); }).sort(function (a, b) { return (a.sort || 99) - (b.sort || 99); }); }
 const SPECS = { "stelvio-quadrifoglio": { hp: 505, engine: "2.9L twin-turbo V6", drive: "Q4 all-wheel drive", exterior: "Alfa Rosso (red)", interior: "Red and black" } };
 const LISTINGS = { "stelvio-quadrifoglio": { source: "Carvana", vehicleId: "4672274", url: "https://www.carvana.com/vehicle/4672274" } };
 const ARRIVES = { "stelvio-quadrifoglio": "2027-02-01" };
@@ -264,4 +270,4 @@ function validateFullDay(b, opts) {
   return { ok: true, errors: [], booking: { pickup: pickup, dropoff: itin.slice(0, 200), contact: c.contact, startsAt: c.start.toISOString(), endsAt: end.toISOString(), durationMin: hours * 60, passengers: c.pax, klass: c.klass, notes: notes, package: pkg } };
 }
 
-module.exports = { PKG_TAG, packageOf, packageSettings, dayTerms, dayCalc, validateDateNight, validateFullDay, HEROES, PHOTOS, SPECS, LISTINGS, ARRIVES, arrivesOn, MARK, BRAND, GATES, FLEET_SEED, OPEN_DECISIONS, LIMITS, TZ_DEFAULT, dispatchable, missingGates, localToUtc, weekday, addDays, validateRule, expandOccurrences, overlaps, findConflicts, findRiderConflicts, availableVehicles, clean, phoneE164, emailOk, contactOf, validateBooking, initialStatus };
+module.exports = { PKG_TAG, packageOf, packageSettings, dayTerms, dayCalc, validateDateNight, validateFullDay, FACE_ID, NOT_FACE, faced, HEROES, PHOTOS, SPECS, LISTINGS, ARRIVES, arrivesOn, MARK, BRAND, GATES, FLEET_SEED, OPEN_DECISIONS, LIMITS, TZ_DEFAULT, dispatchable, missingGates, localToUtc, weekday, addDays, validateRule, expandOccurrences, overlaps, findConflicts, findRiderConflicts, availableVehicles, clean, phoneE164, emailOk, contactOf, validateBooking, initialStatus };

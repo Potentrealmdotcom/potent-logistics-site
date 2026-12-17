@@ -21,7 +21,7 @@ exports.handler = async function (event, ctx, deps) {
   if (event.httpMethod === "GET") {
     const q = async function (p) { try { const r = await sb(p); return r.ok && Array.isArray(r.data) ? r.data : null; } catch (e) { return null; } };
     const veh = await q("noir_vehicles?select=*&order=sort.asc"), live = !!veh;
-    const fleet = (veh || N.FLEET_SEED).map(function (v) { return Object.assign({}, v, { dispatchable: N.dispatchable(v), missing: N.missingGates(v) }); });
+    const fleet = N.faced(veh || N.FLEET_SEED).map(function (v) { return Object.assign({}, v, { dispatchable: N.dispatchable(v), missing: N.missingGates(v) }); });
     const bookings = (await q("noir_bookings?select=*&status=neq.cancelled&order=starts_at.asc&limit=200")) || [];
     const routes = (await q("noir_routes?select=id,contact,pickup,dropoff,klass,rule,status,created_at&order=created_at.desc&limit=100")) || [];
     const interest = (await q("noir_interest?select=vehicle_id,kind,created_at&limit=1000")) || [];

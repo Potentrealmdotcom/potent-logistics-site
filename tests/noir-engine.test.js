@@ -56,4 +56,9 @@ ok(N.validateBooking(Object.assign({}, good, { pickup: "<script>x</script>" }), 
 ok(N.initialStatus("luxury", live, [], good.startsAt, v.booking.endsAt).note === "luxury_coming_soon" && N.initialStatus("luxury", live, [], good.startsAt, v.booking.endsAt).vehicle_id === null, "a luxury request is held, never assigned a car");
 ok(N.initialStatus("standard", fleet(), [], v.booking.startsAt, v.booking.endsAt).note === "not_in_service_yet" && N.initialStatus("standard", fleet(), [], v.booking.startsAt, v.booking.endsAt).vehicle_id === null, "until the gates pass, a standard request is held as 'not in service yet', never confirmed");
 ok(N.initialStatus("standard", live, [], v.booking.startsAt, v.booking.endsAt).vehicle_id === "envista-2024" && N.initialStatus("standard", live, [], v.booking.startsAt, v.booking.endsAt).status === "requested", "once the car passes every gate it is held for the slot (still requested: a person confirms)");
+{ const stale = [{ id: "envista-2024", name: "Buick Envista", klass: "standard", status: "active", color: "Black", sort: 1, gates: {} }, { id: "stelvio-quadrifoglio", name: "Alfa Romeo Stelvio Quadrifoglio", klass: "luxury", status: "coming_soon", color: null, year: null, sort: 2, blurb: "old", gates: {} }];
+  const fc = N.faced(stale);
+  ok(fc[0].id === "stelvio-quadrifoglio" && fc[0].color === "Alfa Rosso" && fc[0].year === 2018 && fc[0].face === true && /505 HP/.test(fc[0].blurb), "face car: the red Stelvio leads and its display text overrides a stale database row");
+  ok(fc[1].id === "envista-2024" && fc[1].face === false && /No longer the face car/.test(fc[1].note) && N.NOT_FACE["envista-2024"] && N.dispatchable(fc[1]) === false, "the Envista is last, marked no longer the face car, and still not dispatchable");
+}
 console.log(pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);

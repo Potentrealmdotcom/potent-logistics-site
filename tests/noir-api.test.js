@@ -17,15 +17,15 @@ const j = (r) => JSON.parse(r.body);
 (async () => {
   const db = mkdb(true), person = { name: "Sam Rider", phone: "(404) 555-0101" };
   let g = j(await P.handler({ httpMethod: "GET", headers: {} }, {}, { sb: db.sb }));
-  ok(g.ok && g.bookingsOpen && g.fleet.length === 2 && g.brand.credit === "by ['PRÄDƏKT]®", "GET: brand + fleet, bookings open when the tables exist");
-  ok(g.fleet.find(v => v.id === "envista-2024").color === "Black", "the Envista is listed as Black");
+  ok(g.ok && g.bookingsOpen && g.fleet.length === 1 && g.brand.credit === "by ['PRÄDƏKT]®", "GET: brand + fleet, bookings open when the tables exist");
+  ok(!g.fleet.find(v => v.id === "envista-2024") && g.fleet[0].id === "stelvio-quadrifoglio" && g.fleet.length === 1, "the red Stelvio is the face car; the Envista is no longer shown publicly");
   ok(g.fleet.find(v => v.id === "stelvio-quadrifoglio").color === "Alfa Rosso", "the plan Stelvio Quadrifoglio is Alfa Rosso (red), coming soon");
-  ok(g.fleet.find(v => v.id === "stelvio-quadrifoglio").hero === "/noir/img/stelvio-4672274-engine.webp" && !g.fleet.find(v => v.id === "envista-2024").hero, "the white Stelvio carries its approved hero; the Envista has none yet");
+  ok(g.fleet.find(v => v.id === "stelvio-quadrifoglio").hero === "/noir/img/stelvio-4672274-engine.webp", "the Stelvio carries the listing photo hero");
   { const st = g.fleet.find(v => v.id === "stelvio-quadrifoglio"); ok(st.year === 2018 && st.specs.hp === 505 && st.specs.engine === "2.9L twin-turbo V6" && st.specs.drive === "Q4 all-wheel drive" && /505 HP/.test(st.blurb) && N.LISTINGS["stelvio-quadrifoglio"].vehicleId === "4672274", "the plan car is the 2018 Stelvio Quadrifoglio: 505 HP, 2.9L twin-turbo V6, Q4 AWD, Carvana 4672274"); ok(st.photos.length === 2 && st.photos.every(x => require("fs").existsSync(__dirname + "/.." + x.src)) && st.specs.interior === "Red and black", "two real photos of this car, files present, red/black interior"); ok(!/vin|price|mileage|52,?384|29,?590/i.test(JSON.stringify(st)), "no VIN, price or mileage in the public car"); }
-  ok(g.fleet.find(v => v.id === "stelvio-quadrifoglio").comingSoon === true && g.fleet.find(v => v.id === "envista-2024").comingSoon === false, "the Stelvio Quadrifoglio shows as COMING SOON; the Envista does not");
+  ok(g.fleet.find(v => v.id === "stelvio-quadrifoglio").comingSoon === true, "the Stelvio Quadrifoglio shows as COMING SOON; the Envista does not");
   ok(!/potent/i.test(JSON.stringify(g)) && !JSON.stringify(g).includes("gates"), "nothing customer-facing says Potent, and gate details are not leaked");
   const off = mkdb(false); g = j(await P.handler({ httpMethod: "GET", headers: {} }, {}, { sb: off.sb }));
-  ok(g.ok && g.bookingsOpen === false && g.fleet.length === 2, "tables not applied yet: the fleet still shows (from the built-in roster), bookings are not open");
+  ok(g.ok && g.bookingsOpen === false && g.fleet.length === 1, "tables not applied yet: the fleet still shows (from the built-in roster), bookings are not open");
   let r = await post(off, { action: "book", pickup: "A", dropoff: "B", contact: person, startsAt: "2026-12-20T14:00:00Z" });
   ok(r.statusCode === 503 && /Nothing was saved/.test(j(r).error), "tables not applied: a booking says plainly that nothing was saved");
   // book

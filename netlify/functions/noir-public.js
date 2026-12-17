@@ -1,5 +1,5 @@
 // NOIR public API (no login): the fleet, "tell me first" interest, advance bookings, and recurring routes.
-//   GET                      -> brand, fleet (Envista = standard, Stelvio Quadrifoglio = COMING SOON), what the calendar can do today
+//   GET                      -> brand, fleet (the red Stelvio Quadrifoglio is the face car, COMING SOON; the Envista is no longer shown), what the calendar can do today
 //   POST {action:"interest"} -> a name + phone/email to hear first (consent timestamp recorded)
 //   POST {action:"book"}     -> one advance booking request, held on the calendar
 //   POST {action:"route"}    -> a recurring route: stored once, every occurrence is its own booking
@@ -17,8 +17,8 @@ function limited(ip) { const k = ip + ":" + Math.floor(Date.now() / 600000); hit
 const pub = (v) => ({ id: v.id, name: v.name, year: v.year || null, color: v.color || null, arrives: N.ARRIVES[v.id] || null, hero: N.HEROES[v.id] || null, specs: N.SPECS[v.id] || null, photos: N.PHOTOS[v.id] || [], klass: v.klass, status: v.status, comingSoon: v.status !== "active", blurb: v.blurb || "" });
 
 async function loadFleet(sb) {
-  try { const r = await sb("noir_vehicles?select=*&order=sort.asc"); if (r.ok && Array.isArray(r.data) && r.data.length) return { fleet: r.data, live: true }; } catch (e) { }
-  return { fleet: N.FLEET_SEED, live: false };
+  try { const r = await sb("noir_vehicles?select=*&order=sort.asc"); if (r.ok && Array.isArray(r.data) && r.data.length) return { fleet: N.faced(r.data), live: true }; } catch (e) { }
+  return { fleet: N.faced(N.FLEET_SEED), live: false };
 }
 // Tony's package numbers (full-day price, mileage cap, overage rate, date-night price) live in his open decisions; only what he has answered is ever shown.
 async function loadSettings(sb) { try { const r = await sb("noir_open_decisions?select=key,answer"); return N.packageSettings(r.ok && Array.isArray(r.data) ? r.data : []); } catch (e) { return N.packageSettings([]); } }
@@ -26,7 +26,7 @@ exports.handler = async function (event, ctx, deps) {
   deps = deps || {}; const sb = deps.sb || B.sb, now = deps.now || new Date().toISOString();
   if (event.httpMethod === "GET") {
     const f = await loadFleet(sb);
-    return B.J(200, { ok: true, lanes: D.LANES, bundle: D.BUNDLE, cabin: CAB.catalogue(), survey: SV.catalogue(), brand: N.BRAND, fleet: f.fleet.map(pub), bookingsOpen: f.live, packages: await (async function () { const st = await loadSettings(sb); return { dateNightPrice: st.dateNightPrice, dayPrice: st.dayPrice, dayMiles: st.dayMiles, dayOverPerMile: st.dayOverPerMile, dayMaxHours: st.dayMaxHours, dayTerms: N.dayTerms(st) }; })(), limits: { maxAdvanceDays: N.LIMITS.maxAdvanceDays, minLeadMin: N.LIMITS.minLeadMin, maxPassengers: N.LIMITS.maxPassengers }, tz: N.TZ_DEFAULT });
+    return B.J(200, { ok: true, lanes: D.LANES, bundle: D.BUNDLE, cabin: CAB.catalogue(), survey: SV.catalogue(), brand: N.BRAND, fleet: f.fleet.filter(function (v) { return !N.NOT_FACE[v.id]; }).map(pub), bookingsOpen: f.live, packages: await (async function () { const st = await loadSettings(sb); return { dateNightPrice: st.dateNightPrice, dayPrice: st.dayPrice, dayMiles: st.dayMiles, dayOverPerMile: st.dayOverPerMile, dayMaxHours: st.dayMaxHours, dayTerms: N.dayTerms(st) }; })(), limits: { maxAdvanceDays: N.LIMITS.maxAdvanceDays, minLeadMin: N.LIMITS.minLeadMin, maxPassengers: N.LIMITS.maxPassengers }, tz: N.TZ_DEFAULT });
   }
   if (event.httpMethod !== "POST") return B.J(405, { ok: false });
   const ip = String((event.headers || {})["x-nf-client-connection-ip"] || (event.headers || {})["x-forwarded-for"] || "x").split(",")[0].trim();
