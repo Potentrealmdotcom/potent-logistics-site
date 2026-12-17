@@ -274,3 +274,13 @@ body{background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.10),rgba(0,0
 .card-title{color:#fff}.card-price{color:#FFFF00}
 .hero{background:transparent}
 .section-title,.shop-head h2{letter-spacing:.02em}
+
+/* try-on editorial (locked #14): headline left, figure centre, details right, on the light page of the frame */
+.tryon-ed{position:fixed;inset:0;z-index:120;background:#f3f1ec;color:#111;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:2vw;padding:4vh 4vw}
+.tryon-ed .ted-h{font-weight:900;font-size:clamp(24px,4.4vw,64px);line-height:.95;letter-spacing:-.02em;text-transform:uppercase;overflow-wrap:break-word;hyphens:manual}
+.tryon-ed .ted-c{max-height:84vh;max-width:40vw;width:auto;height:auto;justify-self:center}
+.tryon-ed .ted-r{justify-self:end;text-align:left;max-width:260px}
+.tryon-ed .ted-n{font-weight:800;margin-bottom:6px}.tryon-ed .ted-p{margin-bottom:16px}
+.tryon-ed .btn{background:#000;color:#fff;border-color:#000}
+.tryon-ed .ted-x{position:absolute;top:14px;right:18px;border:0;background:none;font-size:34px;cursor:pointer;color:#111}
+@media(max-width:720px){.tryon-ed{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;text-align:center}.tryon-ed .ted-c{max-width:80vw;max-height:52vh}.tryon-ed .ted-r{justify-self:center;text-align:center}.tryon-ed .ted-h{font-size:34px}}
