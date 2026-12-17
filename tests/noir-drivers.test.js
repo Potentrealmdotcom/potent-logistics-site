@@ -59,7 +59,7 @@ ok(D.dayPlan([J("x", "2026-12-15T12:00:00Z", "2026-12-15T14:00:00Z", null), J("y
 ok(D.dayPlan([J("x", "2026-12-15T12:00:00Z", "2026-12-15T13:00:00Z", null)]).earnings === null, "an unpriced job: day earnings stay unknown, never invented");
 const fe = D.forwardEarnings([J("a", "2026-12-15T15:00:00Z", "x", 50), J("b", "2026-12-15T20:00:00Z", "x", 25), J("c", "2026-12-16T15:00:00Z", "x", null)]); ok(fe.days.length === 2 && fe.days[0].pay === 75 && fe.unpriced === 1 && fe.total === 75, "forward earnings by Eastern day");
 // ---- decisions
-ok(N.OPEN_DECISIONS.length === 18 && ["take_rate_pct", "licence_path", "dps_licence_received", "carrier_insurance_in_place", "mileage_rate"].every(k => N.OPEN_DECISIONS.some(d => d.key === k)), "five new owner decisions, all blank by default");
+ok(N.OPEN_DECISIONS.length === 21 && ["take_rate_pct", "licence_path", "dps_licence_received", "carrier_insurance_in_place", "mileage_rate"].every(k => N.OPEN_DECISIONS.some(d => d.key === k)), "five new owner decisions, all blank by default");
 (async () => {
   // ---- API: airport lane booking + application intake + admin gates
   const sent = [], send = async (to, subject, text, link, from, html) => { sent.push({ to, subject, text, html }); return { ok: true }; };

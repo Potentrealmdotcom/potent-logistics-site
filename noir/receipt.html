@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>NOIR Receipt Check</title><meta name="robots" content="noindex" />
+<link rel="stylesheet" href="noir.css" /><link rel="stylesheet" href="rider.css" /><link rel="stylesheet" href="receipt.css" />
+</head><body>
+<main class="wrap">
+  <header class="lock"><div class="name" style="font-size:clamp(40px,14vw,64px)">NOIR</div><div class="credit">by ['PRÄDƏKT]®</div><p class="tag">Receipt Check</p></header>
+
+  <section class="panel" id="rc0"><p class="note">Loading…</p></section>
+
+  <section class="panel" id="rc1" hidden>
+    <h2>See what this ride could cost with NOIR</h2>
+    <p class="sub">Upload your own ride receipt. You choose to; nothing else is read from your phone, and NOIR never opens your ride-app account.</p>
+    <div id="notice" class="note"></div>
+    <label class="ck"><input type="checkbox" id="cDispute" /> <span id="tDispute"></span></label>
+    <label class="ck"><input type="checkbox" id="cMarketing" /> <span id="tMarketing"></span></label>
+    <p class="note">Both boxes are optional and separate. You can leave both empty and still see your comparison.</p>
+    <label for="file">Screenshot of your receipt (PNG, JPEG or WebP, up to 4 MB)</label>
+    <input id="file" type="file" accept="image/png,image/jpeg,image/webp" />
+    <img id="pv" alt="Your receipt" hidden />
+    <input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <button class="btn" type="button" id="up" disabled>UPLOAD</button>
+    <div id="m1" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" id="rc2" hidden>
+    <h2>Check the numbers</h2>
+    <p class="sub">Type what your receipt shows. We only keep what you confirm.</p>
+    <p class="note" id="detNote" hidden>We read these from your picture. Check each one.</p>
+    <div class="row"><div><label for="nFare">Fare</label><input id="nFare" inputmode="decimal" placeholder="e.g. 18.40" /></div><div><label for="nTip">Tip</label><input id="nTip" inputmode="decimal" placeholder="e.g. 3.00" /></div></div>
+    <label for="nTotal">Total you paid</label><input id="nTotal" inputmode="decimal" placeholder="e.g. 21.40" />
+    <button class="btn" type="button" id="cf">CONFIRM</button>
+    <div id="m2" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" id="rc3" hidden>
+    <h2>Your ride, with your numbers</h2>
+    <ul class="sum" id="cmp"></ul>
+    <p class="note" id="cmpNote"></p>
+    <h2 style="margin-top:22px">Want to hear when NOIR opens?</h2>
+    <p class="note">Optional. Tony reaches out himself.</p>
+    <label for="jn">Your name</label><input id="jn" autocomplete="name" maxlength="80" />
+    <label for="jc">Mobile or email</label><input id="jc" autocomplete="off" maxlength="200" />
+    <label class="ck"><input type="checkbox" id="jok" /> <span>I'm giving Tony my details so he can reach out about NOIR.</span></label>
+    <button class="btn" type="button" id="jgo">JOIN THE NOIR LIST</button>
+    <div id="m3" aria-live="polite"></div>
+    <button class="btn ghost" type="button" id="del">DELETE MY UPLOAD</button>
+  </section>
+</main>
+<script src="receipt.js"></script>
+</body></html>

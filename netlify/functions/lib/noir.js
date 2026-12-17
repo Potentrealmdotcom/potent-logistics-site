@@ -44,7 +44,11 @@ const OPEN_DECISIONS = [
   { key: "licence_path", label: "Georgia licence path: limousine carrier or TNC (decide after talking to DPS or a lawyer)" },
   { key: "dps_licence_received", label: "Georgia DPS licence/certificate received? (answer yes received when you hold it)" },
   { key: "carrier_insurance_in_place", label: "For-hire carrier insurance bound? (answer yes in place when it is)" },
-  { key: "mileage_rate", label: "Mileage deduction rate per mile in dollars for the driver tax summary (the current IRS business rate; confirm with a tax professional)" }
+  { key: "mileage_rate", label: "Mileage deduction rate per mile in dollars for the driver tax summary (the current IRS business rate; confirm with a tax professional)" },
+  // Receipt Check (Dec 17): the structure is built; these three answers are Tony's and nothing is invented in their place
+  { key: "receipt_pricing_source", label: "Receipt Check: the approved NOIR pricing source for the comparison" },
+  { key: "receipt_retention", label: "Receipt Check: how long receipt evidence is kept" },
+  { key: "receipt_privacy", label: "Receipt Check: the privacy notice text shown before a passenger uploads" }
 ];
 
 function dispatchable(v) {

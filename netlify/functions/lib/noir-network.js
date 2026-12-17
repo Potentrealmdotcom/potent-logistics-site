@@ -3,7 +3,7 @@
 // Consent is voluntary, recorded (timestamp) and revocable (optout).
 const N = require("./noir");
 const WHO = { passenger: "Passenger", restaurant: "Restaurant", referral_partner: "Referral partner" };
-const ENTRY = { DOT_NFC: "Dot tap", PASSENGER_QR: "Car QR", RESTAURANT_CARD: "Restaurant card", DIRECT_REFERRAL: "Direct referral", ORGANIC: "Organic" };
+const ENTRY = { DOT_NFC: "Dot tap", PASSENGER_QR: "Car QR", RECEIPT_QR: "Receipt Check", RESTAURANT_CARD: "Restaurant card", DIRECT_REFERRAL: "Direct referral", ORGANIC: "Organic" };
 const ALIAS = { dot: "DOT_NFC", qr: "PASSENGER_QR", card: "RESTAURANT_CARD", ref: "DIRECT_REFERRAL", referral: "DIRECT_REFERRAL", link: "DIRECT_REFERRAL" };
 const PREF = { any: "Any way is fine", call: "Call me", text: "Text me", email: "Email me" };
 const TZ = "America/New_York";
