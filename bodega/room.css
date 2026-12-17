@@ -45,7 +45,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:"Helv
 .pull .cart[hidden]{display:none}
 .pull .go{background:transparent;color:#111;text-decoration:underline;font-weight:700;font-size:11px;letter-spacing:.08em;padding:8px}
 .pull .back{border:1px solid #111;background:transparent;font-weight:700;font-size:11px;letter-spacing:.08em;padding:9px 12px;border-radius:999px;cursor:pointer}
-.pull .try{border:1px solid #111;background:#ffe600;color:#111;text-decoration:none;font-weight:800;font-size:11px;letter-spacing:.08em;padding:9px 12px;border-radius:999px}
+.pull .try{border:1px solid #111;background:#FFFF00;color:#111;text-decoration:none;font-weight:800;font-size:11px;letter-spacing:.08em;padding:9px 12px;border-radius:999px}
 .pull[hidden]{display:none}
 
 /* locked dark presentation: black / white / electric yellow #FFFF00 only */

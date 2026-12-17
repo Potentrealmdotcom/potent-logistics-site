@@ -12,4 +12,6 @@ assert(!/f5b301|c9a24a|b98d5a|8a6f4a|201,162,74/i.test(css), "no amber / muted g
 assert(/--yellow:#FFFF00/.test(css), "yellow is #FFFF00");
 assert(/html,body\{[^}]*background:#000/.test(fs.readFileSync(d + "room.css", "utf8")), "room page is dark (no white void)");
 assert(!fs.existsSync(d + "studio.css"), "light studio sheet removed");
+const fsx = require("fs"), root = __dirname + "/../";
+["world/world.css", "world/back.js", "world/room3d.js", "world/world.js", "noir/noir.css", "aegis/drive.css", "aceheals/aceheals.css", "aceheals/aceheals.js"].forEach(f => assert(!/f5b301|ffe600|c9a24a|ffe27a|d9b13b|ffe08a|217,177,59|255,226,122/i.test(fsx.readFileSync(root + f, "utf8")), "canon yellow only in " + f));
 console.log("bodega-brand-palette: PASS");

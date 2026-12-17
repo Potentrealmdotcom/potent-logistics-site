@@ -44,7 +44,7 @@
     for (i = 0; i < NS; i++) { var u = rs() * TAU, v = Math.acos(1 - 2 * rs()); STARS.push({ x: Math.sin(v) * Math.cos(u), y: Math.abs(Math.cos(v)), z: Math.sin(v) * Math.sin(u), ph: rs() * TAU, s: rs() < .1 ? 1.8 : 1 }); }
 
     /* ---------- the beings ---------- */
-    var B = K.map(function (k, idx) { return { name: k[0], job: k[1], i: idx, a0: ((idx + .5) / K.length - .5) * 2 * 1.5 + Math.sin(idx * 2.3) * .04, rr: R0 + ((idx % 3) - 1) * .45, yb: .45 - .24 * Math.pow(((idx + .5) / K.length - .5) * 3, 2) + (((idx * 7) % 5) - 2) * .1, ph: idx * 1.7, col: COL[k[0]] || "#ffe27a" }; });
+    var B = K.map(function (k, idx) { return { name: k[0], job: k[1], i: idx, a0: ((idx + .5) / K.length - .5) * 2 * 1.5 + Math.sin(idx * 2.3) * .04, rr: R0 + ((idx % 3) - 1) * .45, yb: .45 - .24 * Math.pow(((idx + .5) / K.length - .5) * 3, 2) + (((idx * 7) % 5) - 2) * .1, ph: idx * 1.7, col: COL[k[0]] || "#FFFF00" }; });
 
     function fit() {
       DPR = Math.min(small ? 1.5 : 2, window.devicePixelRatio || 1);
@@ -236,10 +236,10 @@
 
     function drawDoor(it, t, ti) {
       var q = it.q, pop = easeOut((ti - 1 - it.i * .06) / .6); if (pop <= 0) return; var w = q.s * 1.45 * pop, h = q.s * 2.5 * pop, x = q.x - w / 2, y = q.y - h / 2, fade = clamp(1.2 - q.z / 26, .25, 1);
-      g.save(); g.globalAlpha = fade * .9; var gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, "rgba(217,177,59,.0)"); gr.addColorStop(1, "rgba(217,177,59,.12)");
+      g.save(); g.globalAlpha = fade * .9; var gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, "rgba(255,255,0,.0)"); gr.addColorStop(1, "rgba(255,255,0,.12)");
       g.beginPath(); g.moveTo(x, y + h); g.lineTo(x, y + w / 2); g.arc(q.x, y + w / 2, w / 2, Math.PI, 0); g.lineTo(x + w, y + h); g.fillStyle = gr; g.fill();
-      g.strokeStyle = "rgba(255,226,122,.85)"; g.lineWidth = 1.6; g.shadowColor = "rgba(255,226,122,.8)"; g.shadowBlur = 12; g.stroke(); g.shadowBlur = 0;
-      g.fillStyle = "rgba(255,226,122,.5)"; g.font = "600 " + clamp(q.s * .13, 8, 12) + "px ui-monospace,Menlo,monospace"; g.textAlign = "center"; var tx = it.d.n.length > 18 ? it.d.n.slice(0, 16) + "…" : it.d.n; g.fillText(tx, q.x, y + h + clamp(q.s * .2, 10, 16)); g.restore();
+      g.strokeStyle = "rgba(255,255,0,.85)"; g.lineWidth = 1.6; g.shadowColor = "rgba(255,255,0,.8)"; g.shadowBlur = 12; g.stroke(); g.shadowBlur = 0;
+      g.fillStyle = "rgba(255,255,0,.5)"; g.font = "600 " + clamp(q.s * .13, 8, 12) + "px ui-monospace,Menlo,monospace"; g.textAlign = "center"; var tx = it.d.n.length > 18 ? it.d.n.slice(0, 16) + "…" : it.d.n; g.fillText(tx, q.x, y + h + clamp(q.s * .2, 10, 16)); g.restore();
       hits.push({ x: q.x, y: q.y, r: Math.max(w, h) * .55, act: "door", u: it.d.u, rect: [x, y, w, h] });
     }
 

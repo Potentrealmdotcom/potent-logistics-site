@@ -106,7 +106,7 @@
       var c = $("#wallBars"), g = c.getContext("2d"), W2 = c.width, H = c.height, max = Math.max.apply(null, wall.hours.concat([1]));
       g.clearRect(0, 0, W2, H);
       for (var i = 0; i < 24; i++) { var bh = 4 + (wall.hours[i] / max) * (H - 10) * (wall.goal == null ? 0 : 1), pulse = 1 + .12 * Math.sin(t / 420 + i * .7);
-        g.fillStyle = wall.goal == null ? "rgba(217,177,59,.25)" : "rgba(255,226,122," + (.45 + .5 * wall.hours[i] / max) + ")"; g.fillRect(i * 15 + 2, H - bh * pulse, 11, bh * pulse); }
+        g.fillStyle = wall.goal == null ? "rgba(255,255,0,.25)" : "rgba(255,255,0," + (.45 + .5 * wall.hours[i] / max) + ")"; g.fillRect(i * 15 + 2, H - bh * pulse, 11, bh * pulse); }
     }
     requestAnimationFrame(wallFrame);
   }

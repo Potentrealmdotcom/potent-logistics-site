@@ -1,5 +1,5 @@
 /* ACEHEALS room — dark, hologram-lit. Palette is AceHeals' own (purple night, yellow, orange). Locked frame #16 has no file: held for Tony's mark. */
-:root{--bg:#07040f;--panel:rgba(30,18,60,.62);--line:rgba(255,230,0,.28);--y:#ffe600;--o:#ff6b35;--p:#9b59b6;--t:#f3eefc;--m:#b9a8e8}
+:root{--bg:#07040f;--panel:rgba(30,18,60,.62);--line:rgba(255,230,0,.28);--y:#FFFF00;--o:#ff6b35;--p:#9b59b6;--t:#f3eefc;--m:#b9a8e8}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--t);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100%}
 .scan{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px);z-index:5}
 #app{max-width:880px;margin:0 auto;padding:18px 16px calc(40px + env(safe-area-inset-bottom))}

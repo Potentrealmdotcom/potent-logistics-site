@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var $ = function (s) { return document.querySelector(s); }, E = window.AceEngine, D = window.AceDisclaimer, WHY = window.AceWhy;
-  var CAST = [["Manny", "Manny's World", "#ffe600"], ["Maverick", "Maverick's World", "#4fd1c5"], ["Pina", "Pina", "#ff6b35"]];
+  var CAST = [["Manny", "Manny's World", "#FFFF00"], ["Maverick", "Maverick's World", "#4fd1c5"], ["Pina", "Pina", "#ff6b35"]];
   $("#cast").innerHTML = CAST.map(function (c) { return '<article class="kid" style="--c:' + c[2] + '"><div class="face">' + c[0].charAt(0) + "</div><b>" + c[0].toUpperCase() + "</b><span>" + (c[1] === c[0] ? "Being remade" : c[1] + " · being remade") + "</span></article>"; }).join("");
   $("#line").textContent = D.FOOTER_LINE;
   function modal(t, b) { $("#mt").textContent = t; $("#mb").textContent = b; $("#modal").hidden = false; $("#mx").focus(); }
