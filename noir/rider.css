@@ -1,0 +1,20 @@
+/* NOIR rider page: simplified structure (Chat, Dec 17). Offer first, form second. Palette: #FFFF00 / black / white. */
+.screen[hidden]{display:none!important}
+.cta{display:grid;gap:10px;margin:26px 0 22px}.cta .btn{margin-top:0;text-align:center;text-decoration:none}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:116px;padding:16px 8px;border:1px solid var(--gold-dim);background:rgba(0,0,0,.5);color:var(--gold-hot);font:inherit;font-size:11px;font-weight:700;letter-spacing:.2em;cursor:pointer;border-radius:3px;text-transform:uppercase}
+.tile svg{width:44px;height:44px;stroke:var(--gold-hot);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(255,255,0,.5))}
+.tile:hover,.tile:focus-visible{border-color:var(--gold-hot);box-shadow:0 0 18px rgba(255,255,0,.35);outline:none}
+.shortcut{display:block;width:100%;margin-top:14px;padding:14px 16px;text-align:left;border:1px solid var(--gold-hot);background:rgba(255,255,0,.08);color:var(--gold-hot);font:inherit;cursor:pointer;border-radius:3px;box-shadow:0 0 24px rgba(255,255,0,.18)}
+.shortcut b{display:block;font-size:15px;color:#fff}.shortcut span{display:block;margin-top:4px;font-size:14px;color:#fff}.shortcut em{display:inline-block;margin-top:10px;font-style:normal;letter-spacing:.2em;font-size:11px;border-bottom:1px solid var(--gold-hot)}
+.more{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:22px}
+.more button{padding:13px 6px;border:1px solid var(--gold-dim);background:transparent;color:var(--gold);font:inherit;font-size:10px;font-weight:700;letter-spacing:.14em;cursor:pointer;border-radius:3px}
+.more button:hover{border-color:var(--gold-hot)}
+.foot a{color:var(--gold);text-decoration:none;border-bottom:1px solid var(--gold-dim)}
+.back{background:transparent;border:0;color:var(--gold);font:inherit;font-size:11px;letter-spacing:.3em;cursor:pointer;padding:6px 0 14px}
+.dots{display:flex;gap:6px;list-style:none;margin:0 0 18px}.dots li{flex:1;height:3px;background:var(--gold-faint)}.dots li.on{background:var(--gold-hot);box-shadow:0 0 8px rgba(255,255,0,.6)}
+.q{font-size:13px;letter-spacing:.2em;color:#fff;margin-bottom:12px}
+.sum{list-style:none;margin:0 0 6px}.sum li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--gold-faint);font-size:13px}.sum li b{color:var(--gold-hot);font-weight:700;letter-spacing:.1em;font-size:11px}.sum li span{text-align:right;color:#fff}
+.faq{list-style:none}.faq li{padding:11px 0;border-bottom:1px dashed var(--gold-faint);font-size:13px;line-height:1.55;color:#fff}.faq b{color:var(--gold-hot)}
+.msgs{min-height:0}
+.cond{margin-top:4px}
