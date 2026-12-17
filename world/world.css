@@ -185,3 +185,4 @@ html,body{height:100%;background:var(--bg);color:var(--gold);overflow:hidden;ove
   .np.center{order:-1}.np.side,.np.center{flex:none;width:80vw;max-width:340px;height:min(70vh,520px);scroll-snap-align:center;transform:none}
 }
 @media(prefers-reduced-motion:reduce){.np .scan,#nexus .ngrid,.nico .nring,.nico .r2,#nexusBtn i{animation:none}#nexus.in .np{animation:none;opacity:1}}
+#listBtn{position:absolute;top:calc(max(14px,env(safe-area-inset-top)) + 44px);right:14px;z-index:5;padding:8px 14px;border:1px solid #FFFF00;border-radius:999px;background:rgba(0,0,0,.7);color:#FFFF00;font:800 11px ui-monospace,Menlo,monospace;letter-spacing:.18em;cursor:pointer}

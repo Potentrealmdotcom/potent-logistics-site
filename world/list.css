@@ -1,0 +1,26 @@
+/* THE LIST — owner's board inside the World. Black, electric yellow #FFFF00, white. Gold eye + ['PRÄDƏKT]® only. */
+:root{--y:#FFFF00;--w:#fff;--k:#000;--dim:rgba(255,255,255,.62);--line:rgba(255,255,0,.35)}
+*{box-sizing:border-box}html,body{margin:0;background:var(--k);color:var(--w);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+#app{max-width:860px;margin:0 auto;padding:16px 14px calc(36px + env(safe-area-inset-bottom))}
+.top{text-align:center;padding:10px 0 4px}.eye{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 0 14px rgba(255,255,0,.55))}
+.brand{font:700 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em;color:var(--y);margin-top:4px}
+h1{margin:6px 0 12px;font-size:clamp(30px,8vw,46px);letter-spacing:.24em;color:var(--y);text-shadow:0 0 22px rgba(255,255,0,.4)}
+.overall{border:1px solid var(--line);border-radius:18px;padding:16px;background:#080808}
+.big{font-size:clamp(26px,7vw,40px);font-weight:900}.big b{color:var(--y)}.big span{font-weight:700;font-size:.55em;letter-spacing:.14em;color:var(--dim)}
+.obar{height:14px;border:1.5px solid var(--y);border-radius:8px;overflow:hidden;margin:10px 0}.obar i{display:block;height:100%;width:0;background:var(--y);transition:width 1.1s ease}
+.counts{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:12px;color:var(--dim)}.counts b{color:var(--w)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px}.chips button{flex:0 0 auto;padding:9px 13px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--dim);font:800 11px/1 system-ui,sans-serif;letter-spacing:.1em;cursor:pointer}.chips button.on{background:var(--y);color:var(--k);border-color:var(--y)}
+.q{width:100%;margin:10px 0;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#0a0a0a;color:var(--w);font-size:16px}
+.gh{letter-spacing:.24em;font-size:12px;color:var(--y);margin:22px 0 8px}
+.row{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;background:#070707;cursor:pointer}
+.row .n{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.row b{font-size:15px}.row .id{font:700 10px ui-monospace,Menlo,monospace;color:var(--dim);letter-spacing:.1em;flex:0 0 auto}
+.row p{margin:4px 0 8px;font-size:13px;line-height:1.5;color:var(--dim)}
+.sbar{display:flex;align-items:center;gap:10px}.bar{flex:1;height:9px;border-radius:6px;border:1.5px solid var(--y);overflow:hidden}.bar i{display:block;height:100%}
+.lab{font:800 10px/1 system-ui,sans-serif;letter-spacing:.12em;min-width:112px;text-align:right}
+.s-DONE .bar i{width:100%;background:var(--y)}.s-DONE .lab{color:var(--y)}
+.s-BEING-BUILT .bar i{width:55%;background:repeating-linear-gradient(135deg,var(--y) 0 6px,#6b6b00 6px 12px)}.s-BEING-BUILT .lab{color:var(--y)}
+.s-WAITING-ON-TONY .bar{border-color:var(--w)}.s-WAITING-ON-TONY .bar i{width:55%;background:var(--w)}.s-WAITING-ON-TONY .lab{color:var(--w)}
+.s-NOT-STARTED .bar{border-color:rgba(255,255,255,.35)}.s-NOT-STARTED .bar i{width:0}.s-NOT-STARTED .lab{color:var(--dim)}
+.s-PARKED .bar{border:1.5px dashed var(--w)}.s-PARKED .bar i{width:0}.s-PARKED .lab{color:var(--w)}
+.more{display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.55;color:var(--w)}.row.open .more{display:block}.more small{display:block;color:var(--dim);margin-top:6px}
+.gate{text-align:center;padding:40px 10px;color:var(--w)}.tiny{font-size:12px;color:var(--dim)}.foot{text-align:center;margin-top:24px}
