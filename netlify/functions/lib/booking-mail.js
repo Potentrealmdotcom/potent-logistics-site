@@ -109,6 +109,16 @@ function noirInterest(c, ctx) {
     next: "Reach out first, as promised on the signup page.", footer: "NOIR waitlist", link: "/noir/admin.html", linkLabel: "OPEN NOIR BOOKINGS"
   };
 }
+// A rider's review (from the Receipt Check page). Goes to Tony's inbox only; nothing is stored in a table.
+function noirReview(r) {
+  r = r || {}; const stars = "\u2605".repeat(r.rating) + "\u2606".repeat(5 - r.rating);
+  return {
+    badge: "NOIR \u00b7 Review", subject: "NOIR review: " + r.rating + " of 5" + (r.name ? " from " + r.name : ""),
+    title: "New NOIR review", headline: stars + "  " + r.rating + " of 5", sub: r.name || "A rider",
+    details: [["Rating", r.rating + " of 5"], ["Review", r.comment || "(no comment)"], ["Name", r.name], ["How to reach them", r.contact]],
+    next: "Read it. If they left a way to reach them, the reply is yours to make.", footer: "NOIR review", link: "/noir/admin.html", linkLabel: "OPEN NOIR"
+  };
+}
 function noirDriverApplication(a, ctx) {
   ctx = ctx || {}; const v = a.vehicle || {}, c = { name: a.name, phone: a.phone, email: a.email };
   return {
@@ -149,4 +159,4 @@ function noirFullDay(bk, ctx) {
     next: "A full day holds the car and driver for the whole window. Confirm the plan, the daily price and the mileage cap with the rider. Overage is charged by the mile past the cap. No payment was taken and no driver was promised.", footer: "NOIR full day" + (ctx.id ? " · " + String(ctx.id).slice(0, 8) : ""), link: "/noir/admin.html", linkLabel: "OPEN NOIR BOOKINGS"
   };
 }
-module.exports = { noirDriverApplication, noirDateNight, noirFullDay, ownerEmail, render, send, noirRide, noirRoute, noirInterest, scheduleText, when };
+module.exports = { noirDriverApplication, noirDateNight, noirFullDay, ownerEmail, render, send, noirRide, noirRoute, noirInterest, noirReview, scheduleText, when };

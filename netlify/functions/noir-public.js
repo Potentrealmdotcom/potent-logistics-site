@@ -60,6 +60,14 @@ exports.handler = async function (event, ctx, deps) {
   const f = await loadFleet(sb);
   const closed = () => B.J(503, { ok: false, error: "NOIR bookings open shortly. Nothing was saved. Please try again soon." });
 
+  if (b.action === "review") {             // a rider's review: emailed to Tony, no table needed. Rating 1-5 required; everything else optional.
+    const rating = parseInt(b.rating, 10), clean = function (v, n) { return String(v == null ? "" : v).replace(/[\u0000-\u001F]/g, " ").trim().slice(0, n); };
+    if (!(rating >= 1 && rating <= 5)) return B.J(422, { ok: false, error: "Pick 1 to 5 stars." });
+    const rv = { rating: rating, comment: clean(b.comment, 600), name: clean(b.name, 80), contact: clean(b.contact, 200) };
+    if (!rv.comment && rating <= 3) return B.J(422, { ok: false, error: "Tell us a little about what happened." });
+    await BM.send(BM.noirReview(rv), deps);
+    return B.J(200, { ok: true, message: "Thank you. Tony reads every review himself." });
+  }
   if (b.action === "interest") {
     const c = N.contactOf(b.contact); if (!c) return B.J(422, { ok: false, errors: ["Add your name and a phone or email."] });
     if (!f.live) return closed();

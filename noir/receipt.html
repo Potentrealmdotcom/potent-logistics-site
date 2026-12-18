@@ -5,9 +5,15 @@
 <link rel="stylesheet" href="noir.css" /><link rel="stylesheet" href="rider.css" /><link rel="stylesheet" href="receipt.css" />
 </head><body>
 <main class="wrap">
-  <header class="lock"><div class="name" style="font-size:clamp(40px,14vw,64px)">NOIR</div><div class="credit">by ['PRÄDƏKT]®</div><p class="tag">Receipt Check</p></header>
+  <header class="lock"><div class="name" style="font-size:clamp(40px,14vw,64px)">NOIR</div><div class="credit">by ['PRÄDƏKT]®</div><p class="tag">Receipt Check · powered by ƏLEVATE</p><p class="launch">LAUNCHING JANUARY 1ST</p></header>
 
   <section class="panel" id="rc0"><p class="note">Loading…</p></section>
+
+  <section class="panel" id="why">
+    <h2>Good rides shouldn't be random.</h2>
+    <p class="sub">Same driver. Locked-in price. Your schedule.</p>
+    <p class="note">Check what a ride cost you, then see what the same ride could cost with NOIR. NOIR never shows a made-up price: a person quotes your route.</p>
+  </section>
 
   <section class="panel" id="rc1" hidden>
     <h2>See what this ride could cost with NOIR</h2>
@@ -48,6 +54,25 @@
     <button class="btn" type="button" id="jgo">JOIN THE NOIR LIST</button>
     <div id="m3" aria-live="polite"></div>
     <button class="btn ghost" type="button" id="del">DELETE MY UPLOAD</button>
+  </section>
+  <section class="panel" id="acts">
+    <div class="cta2">
+      <button class="btn" type="button" id="rvOpen" aria-expanded="false" aria-controls="rv">LEAVE A REVIEW</button>
+      <a class="btn" id="joinNoir" href="/noir/#join">JOIN NOIR</a>
+    </div>
+    <p class="launch2">LAUNCHING JANUARY 1ST</p>
+    <div id="rv" hidden>
+      <h2 style="margin-top:20px">Leave a review</h2>
+      <fieldset class="stars" aria-label="Your rating out of 5"><legend>Your rating</legend>
+        <label><input type="radio" name="rate" value="1" /><span>1</span></label><label><input type="radio" name="rate" value="2" /><span>2</span></label><label><input type="radio" name="rate" value="3" /><span>3</span></label><label><input type="radio" name="rate" value="4" /><span>4</span></label><label><input type="radio" name="rate" value="5" /><span>5</span></label>
+      </fieldset>
+      <label for="rvText">What was it like? (optional for 4 and 5)</label><textarea id="rvText" maxlength="600" rows="4"></textarea>
+      <label for="rvName">Your first name (optional)</label><input id="rvName" autocomplete="given-name" maxlength="80" />
+      <label for="rvContact">Phone or email, only if you want Tony to reply (optional)</label><input id="rvContact" autocomplete="off" maxlength="200" />
+      <input class="hp" id="rvHp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <button class="btn" type="button" id="rvGo">SEND MY REVIEW</button>
+      <div id="mRv" aria-live="polite"></div>
+    </div>
   </section>
 </main>
 <script src="receipt.js"></script>
